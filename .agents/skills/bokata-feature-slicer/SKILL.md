@@ -135,7 +135,7 @@ Run it on the whole trace, after the Walking Skeleton. Read [phase-4-bites.md](r
 
 ## Output
 
-Return exactly this (the `bokata-slice` coordinator writes it into the slice's `slicing/F<k>.md`, `pruned.md` and Backlog):
+Write exactly this to the file the coordinator gave you (`bokata-slice` later splits it into the slice's `slicing/F<k>.md`, `pruned.md` and Backlog), and reply with a few lines — the path and the Self-check counts — never with the content:
 
 ```markdown
 ## Slicing: <Feature name>

@@ -4,12 +4,18 @@
 //   name, description
 //   role    trio | executor | reviewer → picks the model from config.models[harness][role]
 //   mode    subagent | all               → opencode mode (all = usable as primary and subagent)
-//   access  read | write        read = no edit tool; the agent keeps a shell to run read commands,
+//   access  read | write-own | write
+//                                read = no edit tool; the agent keeps a shell to run read commands,
 //                                and its own instructions say never to write files
+//                                write-own = may create ONE file, the one its prompt names (a Write tool, no
+//                                Edit); its instructions say to touch nothing else — no harness can scope a path
+//                                write = the executor: full editing, git history commands forbidden
 //   skills  JSON array (optional, default [])
 // Anywhere in the file, "{{methods.<slot>}}" is replaced with config.methods.<slot>.
 
 const READ_TOOLS = 'Read, Grep, Glob, Bash';
+const WRITE_OWN_TOOLS = 'Read, Grep, Glob, Bash, Write';
+const ACCESS_NAMES = ['read', 'write-own', 'write'];
 const FORBIDDEN_GIT = ['git push*', 'git merge*', 'git rebase*', 'git stash*', 'git commit --amend*'];
 
 const ROLE_NAMES = ['trio', 'executor', 'reviewer'];
@@ -38,7 +44,7 @@ function parseAgent(source, file = 'agent file') {
     if (!meta[key]) throw new Error(`${file}: frontmatter lacks "${key}"`);
   }
   if (!ROLE_NAMES.includes(meta.role)) throw new Error(`${file}: unknown role "${meta.role}"`);
-  if (!['read', 'write'].includes(meta.access)) throw new Error(`${file}: access must be read or write`);
+  if (!ACCESS_NAMES.includes(meta.access)) throw new Error(`${file}: access must be read, write-own or write`);
   return { meta, body: source.replace(/\r\n/g, '\n').slice(match[0].length) };
 }
 
@@ -61,6 +67,7 @@ function renderClaude({ meta, body }, config) {
   const model = modelFor(config, 'claude', meta.role);
   if (model) lines.push(`model: ${model}`);
   if (meta.access === 'read') lines.push(`tools: ${READ_TOOLS}`);
+  if (meta.access === 'write-own') lines.push(`tools: ${WRITE_OWN_TOOLS}`);
   if (meta.skills.length > 0) {
     lines.push('skills:');
     for (const skill of meta.skills) lines.push(`  - ${skill}`);

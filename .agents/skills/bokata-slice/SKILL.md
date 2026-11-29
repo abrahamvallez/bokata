@@ -109,7 +109,10 @@ order) and never change. Option IDs build on them: `F2-3.1` = Feature 2, Step 3,
    given. For the first slice, recommend the group that makes the journey usable end to end. A
    Feature that already has a slice cannot be picked again — offer `bokata-slice <nn> --next` on
    that slice instead.
-3. `mkdir -p <docs>/<initiative-slug>/slices/`.
+3. Number the new slice (`01`, `02`, … after the existing ones) and `mkdir -p
+   <docs>/<initiative-slug>/slices/<nn>-wip/work`. This **work folder** holds the discovery and the
+   slicers' output while the slice is being made; Step 5 turns it into the final layout and deletes it.
+   Every subagent below receives **paths into it, never pasted content**.
 
 ## Step 1b: Single mode only — derive the User Tasks
 
@@ -142,7 +145,8 @@ If the input is already rich, say so and ask only about what is missing:
 
 Produce one `## Discovery Context — Slicer: [Feature Names]` block: Technical Clarifications /
 Layer Decisions / Increment Boundaries / Deferred (scope cuts) / Dependencies Confirmed /
-Constraints Noted / Assumptions. Every subagent below receives it.
+Constraints Noted / Assumptions, and **write it to `slices/<nn>-wip/work/discovery.md`**. Every
+subagent below receives its path.
 
 ---
 
@@ -161,18 +165,22 @@ agent, which runs the `bokata-feature-slicer` skill with its resources.
 ```
 subagent_type: feature-slicer
 prompt: "Slice this Feature. Feature code: F<n>.
-- Feature: [name, ID, Purpose, every User Task and System Task with its description — from features.md, or the confirmed list of Step 1b in single mode]
-- Discovery Context: [from Step 2]
+- Feature: [name and ID] — its Purpose, User Tasks and System Tasks are in <docs>/<slug>/features.md
+  (in single mode, the confirmed list of Step 1b was written there)
+- Discovery Context: <docs>/<slug>/slices/<nn>-wip/work/discovery.md
 - Constitution / glossary paths: [from .bokata.json]
-- Functional ACs — open ONLY for the Phase 3 coverage check: [this Feature's Requirements + Scenarios; in single mode: "none — skip the coverage check"]
+- Functional ACs — open ONLY for the Phase 3 coverage check: this Feature's Requirements + Scenarios
+  in features.md [in single mode: "none — skip the coverage check"]
+- Output file (the only file you may write): <docs>/<slug>/slices/<nn>-wip/work/F<n>.md
 Read the skill and all its resources first (they are in .agents/skills/bokata-feature-slicer/). Run all four phases, including Phase 4 (prune with a
-reason, a target per Step, INVEST bites). Return the full output (Slicing trace, Coverage,
-Walking Skeleton proposal, Pruned, Bites, Self-check, Assumptions)."
+reason, a target per Step, INVEST bites). Write the full output (Slicing trace, Coverage,
+Walking Skeleton proposal, Pruned, Bites, Self-check, Assumptions) to the output file and reply in at most
+8 lines: the path and the Self-check counts."
 ```
 
 ### 3b. Gate — check each trace before anyone reviews it
 
-For every returned trace, check mechanically (count, do not judge):
+Read each `work/F<n>.md` once and, for every trace, check mechanically (count, do not judge):
 - [ ] Every User Task of the Feature has Steps, each with a layer
 - [ ] Every Step had ≥3 options **before pruning**: its live options in the trace plus its entries
       in `### Pruned` (the Step is the number in the option ID, `F5-4.1` → Step 4) add up to ≥3,
@@ -195,14 +203,15 @@ For every returned trace, check mechanically (count, do not judge):
 
 If a trace fails, re-dispatch **that** slicer with the failed items listed ("S4 had 2 options
 before pruning; S7 has no cheap option; R3 missing from Coverage; F5-6.4 is in no bite; Step S9
-has no target") **and its previous trace**: the new subagent has no memory, so it fixes that trace
-instead of slicing again from scratch. Do not patch the trace yourself. At most two retries; then
+has no target") **and the path of its previous output**: the new subagent has no memory, so it fixes that
+file instead of slicing again from scratch. Do not patch the trace yourself. At most two retries; then
 show the user what is still missing.
 
 ### 3b-bis. Resolve cross-Feature dependencies
 
 Each slicer sees only its own Feature, so a bite that needs another Feature says
-`depends on: F7 (<what it needs>)`, never a bite ID of F7. Once every trace passes the gate, replace
+`depends on: F7 (<what it needs>)`, never a bite ID of F7. Once every trace passes the gate, edit the
+work files to replace
 each such reference with the ID of the bite of that Feature that provides what is needed (or
 `Inc 1` if its skeleton does). If no bite does, note it under `## Trio notes` as a gap and ask the
 user in the decision point of 3d. Then check there is no dependency cycle across Features.
@@ -210,15 +219,17 @@ user in the decision point of 3d. Then check there is no dependency cycle across
 ### 3c. Wave 2 — Trio review of the full traces (parallel)
 
 The trio reviews **the complete traces and the bites**, not a summary: they can only miss
-options they can see, and only object to a pruning they can read.
+options they can see, and only object to a pruning they can read. They are given the **paths** of the
+files (`work/F<n>.md`, `work/discovery.md`, `features.md`) and read them themselves: you never paste a
+trace into a prompt, so the traces are not written out again three times.
 
 **Task 1: bokata-product-manager**
 ```
 subagent_type: bokata-product-manager
 prompt: "Review the slicing of [Features] from the value/viability lens. You have:
-- Full slicing traces (Steps, options, coverage, Walking Skeleton proposal, Pruned, Bites): [paste every trace as returned]
-- Backbone + functional ACs (single mode: the pitch and the confirmed User Tasks): [paste]
-- Discovery Context: [paste]
+- Full slicing traces (Steps, options, coverage, Walking Skeleton proposal, Pruned, Bites), one file per Feature: [the paths of every work/F<n>.md]
+- Backbone + functional ACs (single mode: the pitch and the confirmed User Tasks): <docs>/<slug>/features.md [and the pitch path]
+- Discovery Context: <docs>/<slug>/slices/<nn>-wip/work/discovery.md
 Do NOT ask the user questions. Focus on: Is the skeleton the minimum that still gives observable
 value end to end? Is a cheaper option (fake data, manual crutch, one case only) missing for any
 Step — propose it with its Step ID. Which options unlock the most value next? Also review the
@@ -232,9 +243,9 @@ your review in the format specified in your agent file (Bites section included).
 ```
 subagent_type: bokata-product-designer
 prompt: "Review the slicing of [Features] from the UX/UI lens. You have:
-- Full slicing traces: [paste]
-- Backbone + functional ACs (single mode: the pitch and the confirmed User Tasks): [paste]
-- Discovery Context: [paste]
+- Full slicing traces, one file per Feature: [the paths of every work/F<n>.md]
+- Backbone + functional ACs (single mode: the pitch and the confirmed User Tasks): <docs>/<slug>/features.md [and the pitch path]
+- Discovery Context: <docs>/<slug>/slices/<nn>-wip/work/discovery.md
 Do NOT ask the user questions. Focus on: Does the skeleton combine into a coherent minimal
 experience across the Features? Which UI states are essential to the skeleton and which can wait?
 Is a cheaper UI option (static screen, one state only, existing component) missing for any Step —
@@ -249,9 +260,9 @@ specified in your agent file (Bites section included)."
 ```
 subagent_type: bokata-product-engineer
 prompt: "Review the slicing of [Features] from the feasibility/technical-sustainability lens. You have:
-- Full slicing traces: [paste]
-- Backbone + functional ACs (single mode: the pitch and the confirmed User Tasks): [paste]
-- Discovery Context: [paste]
+- Full slicing traces, one file per Feature: [the paths of every work/F<n>.md]
+- Backbone + functional ACs (single mode: the pitch and the confirmed User Tasks): <docs>/<slug>/features.md [and the pitch path]
+- Discovery Context: <docs>/<slug>/slices/<nn>-wip/work/discovery.md
 Do NOT ask the user questions. Focus on: Are Steps and layers sound? Is each skeleton option
 reversible, and which shortcuts are safe to revisit vs dangerous? Is a cheaper technical option
 (in-memory, hardcoded, existing service, manual step) missing for any Step — propose it with its
@@ -332,6 +343,12 @@ next", the Engineer's dependencies); you add no new opinion on value.
 Used by a new slice (for Inc 1) and by `--next` (for the new increment). Never write concrete ACs
 for options still in the backlog.
 
+**Subagents get paths, not pasted content.** Where the prompts below say *the trace files* and *the
+Discovery Context*, give the paths: for a new slice `slices/<nn>-wip/work/F<n>.md` and
+`slices/<nn>-wip/work/discovery.md`; for `--next` the final `slices/<nn>-<name>/slicing/F<n>.md` and
+`slices/<nn>-<name>/discovery.md`. The increments already in the slice are the `## Increments` of the
+index.
+
 ### 4a. Trio contributes Rules (Subagents, Parallel)
 
 One message, three foreground calls, wait for all three:
@@ -340,10 +357,10 @@ One message, three foreground calls, wait for all three:
 ```
 subagent_type: bokata-product-manager
 prompt: "Contribute business-rule Rules for increment [Inc n] of slice [nn], from the viability/value lens. You have:
-- The increment: [name, option IDs with their one-line descriptions, User Task tags]
-- Increments already in the slice (for context): [one line each]
-- Backbone + functional ACs of the touched User Tasks: [paste]
-- Discovery Context: [paste]
+- The increment: [its outcome, its bites (ID and title) and their option IDs — what each option means is in the trace files: <paths>]
+- Increments already in the slice (for context): the `## Increments` of <index path>
+- Backbone + functional ACs of the touched User Tasks: <docs>/<slug>/features.md — [the User Task names to read]
+- Discovery Context: [path of discovery.md]
 Do NOT ask the user questions. Give launch-blocking rules for this increment and the value it
 unlocks. Respect its shortcuts: an option marked fake/hardcoded/manual gets rules for what the user
 sees, not for the real thing. Format per your agent file (Contributed Rules — PM Lens)."
@@ -353,10 +370,10 @@ sees, not for the real thing. Format per your agent file (Contributed Rules — 
 ```
 subagent_type: bokata-product-designer
 prompt: "Contribute UX/UI Rules for increment [Inc n] of slice [nn], from the usability/craft lens. You have:
-- The increment: [name, option IDs with descriptions, User Task tags]
-- Increments already in the slice: [one line each]
-- Backbone + functional ACs of the touched User Tasks: [paste]
-- Discovery Context: [paste]
+- The increment: [its outcome, its bites (ID and title) and their option IDs — what each option means is in the trace files: <paths>]
+- Increments already in the slice: the `## Increments` of <index path>
+- Backbone + functional ACs of the touched User Tasks: <docs>/<slug>/features.md — [the User Task names to read]
+- Discovery Context: [path of discovery.md]
 Do NOT ask the user questions. Give the UI states, component reuse and interaction patterns this
 increment needs — no more than its options promise. Format per your agent file (Contributed Rules — Designer Lens)."
 ```
@@ -365,10 +382,10 @@ increment needs — no more than its options promise. Format per your agent file
 ```
 subagent_type: bokata-product-engineer
 prompt: "Contribute technical Rules for increment [Inc n] of slice [nn], from the feasibility/sustainability lens. You have:
-- The increment: [name, option IDs with descriptions, User Task tags]
-- Increments already in the slice: [one line each]
-- Backbone + functional ACs of the touched User Tasks: [paste]
-- Discovery Context: [paste]
+- The increment: [its outcome, its bites (ID and title) and their option IDs — what each option means is in the trace files: <paths>]
+- Increments already in the slice: the `## Increments` of <index path>
+- Backbone + functional ACs of the touched User Tasks: <docs>/<slug>/features.md — [the User Task names to read]
+- Discovery Context: [path of discovery.md]
 Do NOT ask the user questions. Give data shape, contracts, guards and boundary rules for this
 increment, and whether it builds on earlier increments or reshapes them. Format per your agent
 file (Contributed Rules — Engineer Lens)."
@@ -379,9 +396,9 @@ file (Contributed Rules — Engineer Lens)."
 Merge the three contributions into one enrichment block (de-duplicated). Then:
 ```
 bokata-acceptance-criteria --concrete
-Input: [the increment: name, option IDs and descriptions, User Task tags]
+Input: [the increment: outcome, bites (ID and title), option IDs; the trace files hold what each option means: <paths>]
 Enrichment: [consolidated Rules]
-Discovery Context: [from Step 2]
+Discovery Context: [path of discovery.md]
 Instruction: "Skip your own Phase 0 discovery — it has been resolved upstream. Proceed directly to
 Phase 1 (Input Analysis) through Phase 3 (Generate Output), using --concrete depth. Write
 scenarios only for this increment, with concrete example data. Return the ## Acceptance Criteria
@@ -405,10 +422,14 @@ and formats in `.bokata.json` win over the domain skill's own.
 
 ## Step 5: Write the Slice & the Summary
 
-1. Number the slice (`01`, `02`, … after the existing ones), `mkdir -p
-   <docs>/<initiative-slug>/slices/<nn>-<name>/slicing`, and **write** the files of
-   [The slice layout](#the-slice-layout):
-   - `slices/<nn>-<name>/slicing/F<k>.md` — one per Feature: its reconciled trace (Steps, options,
+1. Name the slice (the user chose the name in 3e), rename `slices/<nn>-wip` to `slices/<nn>-<name>`,
+   `mkdir -p slices/<nn>-<name>/slicing`, and **write** the files of [The slice layout](#the-slice-layout)
+   from the (reconciled) files in `work/`. **Copy, do not retype**: cut each section out of
+   `work/F<k>.md` with the shell (`sed -n`, `awk`, `node -e`) or your editor instead of writing it out
+   again — a trace is tens of KB.
+   - `slices/<nn>-<name>/slicing/F<k>.md` — one per Feature: the `## Slicing` … `### Coverage` part of
+     `work/F<k>.md` (the Walking Skeleton proposal, Pruned, Bites and Self-check go elsewhere; the
+     Assumptions to `notes.md`): its reconciled trace (Steps, options,
      strategies, targets, bite of each live option, Coverage) exactly as the slicer wrote it plus the
      trio's added options; append `→ Inc 1` to every option Inc 1 took (replacing the slicer's
      `skeleton` marker);
@@ -416,7 +437,8 @@ and formats in `.bokata.json` win over the domain skill's own.
      `Unknowns:`, an empty `Parallel-safe:` and the concrete ACs (fixtures, Rules, Gherkin) exactly as
      returned. The Inc's name, outcome and bites are **not** repeated here — they are in the index;
    - `slices/<nn>-<name>/pruned.md` (the full `### Pruned` list, with its count by reason),
-     `notes.md` (`# Notes` and `## Trio notes`) and `discovery.md` (the Discovery Context);
+     `notes.md` (`# Notes` and `## Trio notes`) and `discovery.md` (`work/discovery.md`, moved);
+     then **delete `work/`**;
    - the index `slices/<nn>-<name>.md` from [slice-template.md](resources/slice-template.md):
      header with `Status: open`; `## Increments` with `### Inc 1 — Walking skeleton`, its
      `Outcome:` (one sentence in user language), `Bites:` (the skeleton bites of 3e) and `Detail:` link;
@@ -542,4 +564,6 @@ the markdown, never the parser.
 - [ ] Concrete ACs exist only for the increment being added (in its `inc-<n>.md`), in full Gherkin with concrete data
 - [ ] No duration written anywhere
 - [ ] `features.md` holds only the summary `**Slice:**` line per Feature
+- [ ] No subagent prompt contains a pasted trace, report or Discovery Context: only paths
+- [ ] The `work/` folder is gone and `slices/<nn>-wip` was renamed
 - [ ] The `bokata-render` script ran right after the slice was final

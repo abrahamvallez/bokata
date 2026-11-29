@@ -115,6 +115,17 @@ test('read-only agents have no edit tool', () => {
   assert.match(read(dir, '.codex', 'agents', 'bokata-product-engineer.toml'), /^model = "gpt-5\.6-sol"$/m);
 });
 
+test('the feature-slicer may write its own file: a Write tool but no Edit, not read-only', () => {
+  const dir = project();
+  bokata(dir, 'install', '--claude', '--opencode', '--codex', '--cursor', '--yes');
+
+  assert.match(read(dir, '.claude', 'agents', 'feature-slicer.md'), /^tools: Read, Grep, Glob, Bash, Write$/m);
+  assert.doesNotMatch(read(dir, '.opencode', 'agents', 'feature-slicer.md'), /edit: deny/);
+  assert.match(read(dir, '.opencode', 'agents', 'feature-slicer.md'), /"git push\*": deny/);
+  assert.match(read(dir, '.codex', 'agents', 'feature-slicer.toml'), /^sandbox_mode = "workspace-write"$/m);
+  assert.doesNotMatch(read(dir, '.cursor', 'agents', 'feature-slicer.md'), /readonly: true/);
+});
+
 test('defaults: planning roles get a planning model, the executor a coding model', () => {
   const dir = project();
   bokata(dir, 'install', '--claude', '--opencode', '--codex', '--cursor', '--yes');

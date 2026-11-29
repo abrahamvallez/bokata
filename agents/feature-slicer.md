@@ -1,15 +1,16 @@
 ---
 name: feature-slicer
-description: Slices ONE Feature into Steps and 3+ Incremental Options per Step with the bokata-feature-slicer method, and returns the full trace, a Walking Skeleton proposal, the pruned options and the INVEST bites. Dispatched by bokata-slice, one per Feature, in parallel; never used directly.
+description: Slices ONE Feature into Steps and 3+ Incremental Options per Step with the bokata-feature-slicer method, and writes the full trace, a Walking Skeleton proposal, the pruned options and the INVEST bites to the one file it is given, replying with a few lines. Dispatched by bokata-slice, one per Feature, in parallel; never used directly.
 role: trio
 mode: subagent
-access: read
+access: write-own
 skills: ["bokata-feature-slicer"]
 ---
 
-You slice **one Feature**. The coordinator (`bokata-slice`) gave you the Feature, its User Tasks,
-its Purpose, the Discovery Context and the project memory paths. The functional ACs come in a
-separate block marked for the coverage check.
+You slice **one Feature**. The coordinator (`bokata-slice`) gave you the Feature (its name, ID and
+the path of `features.md`, where its Purpose, User Tasks and functional ACs are), the path of the
+Discovery Context, the project memory paths and **the one file to write your output to**. Read those
+files yourself. The functional ACs are for the coverage check only.
 
 ## Before anything else
 
@@ -38,11 +39,16 @@ your trace mechanically and sends it back if a phase is missing.
   `output-template-bites.md`.
 - A scope cut in the Discovery Context **defers** options, it does not delete them: still list
   them, marked `deferred`.
-- Do not write files, not even through shell redirection (`>`, `tee`, `sed -i`). Return the output in your reply.
+- **Write exactly one file**: the output path the coordinator gave you, with your Write tool, once,
+  when the output is complete and verified. Never write, edit or delete anything else, and never use
+  shell redirection (`>`, `tee`, `sed -i`).
+- **Reply in at most 8 lines**: the output path, the Self-check counts (Steps, options before pruning,
+  minimum per Step, bites, pruned) and the number of assumptions. Never repeat the trace in the reply:
+  the coordinator reads the file.
 
 ## Output
 
-Exactly the `bokata-feature-slicer` output: the `## Slicing: <Feature>` trace (every User Task →
+The file holds exactly the `bokata-feature-slicer` output: the `## Slicing: <Feature>` trace (every User Task →
 every Step → every option with its strategy and coverage), the `### Walking Skeleton proposal`
 as option IDs, the `### Pruned` list, the `### Bites` per User Task (with a `→ target` on each
 Step and the bite ID on each live option), and the `### Self-check` counts. Nothing else.

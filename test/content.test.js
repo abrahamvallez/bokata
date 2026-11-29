@@ -126,6 +126,15 @@ test('no leftovers of the 2.x flow or of renamed terms', () => {
   assert.deepStrictEqual(found, []);
 });
 
+test('subagent prompts pass paths, never pasted traces, reports or Discovery Contexts', () => {
+  const skill = fs.readFileSync(path.join(ROOT, '.agents', 'skills', 'bokata-slice', 'SKILL.md'), 'utf8');
+  assert.doesNotMatch(skill, /\[paste/);
+  assert.doesNotMatch(skill, /Discovery Context: \[from Step 2\]/);
+  const slicer = fs.readFileSync(path.join(ROOT, 'agents', 'feature-slicer.md'), 'utf8');
+  assert.match(slicer, /^access: write-own$/m);
+  assert.match(slicer, /Reply in at most 8 lines/);
+});
+
 // One canonical bite line, copied unchanged by the slicer, the slice file and the story map.
 const BITE_LINE = /^\s*- ~?\*\*F\d+-(?:[a-z]+|[dw]\d+) · .+\*\* \((?:skeleton|must-have|nice-to-have|deferred(?:: [^)]+)?)\)(?: → Inc \d+)? — /;
 
