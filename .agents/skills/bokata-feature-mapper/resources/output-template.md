@@ -1,4 +1,4 @@
-<!-- Initiative: {initiative-name} | Date: {YYYY-MM-DD} | Constitution: {version} -->
+<!-- Initiative: {initiative-name} | Date: {YYYY-MM-DD} | Source: {pitch.md | PRD | notes} -->
 
 ## Features Backbone
 

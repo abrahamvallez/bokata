@@ -5,7 +5,6 @@ const CONFIG_FILE = '.bokata.json';
 
 const DEFAULTS = {
   docs: 'docs/initiatives',
-  language: 'auto',
   story_map: true,
   memory: {
     constitution: 'CONSTITUTION.md',

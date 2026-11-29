@@ -36,5 +36,5 @@ At most 5 findings, most important first. Each has:
 - the tests that must stay green while applying it.
 
 If the step is already simple, say so in one line. Do not suggest new features, tests for
-behaviour outside the step, or style changes a formatter handles. **Do not edit files** — the
-executor applies the refactors.
+behaviour outside the step, or style changes a formatter handles. **Do not edit files**, not
+even through shell redirection (`>`, `tee`, `sed -i`) — the executor applies the refactors.

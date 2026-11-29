@@ -105,7 +105,7 @@ test('warns about a method slot whose skill is not installed', () => {
   assert.doesNotMatch(output, /methods\.refactor is/, 'bokata ships its own refactor method');
 });
 
-test('read-only agents cannot edit', () => {
+test('read-only agents have no edit tool', () => {
   const dir = project();
   bokata(dir, 'install', '--claude', '--opencode', '--codex', '--yes');
 

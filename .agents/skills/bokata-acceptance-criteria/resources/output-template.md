@@ -5,7 +5,7 @@
 
 ---
 
-## Research Summary
+## Context
 
 **Preconditions:** [key preconditions that apply across tasks]
 **Permission boundaries:** [who can / cannot interact with this feature]

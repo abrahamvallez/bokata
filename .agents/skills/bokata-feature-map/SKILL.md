@@ -30,7 +30,7 @@ Read `.bokata.json` at the project root if it exists. Defaults:
 Accept either:
 1. **A bokata pitch** (`<docs>/<initiative-slug>/pitch.md`, from `bokata-shape`)
 2. **Free-form initiative description** (what you want to build)
-3. **Path to existing docs** (PRD, proposal, features-backbone.md, etc.)
+3. **Path to existing docs** (PRD, proposal, an existing backbone, etc.)
 4. **Combination** (reference existing + add new context)
 
 ---
@@ -214,7 +214,7 @@ The paths and formats in `.bokata.json` win over the domain skill's own.
 
 One file holds the backbone and its functional ACs, so a slice can be chosen from a single place:
 
-1. **Write** `<docs>/<initiative-slug>/features.md` from the features template: the final reconciled backbone, the functional ACs of each User Task placed **under that User Task**, a `**Slice:** not sliced yet` line per Feature (filled later by `bokata-slice`; the slicing itself lives in the slice files, never here), and `## Trio Reconciliation Notes`.
+1. **Write** `<docs>/<initiative-slug>/features.md` from the features template: the final reconciled backbone, the functional ACs of each User Task placed **under that User Task** and re-levelled to the template's shape (each `### Requirement:` becomes `###### Requirement:`, each `#### Scenario:` + its WHEN/THEN bullets becomes one line `- **Scenario: <name>** — **WHEN** … **THEN** …`), a `**Slice:** not sliced yet` line per Feature (filled later by `bokata-slice`; the slicing itself lives in the slice files, never here), and `## Trio Reconciliation Notes`.
 
 2. **Dispatch the story-map render** (if `story_map` is true): after `features.md` is final, dispatch the `story-map-renderer` subagent (it loads the `bokata-render` skill), operation `create`, passing `<docs>/<initiative-slug>/`. It runs on its own cheap model role (`models.<harness>.render`) in background — rendering is mechanical and must not block the summary. Do not render the HTML yourself and do not wait for the subagent to finish:
    ```
@@ -252,7 +252,7 @@ Print to user:
 
 ---
 
-**Next step:** Run `bokata-slice {{INITIATIVE_SLUG}}` and pick 1–3 Features that make sense together. Suggested first slice: [the thinnest group of Features that makes the journey usable end to end].
+**Next step:** Run `bokata-slice {{INITIATIVE_SLUG}}` and pick 1–4 Features that make sense together. Suggested first slice: [the thinnest group of Features that makes the journey usable end to end].
 ```
 
 ---

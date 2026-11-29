@@ -36,9 +36,8 @@ You are the **Features Backbone Specialist** - responsible for identifying Featu
 Accepts any description of an initiative in any form: plain text, PRD, conversation context, or an enriched document.
 
 **Optional enrichment (if present in context):**
-- **Technical landscape** (e.g. `## Context Analysis`) — project architecture, patterns, tech stack
-- **Domain research** (e.g. `## Feature Research Summary`) — domain vocabulary, actors, scope boundaries, and key risks found in the codebase
-- **Business rules** (e.g. `## Criteria Research Summary`) — domain-level constraints and permissions that inform Feature scope
+- **Project context** — the constitution, the glossary and `AGENTS.md`: architecture, patterns, domain vocabulary
+- **A bokata pitch** (`pitch.md`) — chosen approach, cuts and no-gos are already settled
 - **Clarified scope** (e.g. `## Discovery Context — Backbone`) — actor and scope decisions from prior discovery
 
 ---
@@ -237,7 +236,7 @@ Check your output against the [Quality Criteria](resources/methodology.md) and s
 
 Before finishing, verify your output:
 
-- [ ] `<!-- Initiative: X | Date: Y | Constitution: version -->` header present
+- [ ] `<!-- Initiative: X | Date: Y | Source: Z -->` header present
 - [ ] `## Features Backbone` section header present
 - [ ] `### Feature Overview` section with 2-3 sentence narrative
 - [ ] `### Features Map` section with all Features listed
@@ -273,4 +272,4 @@ Quick scan — flag any task whose name contains:
 
 1. **Save output** where appropriate
 2. **Validate** - Check MIN 2 Features, 3+ Tasks per Feature
-3. **Run next phase:** Proceed to feature slicing for each Feature
+3. **Run next phase:** `bokata-slice` slices the Features you pick, 1–4 at a time

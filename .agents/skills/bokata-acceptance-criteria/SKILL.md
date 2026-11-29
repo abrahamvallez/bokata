@@ -11,8 +11,7 @@ The **Acceptance Criteria Generator** transforms User Tasks and requirements int
 
 This skill is flexible and methodology-agnostic regarding timing. It can generate criteria from a Feature Backbone, detailed Step Analysis, or raw User Stories.
 
-> **When to use this vs `feature-backbone-specialist`:**
-> `feature-backbone-specialist` generates **preliminary** Gherkin inline during backbone mapping — enough to validate scope and capture the happy path. Use **this skill** when you need **thorough coverage**: full edge cases, permission scenarios, boundary conditions, error states, and concurrency rules. Typically invoked after the backbone exists and for User Tasks that need production-grade specs.
+> **Where it fits:** `bokata-feature-map` calls it with `--functional` (a few Requirements per User Task, written into `features.md`) and `bokata-slice` calls it with `--concrete` for **one increment** at a time. Standalone, use it whenever you need **thorough coverage**: full edge cases, permission scenarios, boundary conditions, error states and concurrency rules.
 
 ## Prerequisites
 
@@ -25,9 +24,9 @@ This skill is flexible and methodology-agnostic regarding timing. It can generat
 
 This skill supports two depth modes, selected via an argument flag:
 
-- **`--functional`** (used when generating ACs directly from a Features Backbone, before slicing exists): Produces **Requirement + Scenario** style output matching openspec spec conventions — a SHALL-statement Requirement per Rule, with one or more WHEN/THEN Scenarios covering the primary rule and its most important variant. Optimized for business-rule clarity and traceability, not exhaustive edge-case coverage. Never scoped to Walking Skeleton items or Increments (they don't exist yet at this stage). Use [Functional Output Template](resources/output-template-functional.md).
+- **`--functional`** (used when generating ACs directly from a Features Backbone, before slicing exists): Produces **Requirement + Scenario** style output matching openspec spec conventions — a SHALL-statement Requirement per Rule, with one or more WHEN/THEN Scenarios covering the primary rule and its most important variant. Optimized for business-rule clarity and traceability, not exhaustive edge-case coverage. Never scoped to an increment (slicing has not happened yet at this stage). Use [Functional Output Template](resources/output-template-functional.md).
 
-- **`--concrete`** (used when generating ACs after a Feature has been sliced): Produces full Gherkin Given/When/Then coverage — happy path, edge cases, boundary conditions, error states, concurrency rules, and negative permission scenarios — exactly as this skill has always done. If the input contains a `## 💀 Walking Skeleton` / `## 🏗️ Increments Backlog` section, group scenarios by **Walking Skeleton item / Increment ID** instead of (or in addition to) User Task, so the output is directly consumable as an implementation handoff artifact. Use [Concrete Output Template](resources/output-template.md).
+- **`--concrete`** (used when generating ACs after a Feature has been sliced): Produces full Gherkin Given/When/Then coverage — happy path, edge cases, boundary conditions, error states, concurrency rules, and negative permission scenarios — for the increment named in the input (`bokata-slice` passes one: its option IDs, their descriptions and its User Task tags). Write scenarios only for what that increment's options promise: an option marked fake, hardcoded or manual gets scenarios for what the user sees, not for the real thing. Group scenarios by User Task. Use [Concrete Output Template](resources/output-template.md).
 
 If no flag is provided, default to `--concrete` behavior (preserves current behavior for direct/standalone invocations).
 
@@ -63,8 +62,8 @@ You are the **Criteria Architect** - specialized in discovering hidden business 
 Accepts: User Tasks list, feature backbone text, PRD snippet, raw user stories, or conversation context.
 
 **Optional enrichment (if present in context):**
-- **Domain business rules** (e.g. `## Criteria Research Summary`) — constraints, permissions, state transitions, and boundary conditions across the feature domain; use as starting point for deriving Rules per User Task
-- **Domain vocabulary and actors** (e.g. `## Feature Research Summary`) — use for consistent naming in scenarios
+- **Enrichment** — Rules contributed by the Product Trio (constraints, permissions, state transitions, boundary conditions); use them as the starting point for the Rules per User Task
+- **Glossary** — use its terms for consistent naming in scenarios
 - **Task clarifications** (e.g. `## Discovery Context — Criteria`) — resolved ambiguities from prior discovery
 
 Research context enriches output but is never required — proceed with any available context.
@@ -172,7 +171,7 @@ For EACH User Task:
     - Then: Observable Result
 
 ### ▶️ Execute:
-1. Define Rules per User Task — if domain business rules or constraints are present in context (e.g. `## Criteria Research Summary`), use them as the source of Rules: map each domain constraint to the relevant User Task before generating scenarios
+1. Define Rules per User Task — if Enrichment Rules are present in context, use them as the source of Rules: map each domain constraint to the relevant User Task before generating scenarios
 2. Write Scenarios per Rule
    - **If `--functional` mode**: Write ONE representative Scenario per Rule covering the primary happy path plus, only where business-critical, one key variant. Do not enumerate the full edge-case/boundary/concurrency matrix — that is deferred to the `--concrete` pass after slicing.
    - **If `--concrete` mode**: Ensure coverage of Happy Path and Edge Cases, boundary conditions, error states, concurrency rules, and negative permission scenarios per existing quality bar

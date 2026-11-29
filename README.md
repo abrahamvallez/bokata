@@ -44,8 +44,8 @@ npx bokata@latest sync             # regenerate agents after editing .bokata.jso
 | Size | Path |
 |---|---|
 | **S** — a fix or tweak | plan mode → `bokata-tdd` (no documents) |
-| **M** — one clear feature | `bokata-shape` → `bokata-slice` (single mode; keeps the bite-sized backlog in a one-feature `features.md`) → `bokata-plan` → `code-executor` |
-| **L** — several features | `bokata-shape` → `bokata-feature-map` → `bokata-slice` (1–3 features) → `bokata-plan` → `code-executor` |
+| **M** — one clear feature | `bokata-shape` → `bokata-slice` (single mode: the pitch is the one feature; the bite-sized backlog lives in the slice) → `bokata-plan` → `code-executor` |
+| **L** — several features | `bokata-shape` → `bokata-feature-map` → `bokata-slice` (1–4 features) → `bokata-plan` → `code-executor` |
 
 `bokata-shape` proposes the size; you confirm it.
 
@@ -72,6 +72,10 @@ npx bokata@latest sync             # regenerate agents after editing .bokata.jso
 | `design-reviewer` | Reviews one step's diff with `methods.refactor` and the coding standards | read |
 | `story-map-renderer` | Loads `bokata-render` and keeps `story-map.html` current; dispatched by the skills and by `code-executor`, never by you | write |
 | `feature-slicer` | Loads `bokata-feature-slicer` and slices one feature into Steps and options; `bokata-slice` dispatches one per feature, in parallel | read |
+
+**read** means no edit tool, not no shell: read-only agents keep a shell to run read commands, and
+their instructions forbid writing files (including `>`, `tee`, `sed -i`); the harness does not
+enforce that last part.
 
 During trio reviews the **main thread** is the neutral coordinator: it applies
 non-conflicting findings, settles factual conflicts against the artifacts, and escalates
@@ -164,7 +168,6 @@ Everything is optional; these are the defaults.
 ```jsonc
 {
   "docs": "docs/initiatives",          // where initiative folders go
-  "language": "auto",                  // conversation follows the user
   "story_map": true,                   // story-map.html dashboard; false = markdown only
   "memory": {                          // long-lived files bokata reads (and shape updates)
     "constitution": "CONSTITUTION.md",

@@ -23,5 +23,5 @@ implemented" with no proof, reformatted neighbours, progress rows saying "pendin
    that step's full run and the real commit hash. Never "pending" or "(this run)".
 10. **A behaviour change outside the step's scenario** is a stop-and-ask, not a deviation note.
 11. **A refactor is structure only.** If it adds tests or widens behaviour, it is a `feat`.
-12. **Split, don't report.** If a step grows past about one test file and two production files
-    (four at most), split it before committing, unless the plan marks it indivisible.
+12. **Split, don't report.** If a step grows past about one test file and one or two production
+    files, split it before committing, unless the plan marks it indivisible.

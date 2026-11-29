@@ -4,7 +4,8 @@
 //   name, description
 //   role    trio | executor | reviewer   → picks the model from config.models[harness][role]
 //   mode    subagent | all               → opencode mode (all = usable as primary and subagent)
-//   access  read | write
+//   access  read | write        read = no edit tool; the agent keeps a shell to run read commands,
+//                                and its own instructions say never to write files
 //   skills  JSON array
 // Anywhere in the file, "{{methods.<slot>}}" is replaced with config.methods.<slot>.
 

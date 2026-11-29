@@ -94,27 +94,14 @@ Validate each step's options:
 - Progression clear (simple → advanced)
 - Naming and formatting consistent
 
-**Example: "Store Audio" step**
+**Example: "Store Audio" step** (S3, Data layer)
 ```
-1.1: Save to Browser LocalStorage
-  - Simplest, no backend needed
-  - Applied Strategy: Dummy to Dynamic (local storage is simplest)
-
-1.2: Save to Device FileSystem
-  - More storage space available
-  - Applied Strategy: Split by Capacity (more storage)
-
-1.3: Upload to Cloud Storage
-  - Requires backend/API
-  - Applied Strategy: Dummy to Dynamic (dynamic cloud storage)
-
-1.4: Multi-format Support
-  - WAV, MP3, OGG options
-  - Applied Strategy: Data Variation (multiple formats)
-
-1.5: Compression Pipeline
-  - Reduces file size
-  - Applied Strategy: Extract Basic Utility (enhance with compression)
+- **S3 Store Audio** · Data — the recording is kept
+  - F1-3.1 Save to Browser LocalStorage — simplest, no backend; the clip stays on this device · Dummy to Dynamic
+  - F1-3.2 Save to Device FileSystem — more storage space available · Split by Capacity
+  - F1-3.3 Upload to Cloud Storage — needs a backend; the clip follows the user · Dummy to Dynamic
+  - F1-3.4 Multi-format Support — WAV, MP3 and OGG are accepted · Data Variation
+  - strategies: Dummy to Dynamic, Split by Capacity, Data Variation
 ```
 
 ---
@@ -134,15 +121,9 @@ Generate markdown output via [Output Template](output-template-increments.md).
 
 Formatting requirements:
 1. One line per option, nested under its Step: `F1-N.M Name — description · strategy`
-2. A closing `strategies:` line per Step (2-3 strategies + one-line rationale)
+2. A closing `- strategies:` line per Step, nested like the options (2-3 strategies)
 3. Options progress from simple → complex
 4. At least one option per Step from the cheap family (Crutches, Dummy to Dynamic, Zero/One/Many, Workflow Simplification, Extract Basic Utility), or a one-line reason why none applies
-
----
-
-## QUALITY CRITERIA
-
-For completed Incremental Options sections:
 
 ---
 
@@ -151,37 +132,37 @@ For completed Incremental Options sections:
 ### Example 1: "Capture Audio Input" Step
 
 ```markdown
-- F1-1.1 Browser Microphone (Web Audio API) — Capture using browser's built-in Web Audio API with basic permissions prompt
-- F1-1.2 Native Mobile Audio — Use platform-specific microphone APIs (AVFoundation for iOS, MediaRecorder for Android)
-- F1-1.3 Audio Processing Pipeline — Add noise reduction and level monitoring with real-time visual feedback
-- F1-1.4 Multi-device Support — Allow selection from multiple input devices (built-in mic, USB mic, Bluetooth headset)
-- F1-1.5 Background Recording — Enable recording to continue when app is backgrounded or screen is off
-
-- strategies: Dummy to Dynamic (Web API → Native), Data Variation (single device → multiple devices), Extract Basic Utility (basic capture → enhanced with processing) — Start with simplest browser API, progressively add native capabilities, device options, and background support for power users.
+- **S1 Capture Audio Input** · UI — the coach records a clip
+  - F1-1.1 Browser Microphone — browser's built-in Web Audio API with the basic permission prompt · Dummy to Dynamic
+  - F1-1.2 Native Mobile Audio — platform microphone APIs on iOS and Android · Dummy to Dynamic
+  - F1-1.3 Audio Processing Pipeline — noise reduction and a live level meter · Extract Basic Utility
+  - F1-1.4 Multi-device Support — pick between built-in, USB and Bluetooth microphones · Data Variation
+  - F1-1.5 Background Recording — recording continues with the screen off · Split by Capacity
+  - strategies: Dummy to Dynamic (Web API → native), Data Variation (one device → several), Extract Basic Utility (basic capture → processed)
 ```
 
 ### Example 2: "Execute Search Query" Step
 
 ```markdown
-- F1-2.1 Exact Text Match — Search product names for exact substring match (case-insensitive)
-- F1-2.2 Fuzzy Text Search — Add fuzzy matching to handle typos and similar words (Levenshtein distance)
-- F1-2.3 Filter by Single Attribute — Allow filtering by one attribute (e.g., category OR price range)
-- F1-2.4 Multi-attribute Filters — Support combining multiple filters with AND logic (category AND price range AND rating)
-- F1-2.5 Full-text Search with Ranking — Implement full-text search with relevance scoring (tf-idf or similar)
-- F1-2.6 Natural Language Query — Parse natural language queries ("cheap laptops under $500") into structured filters
-
-- strategies: Zero/One/Many (no filters → one filter → many filters), Business Rule Progression (exact → fuzzy → ranked), Data Variation (text only → attributes → natural language) — Build from simplest exact match toward sophisticated natural language understanding, allowing progressive enhancement of search quality.
+- **S4 Execute Search Query** · Logic — the user finds products
+  - F1-4.1 Exact Text Match — exact, case-insensitive substring of the product name · Business Rule Progression
+  - F1-4.2 Fuzzy Text Search — tolerates typos and similar words · Business Rule Progression
+  - F1-4.3 Filter by Single Attribute — one attribute at a time (category OR price range) · Zero/One/Many
+  - F1-4.4 Multi-attribute Filters — category AND price range AND rating together · Zero/One/Many
+  - F1-4.5 Full-text Search with Ranking — results ordered by relevance · Business Rule Progression
+  - F1-4.6 Natural Language Query — "cheap laptops under $500" becomes filters · Data Variation
+  - strategies: Zero/One/Many (no filters → one → many), Business Rule Progression (exact → fuzzy → ranked), Data Variation (text → attributes → natural language)
 ```
 
 ### Example 3: "Persist User Data" Step
 
 ```markdown
-- F1-3.1 LocalStorage (Client-side) — Store user data in browser localStorage (5MB limit, no backend required)
-- F1-3.2 SQLite (Local Database) — Use SQLite for local structured storage with query capability
-- F1-3.3 REST API (Cloud Sync) — Sync data to cloud via REST API (requires authentication)
-- F1-3.4 Real-time Database (Firebase/Supabase) — Real-time bi-directional sync across devices
-
-- strategies: Dummy to Dynamic (local → cloud), Split by Capacity (5MB → unlimited), Walking Skeleton on Crutches (client-only → full cloud) — Start with zero backend complexity (localStorage), progressively add server sync, then real-time capabilities as needed.
+- **S6 Persist User Data** · Data — the user's data survives a reload
+  - F1-6.1 LocalStorage — kept in the browser; 5MB limit, no backend · Dummy to Dynamic
+  - F1-6.2 SQLite (Local Database) — local structured storage you can query · Split by Capacity
+  - F1-6.3 REST API (Cloud Sync) — synced to the cloud; needs sign-in · Dummy to Dynamic
+  - F1-6.4 Real-time Database — changes appear on every device at once · Split by Capacity
+  - strategies: Dummy to Dynamic (local → cloud), Split by Capacity (5MB → unlimited), Walking Skeleton on Crutches (client-only → full cloud)
 ```
 
 ---
@@ -227,9 +208,6 @@ coverage — an option that covers a requirement only partially or with fake dat
 **Issue: "The cheap options disappeared"**
 → Solution: Options like "the coach sends it by hand" or "hardcoded data" are not embarrassing —
 they are the Walking Skeleton candidates. Write them, state the shortcut openly, and keep them.
-
-**Interactive Use:**
-If you're stuck, ask me to list strategies for a specific step, and I'll suggest applications.
 
 ---
 

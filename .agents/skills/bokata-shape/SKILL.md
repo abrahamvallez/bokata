@@ -111,7 +111,7 @@ Propose a size and let the user confirm it:
 | Size | Meaning | Next |
 |---|---|---|
 | **S** | A fix or a tweak; no pitch was really needed | Plan mode + `bokata-tdd` |
-| **M** | One clear feature | `bokata-slice` (single-agent mode, the pitch is the feature) |
+| **M** | One clear feature | `bokata-slice` (single mode, the pitch is the feature) |
 | **L** | Several features | `bokata-feature-map` |
 
 Record the size in the pitch and end with one line: `Next: <skill> <slug>`.
