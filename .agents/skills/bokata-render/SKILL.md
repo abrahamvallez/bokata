@@ -1,12 +1,13 @@
 ---
 name: bokata-render
-description: Render the initiative's story-map.html dashboard (Patton board with statuses, next step, counters and the untaken bites) by running a script over features.md, slices/*.md and plan.md. Run by bokata-feature-map, bokata-slice, bokata-plan, bokata-status and code-executor whenever the markdown changes; no model is involved, so it is instant and always agrees with the markdown. Use it when the user asks to refresh or rebuild the story map.
+description: Render the initiative's story-map.html — one self-contained page with the map (Features and User Tasks as columns, one band of bite cards per increment, a Backlog band of untaken bites), a minimap, and a page per increment, bite, User Task and Feature — by running a script over features.md, slices/ and plan.md. Also validates that markdown (--check). Run by bokata-feature-map, bokata-slice, bokata-plan, bokata-status and code-executor whenever the markdown changes; no model is involved, so it is instant and always agrees with the markdown. Use it when the user asks to refresh, rebuild or validate the story map.
 ---
 
 # bokata-render
 
-`story-map.html` is a **derived file**: the markdown is the truth, a script draws the board. Same
-markdown, same HTML. Nothing to edit by hand, nothing to keep in sync.
+`story-map.html` is a **derived file**: the markdown is the truth, a script draws the site. Same
+markdown, same HTML. Nothing to edit by hand, nothing to keep in sync, and not worth committing
+(add it to `.gitignore`).
 
 ## Run it
 
@@ -19,24 +20,49 @@ node .agents/skills/bokata-render/scripts/render.mjs <docs>/<initiative-slug>
 `<docs>/<slug>/story-map.html` and prints one line:
 `story-map.html updated (<done>/<total> increments, <done>/<total> steps, <n> bites left)`.
 With `"story_map": false` in `.bokata.json` it renders nothing and says so. Options:
-`--lang <code>` (the page's `lang`, default `en`), `--date YYYY-MM-DD`, `--out <file>`.
+`--lang en|es` (the page's language, default `en`), `--date YYYY-MM-DD`, `--out <file>`.
+
+**`--check`** parses everything with the same parser, prints every problem as `file:line: problem`
+and writes nothing (exit 1 if there is any). `bokata-slice <nn> --check` runs it.
 
 Run it in the foreground, after the markdown is final (a render takes milliseconds). If it exits
 with an error, **show the user the `file:line: problem` it printed** and stop: the markdown broke
 the contract below, fix the markdown, never the HTML.
 
+## What the page shows
+
+One file, no server: open it in a browser. Routes are in the URL hash.
+
+- **Map** — a column per User Task under its Feature (zoom XS · S · M · L, fold a Feature into one
+  column, hide empty columns, minimap, filters by state and priority). Each slice is a stack of
+  **bands**, one per increment, holding the **bite cards** it took; a dashed band per proposed increment;
+  a **Backlog** band with the untaken bites by priority. Card colour = state (done, building, planned,
+  proposed, untaken).
+- **Increment** (`#/inc/<slice>-<n>`) — "when it is done" (the outcome), what becomes possible, bites,
+  what is pending, the unknowns and, folded, the full detail of its `inc-<n>.md` (rules, Gherkin).
+- **Bite** (`#/bite/<slice>-<id>`), **User Task** (`#/ut/<id>`: where it is covered in every slice) and
+  **Feature** (`#/feature/<code>`).
+
 ## What it reads
 
 | File | Used for |
 |---|---|
-| `features.md` | `#### Feature: <name>` (+ `<!-- ID: … -->`) → header; `##### User Task: <name>` (+ `<!-- Task ID: … -->`) → one column each; `##### System Task …` → a note under its Feature |
-| `slices/<nn>-<name>.md` | `- Status: open \| done`; `## Slicing` (`### User Task: <name>` and option lines `- F1-1.1 <name> — …`) to place options; `### Inc <n> — <name> **[User Task]**` with `Options:`, `Bites:` and its `Scenario:` lines → cards; `## Backlog` bite lines → bite cards |
-| `plan.md` | `## Slice <nn>` → `### Inc <n>` and their `- [ ]` / `- [x]` boxes → card state (done / building / planned), step badges, counters and the "Next" banner |
+| `features.md` | `#### Feature: <name>` (+ `<!-- ID: … -->`) → header; `##### User Task: <name>` (+ `<!-- Task ID: … -->`) → one column each; `##### System Task …` → listed on the Feature page |
+| `slices/<nn>-<name>.md` | the index: `- Status: open \| done`; `### Inc <n> — <name>` with `Outcome:` and `Bites:`; `## Backlog`: the bite lines and the `### Proposed increments` table |
+| `slices/<nn>-<name>/slicing/F<k>.md` | `### User Task: <name>` and option lines `- F1-1.1 <name> — …` → which User Task each option (and so each bite) belongs to |
+| `slices/<nn>-<name>/inc-<n>.md` | `- State: sliced \| planned \| done`, `Unknowns:`, the `Scenario:` lines, the `## Pending` list and the whole body for the Inc page |
+| `plan.md` | `## Slice <nn>` → `### Inc <n>` and their `- [ ]` / `- [x]` boxes → *planned / building*, progress and the "Next" banner |
+
+**State of an increment**: `State: done` in its `inc-<n>.md` (or a slice with `Status: done`) wins;
+otherwise the steps in `plan.md` say planned / building / done; with no steps, its own `State` (sliced
+by default). `plan.md` is temporary: when an Inc is done its section is deleted and nothing is lost.
 
 A bite line is exactly the canonical one of `bokata-feature-slicer`
-(`- **F1-a · <title>** (must-have) — F1-1.2 · depends on: … · value: … · check: …`); a bite is
-**taken**, and drawn on no card of its own, when its line carries `→ Inc <n>`. The tests in
-`test/render.test.js` (and `test/fixtures/initiative/`) are the format specification.
+(`- **F1-a · <title>** (must-have) — F1-1.2 · depends on: … · value: … · check: …`; the skeleton
+bites of Inc 1 are `F1-w1 … (skeleton) → Inc 1 — F1-1.1`). A bite is **taken** when an Inc lists it in
+`Bites:` (its line then carries `→ Inc <n>`); an Inc with `Options:` and no `Bites:` (older slices) is
+drawn as loose option cards. The tests in `test/render.test.js` (and `test/fixtures/initiative/`)
+are the format specification.
 
-The page is `assets/story-map.html` with the board filled in; it is self-contained (no external
-CSS, JS, fonts or images).
+The page is `assets/story-map.html` with the data of the initiative embedded; it is self-contained
+(no external CSS, JS, fonts or images).

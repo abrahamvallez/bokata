@@ -11,101 +11,147 @@ const SCRIPT = path.join(ROOT, '.agents', 'skills', 'bokata-render', 'scripts', 
 const FIXTURE = path.join(__dirname, 'fixtures', 'initiative');
 
 const load = () => import(pathToFileURL(SCRIPT).href);
-const count = (html, pattern) => (html.match(pattern) || []).length;
+const dataOf = (html) => JSON.parse(html.match(/window\.DATA=(.*?);<\/script>/s)[1]);
 
 function copyFixture() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bokata-render-'));
   fs.cpSync(FIXTURE, dir, { recursive: true });
   return dir;
 }
+const edit = (file, from, to) => {
+  const text = fs.readFileSync(file, 'utf8');
+  assert.ok(text.includes(from), `${file} lacks ${from}`);
+  fs.writeFileSync(file, text.replace(from, to));
+};
+const SLICE = (dir) => path.join(dir, 'slices', '01-skeleton.md');
 
-test('draws one header per Feature, one column per User Task and the right spans', async () => {
+test('one data model: Features with their User Tasks, slices with Incs and bites', async () => {
   const { render } = await load();
-  const { html } = render(FIXTURE, { date: '2026-11-16' });
+  const d = dataOf(render(FIXTURE, { date: '2026-11-16' }).html);
 
-  assert.strictEqual(count(html, /class="feature-header"/g), 2);
-  assert.strictEqual(count(html, /class="step-card"/g), 3);
-  assert.match(html, /data-feature-id="CC-FEAT-001" style="grid-row: 1; grid-column: 1 \/ span 2;"/);
-  assert.match(html, /data-feature-id="CC-FEAT-002" style="grid-row: 1; grid-column: 3 \/ span 1;"/);
-  assert.match(html, /repeat\(3, minmax\(150px, 1fr\)\)/);
+  assert.strictEqual(d.initiative, 'Clip Coach');
+  assert.deepStrictEqual(d.features.map((f) => [f.code, f.tasks.length]), [['F1', 2], ['F2', 1]]);
+  assert.deepStrictEqual(d.features[0].systemTasks, ['Expire old clips']);
+  const [s] = d.slices;
+  assert.deepStrictEqual(s.incs.map((i) => [i.n, i.state, i.proposed]), [[1, 'done', false], [2, 'building', false], [3, 'proposed', true]]);
+  assert.strictEqual(s.bites.length, 5);
 });
 
-test('cards take their state and step badge from plan.md', async () => {
+test('State: done in inc-<n>.md wins; steps of plan.md give planned / building; the Inc keeps its own outcome and bites', async () => {
   const { render } = await load();
-  const { html } = render(FIXTURE, { date: '2026-11-16' });
+  const [s] = dataOf(render(FIXTURE, { date: '2026-11-16' }).html).slices;
+  const [one, two, three] = s.incs;
 
-  assert.strictEqual(count(html, /class="skeleton-item-card state-done"/g), 2, 'Inc 1 is fully checked on both User Tasks');
-  assert.match(html, /class="increment-card state-building"[^>]*data-increment-id="01-Inc2"/);
-  assert.match(html, /<span class="steps-badge" data-done="1" data-total="3">/);
-  assert.match(html, /<span class="scope-badge">S01 · Inc 2<\/span>/);
+  assert.strictEqual(one.state, 'done', 'Inc 1 has no section in plan.md any more: State: done is enough');
+  assert.strictEqual(one.outcome, 'The coach picks a hardcoded clip and pins one note on it.');
+  assert.deepStrictEqual(one.bites, ['1-F1-w1', '1-F1-w2']);
+  assert.deepStrictEqual(one.options.map((o) => o.id), ['F1-1.1', 'F1-2.1'], 'an Inc has no Options line: they come from its bites');
+  assert.strictEqual(two.state, 'building');
+  assert.strictEqual(two.progress, '1/3');
+  assert.strictEqual(three.outcome, 'The coach pins several notes');
+  assert.deepStrictEqual(three.bites, ['1-F1-b']);
+  assert.strictEqual(one.scenarios, 2);
+  assert.deepStrictEqual(one.pending, ['Walk through the player on a real phone']);
+  assert.match(one.body, /<pre class="gh">[\s\S]*<span class="g-sc"[^>]*>Scenario: Pick the first clip/);
+  assert.strictEqual(one.source, 'slices/01-skeleton/inc-1.md');
 });
 
-test('draws only the untaken bites, ordered must-have, nice-to-have, deferred', async () => {
+test('bites: taken by an Inc, proposed, untaken; anchored on the User Task of their first option', async () => {
   const { render } = await load();
-  const { html } = render(FIXTURE, { date: '2026-11-16' });
+  const [s] = dataOf(render(FIXTURE, { date: '2026-11-16' }).html).slices;
+  const by = Object.fromEntries(s.bites.map((b) => [b.id, b]));
+  const taskName = (id) => dataOf(render(FIXTURE, { date: 'x' }).html).features.flatMap((f) => f.tasks).find((x) => x.id === id).name;
 
-  assert.strictEqual(count(html, /class="bite-card/g), 2, 'F1-a is taken by Inc 2');
-  assert.doesNotMatch(html, /data-bite-id="F1-a"/);
-  const nice = html.indexOf('data-bite-id="F1-b"');
-  const deferred = html.indexOf('data-bite-id="F1-d1"');
-  assert.ok(nice > 0 && deferred > nice);
-  assert.match(html, /<span class="bite-tag">deferred: needs microphone access<\/span>/);
-  assert.match(html, /<span class="scope-badge">S01 · Backlog<\/span>/);
-  assert.match(html, /grid-row: 4; grid-column: 2;/, 'the bite sits below the skeleton card of its column');
+  assert.deepStrictEqual([by['F1-w1'].taken, by['F1-a'].taken, by['F1-b'].taken, by['F1-d1'].taken], [1, 2, null, null]);
+  assert.strictEqual(by['F1-b'].proposedInc, 3);
+  assert.strictEqual(by['F1-d1'].proposedInc, null);
+  assert.strictEqual(by['F1-a'].priority, 'must-have');
+  assert.strictEqual(by['F1-w1'].priority, 'skeleton');
+  assert.strictEqual(by['F1-d1'].reason, 'needs microphone access');
+  assert.strictEqual(by['F1-a'].value, 'the list is the library');
+  assert.strictEqual(taskName(by['F1-b'].anchor), 'Mark a moment');
+  assert.deepStrictEqual(by['F1-a'].options, [{ id: 'F1-1.2', name: 'Show uploaded clips', task: by['F1-a'].anchor }]);
 });
 
-test('a User Task nobody sliced keeps its placeholder; System Tasks get a note', async () => {
+test('a done slice shows every Inc as done', async () => {
   const { render } = await load();
-  const { html } = render(FIXTURE, { date: '2026-11-16' });
-
-  assert.match(html, /class="release-cell" data-task-id="CC-TASK-003"[^>]*>Not yet sliced</);
-  assert.match(html, /class="system-tasks-note"[^>]*>.*Expire old clips/);
+  const dir = copyFixture();
+  edit(SLICE(dir), '- Status: open', '- Status: done');
+  const [s] = dataOf(render(dir, { date: '2026-11-16' }).html).slices;
+  assert.deepStrictEqual(s.incs.filter((i) => !i.proposed).map((i) => i.state), ['done', 'done']);
 });
 
-test('counters, banner and footer agree with the markdown', async () => {
-  const { render, } = await load();
-  const { html, summary } = render(FIXTURE, { date: '2026-11-16' });
-
-  assert.match(html, /<strong>1<\/strong>\/2 increments/);
-  assert.match(html, /<strong>4<\/strong>\/6 steps/);
-  assert.match(html, /<strong>0<\/strong>\/1 slices/);
-  assert.match(html, /<strong>2<\/strong> bites left/);
-  assert.match(html, /<span class="next-text">Repository: listClips reads the uploads/);
-  assert.doesNotMatch(html, /id="next-banner" hidden/);
-  assert.match(html, /Clip Coach — Story Mapping \| Generated 2026-11-16 \| 2 Features \| 3 Steps \| Sliced: 1\/2/);
-  assert.strictEqual(summary, 'story-map.html updated (1/2 increments, 4/6 steps, 2 bites left)');
-});
-
-test('the same markdown gives the same HTML', async () => {
-  const { render } = await load();
-  assert.strictEqual(render(FIXTURE, { date: '2026-11-16' }).html, render(FIXTURE, { date: '2026-11-16' }).html);
-});
-
-test('without plan.md every increment is planned, with no badge, and the banner hides', async () => {
+test('without plan.md an Inc takes its own State (sliced when unknown) and the next step is empty', async () => {
   const { render } = await load();
   const dir = copyFixture();
   fs.rmSync(path.join(dir, 'plan.md'));
-  const { html } = render(dir, { date: '2026-11-16' });
+  const d = dataOf(render(dir, { date: '2026-11-16' }).html);
+  assert.deepStrictEqual(d.slices[0].incs.map((i) => i.state), ['done', 'planned', 'proposed']);
+  assert.strictEqual(d.next, null);
+});
 
-  assert.strictEqual(count(html, /state-planned/g) >= 3, true);
-  assert.doesNotMatch(html, /class="steps-badge"/);
-  assert.match(html, /id="next-banner" hidden/);
+test('the banner points at the first unchecked step of an open slice', async () => {
+  const { render } = await load();
+  assert.match(dataOf(render(FIXTURE, { date: '2026-11-16' }).html).next.text, /^Repository: listClips reads the uploads/);
+});
+
+test('counters and summary agree with the markdown', async () => {
+  const { render } = await load();
+  const { summary } = render(FIXTURE, { date: '2026-11-16' });
+  assert.strictEqual(summary, 'story-map.html updated (1/2 increments, 1/3 steps, 2 bites left)');
+});
+
+test('an Inc with Options and no Bites is drawn with loose options (older slices)', async () => {
+  const { render } = await load();
+  const dir = copyFixture();
+  edit(SLICE(dir), '- Bites: F1-a\n', '- Options: F1-1.2\n');
+  const [s] = dataOf(render(dir, { date: '2026-11-16' }).html).slices;
+  assert.deepStrictEqual(s.incs[1].bites, []);
+  assert.deepStrictEqual(s.incs[1].options.map((o) => o.id), ['F1-1.2']);
+});
+
+test('the same markdown gives the same HTML; --lang sets the page language', async () => {
+  const { render } = await load();
+  assert.strictEqual(render(FIXTURE, { date: '2026-11-16' }).html, render(FIXTURE, { date: '2026-11-16' }).html);
+  assert.match(render(FIXTURE, { lang: 'es', date: '2026-11-16' }).html, /<html lang="es">/);
+});
+
+test('the page is one self-contained file: no external resources, no leftover placeholders', async () => {
+  const { render } = await load();
+  const { html } = render(FIXTURE, { date: '2026-11-16' });
+  assert.doesNotMatch(html, /(src|href)="https?:/);
+  assert.doesNotMatch(html, /\{\{[A-Z]+\}\}/);
 });
 
 test('a bite line that breaks the contract fails with file:line', async () => {
   const { render } = await load();
   const dir = copyFixture();
-  const file = path.join(dir, 'slices', '01-skeleton.md');
-  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('Ana pins several notes on one clip** (nice-to-have) — F1-2.2', 'Ana pins several notes on one clip** (nice-to-have) F1-2.2'));
+  edit(SLICE(dir), 'Ana pins several notes on one clip** (nice-to-have) — F1-2.2', 'Ana pins several notes on one clip** (nice-to-have) F1-2.2');
   assert.throws(() => render(dir), /01-skeleton\.md:\d+: not a bite line/);
 });
 
 test('an option under a User Task that features.md does not have fails with file:line', async () => {
   const { render } = await load();
   const dir = copyFixture();
-  const file = path.join(dir, 'slices', '01-skeleton.md');
-  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('### User Task: Mark a moment', '### User Task: Mark a goal'));
-  assert.throws(() => render(dir), /01-skeleton\.md:\d+: User Task "Mark a goal" is not a User Task of F1/);
+  edit(path.join(dir, 'slices', '01-skeleton', 'slicing', 'F1.md'), '### User Task: Mark a moment', '### User Task: Mark a goal');
+  assert.throws(() => render(dir), /slicing[\\/]F1\.md:\d+: User Task "Mark a goal" is not a User Task of F1/);
+});
+
+test('an Inc that names a bite with no line, or has no bites at all, fails with file:line', async () => {
+  const { render } = await load();
+  const a = copyFixture();
+  edit(SLICE(a), '- Bites: F1-a\n', '- Bites: F1-zz\n');
+  assert.throws(() => render(a), /01-skeleton\.md:\d+: Inc 2: bite F1-zz has no line in ## Backlog/);
+  const b = copyFixture();
+  edit(SLICE(b), '- Bites: F1-a\n', '');
+  assert.throws(() => render(b), /01-skeleton\.md:\d+: Inc 2 has no Bites: line/);
+});
+
+test('a bite whose first option is not in the slicing fails with file:line', async () => {
+  const { render } = await load();
+  const dir = copyFixture();
+  edit(SLICE(dir), '(must-have) → Inc 2 — F1-1.2', '(must-have) → Inc 2 — F1-9.9');
+  assert.throws(() => render(dir), /01-skeleton\.md:\d+: bite F1-a: its first option F1-9\.9 is not in 01-skeleton\/slicing\//);
 });
 
 test('a folder without features.md fails clearly', async () => {
@@ -114,12 +160,47 @@ test('a folder without features.md fails clearly', async () => {
   assert.throws(() => render(dir), /features\.md: not found/);
 });
 
-test('the CLI writes story-map.html, exits 1 on a contract error and honours story_map: false', () => {
+test('check: a clean initiative passes; every soft problem is listed with file:line', async () => {
+  const { check } = await load();
+  assert.deepStrictEqual(check(FIXTURE).problems, []);
+  assert.match(check(FIXTURE).summary, /^ok — 2 Features, 1 slices, 2 increments, 5 bites$/);
+
+  const dir = copyFixture();
+  fs.rmSync(path.join(dir, 'slices', '01-skeleton', 'inc-2.md'));
+  edit(path.join(dir, 'slices', '01-skeleton', 'inc-1.md'), '- State: done', '- State: finished');
+  edit(SLICE(dir), '(skeleton) → Inc 1 — F1-2.1', '(skeleton) → Inc 2 — F1-2.1');
+  const text = check(dir).problems.map((p) => `${path.basename(p.file)}:${p.line}: ${p.text}`).join('\n');
+  assert.match(text, /01-skeleton\.md:\d+: Inc 2 has no 01-skeleton\/inc-2\.md/);
+  assert.match(text, /inc-1\.md:3: unknown State "finished"/);
+  assert.match(text, /01-skeleton\.md:\d+: bite F1-w2 says → Inc 2 but Inc 1 lists it/);
+});
+
+test('check: a done Inc must not keep its section in plan.md, and a fully checked one must say done', async () => {
+  const { check } = await load();
+  const dir = copyFixture();
+  edit(path.join(dir, 'slices', '01-skeleton', 'inc-2.md'), '- State: planned', '- State: done');
+  assert.match(check(dir).problems.map((p) => p.text).join('\n'), /Slice 1 · Inc 2 is done but still has a section in plan\.md — delete it/);
+
+  const all = copyFixture();
+  fs.writeFileSync(path.join(all, 'plan.md'), '# Plan\n\n## Slice 01 — Skeleton\n\n### Inc 2 — Real clips\n\nPlan:\n- [x] one\n- [x] two\n');
+  assert.match(check(all).problems.map((p) => p.text).join('\n'), /every step of Inc 2 is checked: set "- State: done"/);
+});
+
+test('the CLI writes story-map.html, exits 1 on a contract error, honours story_map: false and --check', () => {
   const dir = copyFixture();
   const ok = spawnSync('node', [SCRIPT, dir, '--date', '2026-11-16'], { encoding: 'utf8' });
   assert.strictEqual(ok.status, 0);
   assert.match(ok.stdout, /story-map\.html updated \(1\/2 increments/);
   assert.ok(fs.existsSync(path.join(dir, 'story-map.html')));
+
+  const checked = spawnSync('node', [SCRIPT, dir, '--check'], { encoding: 'utf8' });
+  assert.strictEqual(checked.status, 0);
+  assert.match(checked.stdout, /^ok — /);
+
+  fs.rmSync(path.join(dir, 'slices', '01-skeleton', 'inc-2.md'));
+  const soft = spawnSync('node', [SCRIPT, dir, '--check'], { encoding: 'utf8' });
+  assert.strictEqual(soft.status, 1);
+  assert.match(soft.stderr, /✖ .*01-skeleton\.md:\d+: Inc 2 has no/);
 
   fs.writeFileSync(path.join(dir, 'features.md'), '# Nothing here\n');
   const bad = spawnSync('node', [SCRIPT, dir], { encoding: 'utf8' });

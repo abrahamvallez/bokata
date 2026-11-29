@@ -125,7 +125,7 @@ test('no leftovers of the 2.x flow or of renamed terms', () => {
 });
 
 // One canonical bite line, copied unchanged by the slicer, the slice file and the story map.
-const BITE_LINE = /^\s*- ~?\*\*F\d+-(?:[a-z]+|d\d+) · .+\*\* \((?:must-have|nice-to-have|deferred(?:: [^)]+)?)\)(?: → Inc \d+)? — /;
+const BITE_LINE = /^\s*- ~?\*\*F\d+-(?:[a-z]+|[dw]\d+) · .+\*\* \((?:skeleton|must-have|nice-to-have|deferred(?:: [^)]+)?)\)(?: → Inc \d+)? — /;
 
 test('every example bite line has the canonical shape', () => {
   const bad = [];
@@ -133,7 +133,7 @@ test('every example bite line has the canonical shape', () => {
   for (const file of markdown) {
     const lines = fs.readFileSync(file, 'utf8').split('\n');
     lines.forEach((line, i) => {
-      if (!/\((?:must-have|nice-to-have|deferred)/.test(line) || !/F\d+-[a-z]/.test(line) || !/^\s*- /.test(line)) return;
+      if (!/\((?:skeleton|must-have|nice-to-have|deferred)/.test(line) || !/F\d+-[a-z]/.test(line) || !/^\s*- /.test(line)) return;
       seen += 1;
       if (!BITE_LINE.test(line)) bad.push(`${rel(file)}:${i + 1}: ${line.trim().slice(0, 80)}`);
     });

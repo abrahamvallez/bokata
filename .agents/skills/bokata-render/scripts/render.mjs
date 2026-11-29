@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// Renders <docs>/<initiative>/story-map.html from features.md, slices/*.md and plan.md.
+// Renders <docs>/<initiative>/story-map.html from features.md, slices/<nn>-<name>.md (+ its folder) and plan.md.
 // Deterministic and stateless: the same markdown always gives the same HTML (apart from the date).
 // No dependencies, Node >= 18. Usage:
-//   node render.mjs <initiative-dir> [--lang en] [--date YYYY-MM-DD] [--out file]
+//   node render.mjs <initiative-dir> [--lang en|es] [--date YYYY-MM-DD] [--out file] [--check]
 // Exit code 1 (message on stderr, "file:line: problem") when the markdown breaks the contract.
+// --check parses everything with the same parser, prints every problem and writes nothing.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,20 +17,111 @@ export class RenderError extends Error {
   constructor(file, line, message) {
     super(`${file}${line ? `:${line}` : ''}: ${message}`);
     this.name = 'RenderError';
+    this.file = file;
+    this.line = line;
+    this.reason = message;
   }
 }
 
 // Slices written by hand (or in Spanish) say the same things with other words.
 const FIELD_ALIASES = { 'depende de': 'depends on', valor: 'value', comprobación: 'check' };
 const OPTION_ID = /F\d+-\d+\.\d+/g;
-const BITE_ID = /\bF\d+-(?:[a-z]+|d\d+)\b/g;
+// Bite IDs: letters per Feature (F1-a, F1-ab), d<n> for deferred, w<n> for the skeleton bites of Inc 1.
+const BITE_ID = /\bF\d+-(?:[a-z]+|[dw]\d+)\b/g;
+const PRIORITIES = ['skeleton', 'must-have', 'nice-to-have', 'deferred'];
+const INC_STATES = ['sliced', 'planned', 'done'];
 
 const read = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const norm = (s) => s.toLowerCase().replace(/\s+/g, ' ').trim();
 const plain = (s) => s.replace(/\*\*/g, '').replace(/`/g, '').trim();
-const pad2 = (n) => String(n).padStart(2, '0');
+
+// ——— a small markdown → HTML for the increment pages (the subset the slices use) ———
+
+const inline = (s) =>
+  esc(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1');
+
+export function markdown(lines) {
+  const out = [];
+  let i = 0;
+  let ul = false;
+  const closeUl = () => {
+    if (ul) {
+      out.push('</ul>');
+      ul = false;
+    }
+  };
+  while (i < lines.length) {
+    const l = lines[i];
+    if (/^```/.test(l)) {
+      closeUl();
+      const buf = [];
+      i++;
+      while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]);
+      i++;
+      out.push(
+        '<pre class="gh">' +
+          buf
+            .map((b) => {
+              const t = b.trim();
+              const pad = `style="padding-left:${b.match(/^\s*/)[0].length * 0.5}ch"`;
+              if (/^(Scenario Outline|Scenario|Background|Examples|Feature):/.test(t)) return `<span class="g-sc" ${pad}>${esc(t)}</span>`;
+              const k = t.match(/^(Given|When|Then|And|But)\b/);
+              if (k) return `<span class="g-st" ${pad}><i>${k[1]}</i>${esc(t.slice(k[1].length))}</span>`;
+              if (t.startsWith('#')) return `<span class="g-cm" ${pad}>${esc(t)}</span>`;
+              return `<span ${pad}>${esc(b)}</span>`;
+            })
+            .join('\n') +
+          '</pre>'
+      );
+      continue;
+    }
+    if (/^\s*<!--.*-->\s*$/.test(l) || l.trim() === '') {
+      closeUl();
+      i++;
+      continue;
+    }
+    let m;
+    if ((m = l.match(/^(#{1,6})\s+(.*)$/))) {
+      closeUl();
+      const n = Math.min(6, m[1].length + 1);
+      out.push(`<h${n}>${inline(m[2])}</h${n}>`);
+      i++;
+      continue;
+    }
+    if (/^\s*\|/.test(l)) {
+      closeUl();
+      const rows = [];
+      while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(lines[i++]);
+      const cells = (r) => r.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+      const body = rows.filter((r) => !/^\s*\|[\s:|-]+\|\s*$/.test(r));
+      out.push('<table>' + body.map((r, k) => `<tr>${cells(r).map((c) => `<${k ? 'td' : 'th'}>${inline(c)}</${k ? 'td' : 'th'}>`).join('')}</tr>`).join('') + '</table>');
+      continue;
+    }
+    if ((m = l.match(/^(\s*)[-*]\s+(.*)$/))) {
+      if (!ul) {
+        ul = true;
+        out.push('<ul>');
+      }
+      let t = m[2];
+      i++;
+      while (i < lines.length && /^\s{2,}\S/.test(lines[i]) && !/^\s*[-*]\s/.test(lines[i])) t += ' ' + lines[i++].trim();
+      out.push(`<li class="n${Math.min(2, Math.floor(m[1].length / 2))}">${inline(t)}</li>`);
+      continue;
+    }
+    closeUl();
+    let t = l;
+    i++;
+    while (i < lines.length && lines[i].trim() !== '' && !/^(```|#|\s*[-*]\s|\s*\|)/.test(lines[i])) t += ' ' + lines[i++].trim();
+    out.push(/^\*\*Rule:/.test(t) ? `<p class="rule">${inline(t)}</p>` : `<p>${inline(t)}</p>`);
+  }
+  closeUl();
+  return out.join('\n');
+}
 
 // ——— features.md ———
 
@@ -96,96 +188,151 @@ export function parseFeatures(file) {
 
 // ——— slices/<nn>-<name>.md ———
 
+// ——— slices/<nn>-<name>.md (the index) + slices/<nn>-<name>/ (increments, slicing, notes) ———
+
+const sectionName = (heading) => heading.split(/[\s—:]/)[0].toLowerCase();
+
 export function parseSlice(file) {
   const base = path.basename(file, '.md');
   const fm = base.match(/^(\d+)-(.+)$/);
   if (!fm) throw new RenderError(file, 0, 'slice files are named <nn>-<name>.md');
+  const dir = path.join(path.dirname(file), base);
   const slice = {
     file,
     base,
+    dir,
     nn: parseInt(fm[1], 10),
     status: 'open',
     options: new Map(),
-    increments: [],
-    bites: []
+    incs: [],
+    bites: [],
+    proposed: []
   };
-  const lines = read(file).split('\n');
+
+  // ---- the index ----
   let section = 'header';
-  let currentUT = null;
   let inc = null;
   let fence = false;
-
-  lines.forEach((raw, i) => {
-    const n = i + 1;
-    let m;
-    if ((m = raw.match(/^##\s+(.+?)\s*$/)) && !fence) {
-      section = m[1].split(/[\s—:]/)[0].toLowerCase();
-      inc = null;
-      return;
-    }
-    if (/^```/.test(raw)) fence = !fence;
-
-    if (section === 'header' && (m = raw.match(/^-\s*Status:\s*(\w+)/))) slice.status = m[1].toLowerCase() === 'closed' ? 'done' : m[1].toLowerCase(); // bokata ≤ 3.0.0-beta.2 said "closed"
-
-    if (section === 'slicing') {
-      if ((m = raw.match(/^#{2,5}\s+User Task(?:\s+[\d.]+)?:\s*(.+?)\s*$/))) currentUT = plain(m[1]);
-      else if ((m = raw.match(/^\s*-\s+(F\d+-\d+\.\d+)\s+(.+?)(?:\s+—\s|$)/))) {
-        if (!currentUT) throw new RenderError(file, n, `option ${m[1]} is not under a "### User Task:" heading`);
-        slice.options.set(m[1], { id: m[1], name: plain(m[2]), ut: currentUT, line: n });
-      }
-    }
-
-    if (section === 'increments') {
-      if ((m = raw.match(/^###\s+Inc\s+(\d+)\s*(?:[—–:-]\s*)?(.*)$/))) {
-        const tags = [...m[2].matchAll(/\*\*\[([^\]]+)\]\*\*/g)].map((t) => t[1].trim());
-        const name = plain(m[2].replace(/\*\*\[[^\]]+\]\*\*/g, '')).replace(/\s+/g, ' ');
-        inc = { n: parseInt(m[1], 10), name, tags, options: [], bites: [], scenarios: [], line: n };
-        if (slice.increments.some((x) => x.n === inc.n)) throw new RenderError(file, n, `Inc ${inc.n} appears twice`);
-        slice.increments.push(inc);
-        return;
-      }
-      if (/^###\s/.test(raw)) {
+  read(file)
+    .split('\n')
+    .forEach((raw, i) => {
+      const n = i + 1;
+      let m;
+      if (/^```/.test(raw)) fence = !fence;
+      if (!fence && (m = raw.match(/^##\s+(.+?)\s*$/))) {
+        section = sectionName(m[1]);
         inc = null;
         return;
       }
-      if (inc && !fence) {
-        const clean = raw.replace(/<!--.*?-->/g, '');
-        if ((m = clean.match(/^-\s*Options:\s*(.*)$/))) inc.options = clean.match(OPTION_ID) || [];
-        else if ((m = clean.match(/^-\s*Bites:\s*(.*)$/))) inc.bites = m[1].match(BITE_ID) || [];
-      }
-      if (inc && (m = raw.match(/^\s*Scenario(?: Outline)?:\s*(.+?)\s*$/))) inc.scenarios.push(m[1]);
-    }
+      if (section === 'header' && (m = raw.match(/^-\s*Status:\s*(\w+)/))) slice.status = m[1].toLowerCase() === 'closed' ? 'done' : m[1].toLowerCase();
 
-    // A bite line starts with its ID and a dot; older backlogs (flat option lists) have none and draw nothing.
-    if (section === 'backlog' && /^\s*-\s+~?(?:\*\*)?F\d+-(?:[a-z]+|d\d+)\s+·/.test(raw)) {
-      const b = raw.match(
-        /^\s*-\s+(~)?(?:\*\*)?(F\d+-(?:[a-z]+|d\d+))\s+·\s+(.+?)(?:\*\*)?\s+\((must-have|nice-to-have|deferred)(?::\s*([^)]*))?\)([^—]*?)\s+—\s+(.*)$/
-      );
-      if (!b) throw new RenderError(file, n, `not a bite line (expected "- **F1-a · title** (must-have) — options · depends on: … · value: … · check: …"): ${raw.trim().slice(0, 70)}`);
-      const [, , id, title, priority, reason, tail, rest] = b;
-      const taken = tail.match(/Inc\s*(\d+)/)?.[1]; // canonical "→ Inc n"; hand-edited slices vary
-      const parts = rest.split(' · ');
-      const fields = {};
-      for (const part of parts.slice(1)) {
-        const kv = part.match(/^(depends on|depende de|value|valor|check|comprobación):\s*(.*)$/);
-        if (kv) fields[FIELD_ALIASES[kv[1]] || kv[1]] = kv[2].trim();
+      if (section === 'increments') {
+        if ((m = raw.match(/^###\s+Inc\s+(\d+)\s*(?:[—–:-]\s*)?(.*)$/))) {
+          const tags = [...m[2].matchAll(/\*\*\[([^\]]+)\]\*\*/g)].map((t) => t[1].trim());
+          const name = plain(m[2].replace(/\*\*\[[^\]]+\]\*\*/g, '')).replace(/\s+/g, ' ');
+          inc = { n: parseInt(m[1], 10), name, tags, outcome: '', bites: [], options: [], line: n };
+          if (slice.incs.some((x) => x.n === inc.n)) throw new RenderError(file, n, `Inc ${inc.n} appears twice`);
+          slice.incs.push(inc);
+          return;
+        }
+        if (/^###\s/.test(raw)) {
+          inc = null;
+          return;
+        }
+        if (inc && !fence) {
+          const clean = raw.replace(/<!--.*?-->/g, '');
+          if ((m = clean.match(/^-\s*Outcome:\s*(.*)$/))) inc.outcome = plain(m[1]);
+          else if ((m = clean.match(/^-\s*Bites:\s*(.*)$/))) inc.bites = m[1].match(BITE_ID) || [];
+          else if ((m = clean.match(/^-\s*Options:\s*(.*)$/))) inc.options = clean.match(OPTION_ID) || []; // an Inc with no bites: its options are drawn loose
+        }
       }
-      slice.bites.push({
-        id,
-        title: plain(title),
-        priority,
-        reason: reason || '',
-        taken: taken ? parseInt(taken, 10) : null,
-        options: parts[0].match(OPTION_ID) || [],
-        dependsOn: fields['depends on'] || '',
-        value: fields.value || '',
-        check: fields.check || '',
-        line: n
-      });
+
+      if (section === 'backlog') {
+        // the proposed increments of `### Proposed increments`
+        if ((m = raw.match(/^\|\s*Inc\s+(\d+)\s*[—–:-]\s*(.+?)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*$/))) {
+          slice.proposed.push({ n: parseInt(m[1], 10), name: plain(m[2]), bites: m[3].match(BITE_ID) || [], gains: plain(m[4]), why: m[5], line: n });
+        }
+        // A bite line starts with its ID and a dot; older backlogs (flat option lists) have none and draw nothing.
+        if (/^\s*-\s+~?(?:\*\*)?F\d+-(?:[a-z]+|[dw]\d+)\s+·/.test(raw)) {
+          const b = raw.match(
+            /^\s*-\s+(~)?(?:\*\*)?(F\d+-(?:[a-z]+|[dw]\d+))\s+·\s+(.+?)(?:\*\*)?\s+\((skeleton|must-have|nice-to-have|deferred)(?::\s*([^)]*))?\)([^—]*?)\s+—\s+(.*)$/
+          );
+          if (!b) throw new RenderError(file, n, `not a bite line (expected "- **F1-a · <title>** (must-have) — F1-1.2 · depends on: … · value: … · check: …"): ${raw.trim().slice(0, 70)}`);
+          const [, , id, title, priority, reason, tail, rest] = b;
+          const taken = tail.match(/Inc\s*(\d+)/)?.[1]; // canonical "→ Inc n"; hand-edited slices vary
+          const parts = rest.split(' · ');
+          const fields = {};
+          for (const part of parts.slice(1)) {
+            const kv = part.match(/^(depends on|depende de|value|valor|check|comprobación):\s*(.*)$/);
+            if (kv) fields[FIELD_ALIASES[kv[1]] || kv[1]] = kv[2].trim();
+          }
+          if (slice.bites.some((x) => x.id === id)) throw new RenderError(file, n, `bite ${id} appears twice`);
+          slice.bites.push({
+            id,
+            title: plain(title),
+            priority,
+            reason: reason || '',
+            takenLine: taken ? parseInt(taken, 10) : null,
+            options: parts[0].match(OPTION_ID) || [],
+            dependsOn: fields['depends on'] || '',
+            value: fields.value || '',
+            check: fields.check || '',
+            line: n
+          });
+        }
+      }
+    });
+
+  // ---- slicing/F<k>.md: the options and the User Task each belongs to ----
+  const sdir = path.join(dir, 'slicing');
+  if (fs.existsSync(sdir)) {
+    for (const f of fs.readdirSync(sdir).filter((x) => x.endsWith('.md')).sort()) {
+      const sfile = path.join(sdir, f);
+      let currentUT = null;
+      read(sfile)
+        .split('\n')
+        .forEach((raw, i) => {
+          let m;
+          if ((m = raw.match(/^#{2,5}\s+User Task(?:\s+[\d.]+)?:\s*(.+?)\s*$/))) currentUT = plain(m[1]);
+          else if ((m = raw.match(/^\s*-\s+(F\d+-\d+\.\d+)\s+(.+?)(?:\s+—\s|$)/))) {
+            if (!currentUT) throw new RenderError(sfile, i + 1, `option ${m[1]} is not under a "### User Task:" heading`);
+            slice.options.set(m[1], { id: m[1], name: plain(m[2]), ut: currentUT, file: sfile, line: i + 1 });
+          }
+        });
     }
-  });
+  }
+
+  // ---- inc-<n>.md: State, Unknowns, scenarios, Pending and the body of each increment ----
+  for (const incRec of slice.incs) {
+    const ifile = path.join(dir, `inc-${incRec.n}.md`);
+    incRec.detailFile = fs.existsSync(ifile) ? ifile : null;
+    incRec.stateRaw = null;
+    incRec.stateLine = 0;
+    incRec.scenarios = [];
+    incRec.pending = [];
+    incRec.unknowns = '';
+    incRec.body = [];
+    if (!incRec.detailFile) continue;
+    const lines = read(ifile).split('\n');
+    incRec.body = lines.slice(1);
+    let sec = '';
+    let fenced = false;
+    lines.forEach((raw, i) => {
+      let m;
+      if (/^```/.test(raw)) fenced = !fenced;
+      if (!fenced && (m = raw.match(/^##\s+(.+?)\s*$/))) sec = sectionName(m[1]);
+      if (i < 12 && (m = raw.match(/^-\s*State:\s*(\S+)/))) {
+        incRec.stateRaw = m[1].toLowerCase();
+        incRec.stateLine = i + 1;
+      }
+      if (i < 12 && (m = raw.match(/^-\s*Unknowns:\s*(.*)$/))) incRec.unknowns = m[1].trim();
+      if ((m = raw.match(/^\s*Scenario(?: Outline)?:\s*(.+?)\s*$/))) incRec.scenarios.push(m[1]);
+      if (sec === 'pending' && !fenced && (m = raw.match(/^\s*-\s+(.*)$/))) incRec.pending.push(plain(m[1]));
+    });
+  }
   return slice;
 }
+
 
 // ——— plan.md ———
 
@@ -215,7 +362,22 @@ export function parsePlan(file) {
 
 // ——— model ———
 
-function buildModel(dir) {
+function stateOf(steps) {
+  if (!steps || steps.length === 0) return null;
+  const done = steps.filter((s) => s.done).length;
+  return { state: done === steps.length ? 'done' : done > 0 ? 'building' : 'planned', done, total: steps.length };
+}
+
+// The state of an increment: `State: done` in its inc-<n>.md (or a done slice) wins; otherwise the checked
+// steps of its section in plan.md say planned / building / done; with no steps, its own State (default sliced).
+function incState(slice, inc, steps) {
+  if (slice.status === 'done' || inc.stateRaw === 'done') return { state: 'done', done: 0, total: 0 };
+  const fromPlan = stateOf(steps);
+  if (fromPlan) return fromPlan;
+  return { state: inc.stateRaw === 'planned' ? 'planned' : 'sliced', done: 0, total: 0 };
+}
+
+export function buildModel(dir) {
   const featuresFile = path.join(dir, 'features.md');
   if (!fs.existsSync(featuresFile)) {
     throw new RenderError(featuresFile, 0, 'not found — pass the initiative folder (<docs>/<slug>)');
@@ -227,176 +389,181 @@ function buildModel(dir) {
   });
 
   const slicesDir = path.join(dir, 'slices');
-  const sliceFiles = fs.existsSync(slicesDir)
-    ? fs.readdirSync(slicesDir).filter((f) => f.endsWith('.md')).sort()
-    : [];
+  const sliceFiles = fs.existsSync(slicesDir) ? fs.readdirSync(slicesDir).filter((f) => /^\d+-.+\.md$/.test(f)).sort() : [];
   const slices = sliceFiles.map((f) => parseSlice(path.join(slicesDir, f))).sort((a, b) => a.nn - b.nn);
-  const plan = parsePlan(path.join(dir, 'plan.md'));
+  const planFile = path.join(dir, 'plan.md');
+  const plan = parsePlan(planFile);
 
-  const taskOf = (slice, ut, featureCode) => {
-    const pool = featureCode ? features.find((f) => f.code === featureCode)?.tasks || [] : tasks;
-    return pool.find((t) => norm(t.name) === norm(ut)) || null;
-  };
+  const taskOf = (featureCode, ut) => (features.find((f) => f.code === featureCode)?.tasks || []).find((t) => norm(t.name) === norm(ut)) || null;
+  const issues = [];
 
   for (const slice of slices) {
     for (const opt of slice.options.values()) {
       opt.feature = opt.id.match(/^(F\d+)-/)[1];
-      opt.task = taskOf(slice, opt.ut, opt.feature);
-      if (!opt.task) {
-        throw new RenderError(slice.file, opt.line, `User Task "${opt.ut}" is not a User Task of ${opt.feature} in features.md`);
-      }
+      opt.task = taskOf(opt.feature, opt.ut);
+      if (!opt.task) throw new RenderError(opt.file, opt.line, `User Task "${opt.ut}" is not a User Task of ${opt.feature} in features.md`);
     }
+    const byId = new Map(slice.bites.map((b) => [b.id, b]));
+    const optionOwner = new Map();
     for (const bite of slice.bites) {
       const first = slice.options.get(bite.options[0]);
       if (!first) {
-        throw new RenderError(slice.file, bite.line, `bite ${bite.id}: its first option ${bite.options[0] || '(none)'} is not in ## Slicing`);
+        throw new RenderError(slice.file, bite.line, `bite ${bite.id}: its first option ${bite.options[0] || '(none)'} is not in ${slice.base}/slicing/`);
       }
+      bite.feature = bite.id.match(/^(F\d+)-/)[1];
       bite.task = first.task;
+      bite.resolved = bite.options.map((id) => {
+        const o = slice.options.get(id);
+        if (!o) issues.push({ file: slice.file, line: bite.line, text: `bite ${bite.id}: option ${id} is not in ${slice.base}/slicing/` });
+        if (optionOwner.has(id)) issues.push({ file: slice.file, line: bite.line, text: `option ${id} is in two bites (${optionOwner.get(id)} and ${bite.id})` });
+        optionOwner.set(id, bite.id);
+        return { id, name: o ? o.name : '(not in the slicing)', task: o ? o.task : null };
+      });
+      const others = [...new Set(bite.resolved.map((o) => o.task).filter(Boolean))].filter((t) => t.id !== bite.task.id);
+      bite.others = others;
     }
-    for (const inc of slice.increments) {
-      const uts = inc.tags.length > 0 ? inc.tags : [...new Set(inc.options.map((id) => slice.options.get(id)?.ut).filter(Boolean))];
-      if (uts.length === 0) throw new RenderError(slice.file, inc.line, `Inc ${inc.n} has no **[User Task]** tag and no known options`);
-      inc.cards = uts.map((ut) => {
-        const own = inc.options.filter((id) => slice.options.get(id) && norm(slice.options.get(id).ut) === norm(ut));
-        const task = own.length > 0 ? slice.options.get(own[0]).task : taskOf(slice, ut, null);
-        if (!task) throw new RenderError(slice.file, inc.line, `Inc ${inc.n}: User Task "${ut}" is not in features.md`);
-        return { ut, task, options: own };
+    const taker = new Map();
+    for (const inc of slice.incs) {
+      for (const id of inc.bites) {
+        if (!byId.has(id)) throw new RenderError(slice.file, inc.line, `Inc ${inc.n}: bite ${id} has no line in ## Backlog`);
+        if (taker.has(id)) issues.push({ file: slice.file, line: inc.line, text: `bite ${id} is taken by Inc ${taker.get(id)} and Inc ${inc.n}` });
+        taker.set(id, inc.n);
+      }
+      if (inc.bites.length === 0 && inc.options.length === 0) {
+        throw new RenderError(slice.file, inc.line, `Inc ${inc.n} has no Bites: line (every Inc is made of bites; the skeleton ones are F<n>-w<k>)`);
+      }
+      for (const id of inc.options) {
+        if (!slice.options.has(id)) issues.push({ file: slice.file, line: inc.line, text: `Inc ${inc.n}: option ${id} is not in ${slice.base}/slicing/` });
+      }
+      const steps = plan.slices.get(slice.nn)?.get(inc.n) || null;
+      inc.steps = steps;
+      inc.st = incState(slice, inc, steps);
+      if (!inc.detailFile) issues.push({ file: slice.file, line: inc.line, text: `Inc ${inc.n} has no ${slice.base}/inc-${inc.n}.md` });
+      else if (inc.stateRaw === null) issues.push({ file: inc.detailFile, line: 1, text: 'no "- State:" line in the first lines' });
+      else if (!INC_STATES.includes(inc.stateRaw)) issues.push({ file: inc.detailFile, line: inc.stateLine, text: `unknown State "${inc.stateRaw}" (sliced | planned | done)` });
+      if (steps && steps.length && inc.stateRaw === 'done') issues.push({ file: planFile, line: 0, text: `Slice ${slice.nn} · Inc ${inc.n} is done but still has a section in plan.md — delete it` });
+      if (steps && steps.length && steps.every((s) => s.done) && inc.stateRaw !== 'done') issues.push({ file: inc.detailFile || slice.file, line: inc.stateLine || inc.line, text: `every step of Inc ${inc.n} is checked: set "- State: done" and clean its section of plan.md` });
+    }
+    for (const bite of slice.bites) {
+      bite.takenBy = taker.get(bite.id) ?? bite.takenLine ?? null;
+      if (bite.takenLine !== null && taker.has(bite.id) && taker.get(bite.id) !== bite.takenLine) {
+        issues.push({ file: slice.file, line: bite.line, text: `bite ${bite.id} says → Inc ${bite.takenLine} but Inc ${taker.get(bite.id)} lists it` });
+      }
+      if (bite.takenLine !== null && !slice.incs.some((i) => i.n === bite.takenLine)) {
+        issues.push({ file: slice.file, line: bite.line, text: `bite ${bite.id} says → Inc ${bite.takenLine}, which is not in ## Increments` });
+      }
+    }
+    slice.proposed = slice.proposed.filter((p) => !slice.incs.some((i) => i.n === p.n));
+    for (const p of slice.proposed) {
+      for (const id of p.bites) {
+        const b = byId.get(id);
+        if (b && b.takenBy === null) b.proposedInc = p.n;
+      }
+    }
+    // the tasks each Inc touches
+    for (const inc of slice.incs) {
+      const ofBites = inc.bites.map((id) => byId.get(id));
+      inc.biteRecs = ofBites;
+      const opts = [];
+      const seen = new Set();
+      for (const b of ofBites) for (const o of b.resolved) if (!seen.has(o.id)) (seen.add(o.id), opts.push(o));
+      for (const id of inc.options) {
+        if (seen.has(id)) continue;
+        const o = slice.options.get(id);
+        seen.add(id);
+        opts.push({ id, name: o ? o.name : '(not in the slicing)', task: o ? o.task : null });
+      }
+      inc.resolvedOptions = opts;
+      const ids = new Set([...ofBites.flatMap((b) => [b.task, ...b.others]), ...opts.map((o) => o.task)].filter(Boolean).map((t) => t.id));
+      inc.taskIds = [...ids];
+    }
+  }
+  return { initiative, features, tasks, slices, plan, issues, planFile };
+}
+
+// ——— data for the page ———
+
+const sliceName = (base) => base.replace(/^\d+-/, '');
+
+function dataOf(model, lang, date) {
+  const { features, slices, plan } = model;
+  const out = {
+    lang,
+    date,
+    initiative: model.initiative || '',
+    next: nextStep(model),
+    features: features.map((f) => ({
+      code: f.code,
+      id: f.id,
+      name: f.name,
+      systemTasks: f.systemTasks,
+      tasks: f.tasks.map((t) => ({ id: t.id, name: t.name, desc: t.description }))
+    })),
+    slices: []
+  };
+  for (const s of slices) {
+    const k = (id) => `${s.nn}-${id}`;
+    const sl = { nn: s.nn, name: sliceName(s.base), base: s.base, status: s.status, incs: [], bites: [] };
+    for (const b of s.bites) {
+      sl.bites.push({
+        key: k(b.id),
+        id: b.id,
+        title: b.title,
+        priority: b.priority,
+        reason: b.reason,
+        taken: b.takenBy,
+        proposedInc: b.proposedInc || null,
+        value: b.value,
+        check: b.check,
+        dependsOn: b.dependsOn,
+        options: b.resolved.map((o) => ({ id: o.id, name: o.name, task: o.task ? o.task.id : null })),
+        anchor: b.task.id,
+        others: b.others.map((t) => t.id),
+        feature: b.feature,
+        source: `slices/${s.base}.md:${b.line}`
       });
     }
-  }
-  return { initiative, features, tasks, slices, plan };
-}
-
-const stepsOf = (plan, nn, n) => plan.slices.get(nn)?.get(n) || null;
-
-function stateOf(steps) {
-  if (!steps || steps.length === 0) return { state: 'planned', done: 0, total: 0 };
-  const done = steps.filter((s) => s.done).length;
-  return { state: done === steps.length ? 'done' : done > 0 ? 'building' : 'planned', done, total: steps.length };
-}
-
-// ——— HTML ———
-
-function renderBody(model) {
-  const { features, tasks, slices, plan } = model;
-  const out = [];
-  const columns = new Map(tasks.map((t) => [t.id, []]));
-  let incTotal = 0;
-  let incDone = 0;
-  let stepTotal = 0;
-  let stepDone = 0;
-  let bitesLeft = 0;
-  const sliced = new Set();
-
-  for (const slice of slices) {
-    const nn = pad2(slice.nn);
-    for (const inc of slice.increments) {
-      const steps = stepsOf(plan, slice.nn, inc.n);
-      const st = stateOf(steps);
-      incTotal += 1;
-      if (st.state === 'done') incDone += 1;
-      stepTotal += st.total;
-      stepDone += st.done;
-      for (const card of inc.cards) {
-        columns.get(card.task.id).push({ kind: 'inc', slice, nn, inc, card, st, hasPlan: !!steps && steps.length > 0, order: [slice.nn, 0, inc.n] });
-        sliced.add(card.task.feature.id);
-      }
+    for (const i of s.incs) {
+      sl.incs.push({
+        key: `${s.nn}-${i.n}`,
+        n: i.n,
+        name: i.name,
+        outcome: i.outcome || i.name,
+        state: i.st.state,
+        progress: i.st.total ? `${i.st.done}/${i.st.total}` : '',
+        scenarios: i.scenarios.length,
+        bites: i.bites.map(k),
+        options: i.resolvedOptions.map((o) => ({ id: o.id, name: o.name, task: o.task ? o.task.id : null })),
+        tasks: i.taskIds,
+        unknowns: i.unknowns,
+        pending: i.pending,
+        body: markdown(i.body),
+        source: i.detailFile ? `slices/${s.base}/inc-${i.n}.md` : `slices/${s.base}.md:${i.line}`,
+        proposed: false
+      });
     }
-    const rank = { 'must-have': 0, 'nice-to-have': 1, deferred: 2 };
-    for (const bite of slice.bites) {
-      if (bite.taken !== null) continue;
-      bitesLeft += 1;
-      columns.get(bite.task.id).push({ kind: 'bite', slice, nn, bite, order: [rank[bite.priority], slice.nn, 0] });
+    for (const p of s.proposed) {
+      sl.incs.push({
+        key: `${s.nn}-${p.n}`,
+        n: p.n,
+        name: p.name,
+        outcome: p.gains,
+        state: 'proposed',
+        progress: '',
+        scenarios: 0,
+        bites: p.bites.map(k),
+        options: [],
+        tasks: [],
+        unknowns: '',
+        pending: [],
+        body: p.why ? `<p><b>Why this order:</b> ${inline(p.why)}</p>` : '',
+        source: `slices/${s.base}.md:${p.line} (## Backlog › Proposed increments)`,
+        proposed: true
+      });
     }
+    out.slices.push(sl);
   }
-
-  // Row 1: Feature headers · Row 2: Steps · Row 3+: cards, then bites
-  features.forEach((f) => {
-    const first = f.tasks[0].col;
-    out.push(
-      `<div class="feature-header" data-feature-id="${esc(f.id)}" style="grid-row: 1; grid-column: ${first} / span ${f.tasks.length};">` +
-        `<span class="feature-title">Feature ${f.code.slice(1)}: ${esc(f.name)}</span><span class="fid">${esc(f.id)}</span></div>`
-    );
-  });
-  for (const t of tasks) {
-    const tip = t.description ? ` title="${esc(t.description)}"` : '';
-    out.push(
-      `<div class="step-card" data-task-id="${esc(t.id)}" data-feature-id="${esc(t.feature.id)}"${tip} style="grid-row: 2; grid-column: ${t.col};">${esc(t.name)}</div>`
-    );
-  }
-
-  let depth = 1;
-  for (const t of tasks) {
-    const items = columns.get(t.id);
-    const incs = items.filter((x) => x.kind === 'inc').sort((a, b) => a.order[0] - b.order[0] || a.order[2] - b.order[2]);
-    const bites = items.filter((x) => x.kind === 'bite').sort((a, b) => a.order[0] - b.order[0] || a.order[1] - b.order[1] || a.bite.line - b.bite.line);
-    let row = 3;
-    if (incs.length === 0) {
-      const label = bites.length > 0 ? 'Nothing built yet' : 'Not yet sliced';
-      out.push(`<div class="release-cell" data-task-id="${esc(t.id)}" style="grid-row: 3; grid-column: ${t.col};">${label}</div>`);
-      row = 4;
-    }
-    for (const it of incs) out.push(incCard(model, t, it, row++));
-    for (const it of bites) out.push(biteCard(t, it, row++));
-    depth = Math.max(depth, row - 3);
-  }
-
-  for (const f of features) {
-    if (f.systemTasks.length === 0) continue;
-    out.push(
-      `<div class="system-tasks-note" data-feature-id="${esc(f.id)}" style="grid-row: ${3 + depth}; grid-column: ${f.tasks[0].col} / span ${f.tasks.length};">` +
-        `<strong>System Tasks</strong> — ${f.systemTasks.map(esc).join(' · ')}</div>`
-    );
-  }
-
-  return { body: out.join('\n'), incTotal, incDone, stepTotal, stepDone, bitesLeft, sliced: sliced.size };
-}
-
-function incCard(model, task, it, row) {
-  const { slice, nn, inc, card, st, hasPlan } = it;
-  const skeleton = inc.n === 1;
-  const cls = skeleton ? 'skeleton-item-card' : 'increment-card';
-  const badge = hasPlan ? `<span class="steps-badge" data-done="${st.done}" data-total="${st.total}"></span>` : '';
-  const title = `Inc ${inc.n}${inc.name ? ` — ${inc.name}` : ''}`;
-  const options = card.options.map((id) => `${id} ${slice.options.get(id).name}`).join(' · ');
-  const bites = inc.bites
-    .map((id) => slice.bites.find((b) => b.id === id))
-    .filter((b) => b && b.task.id === task.id)
-    .map((b) => `${b.id} ${b.title}`)
-    .join(' · ');
-  const scenarios = inc.scenarios.map((s) => `<li>Scenario: ${esc(s)}</li>`).join('');
-  const link = `slices/${slice.base}.md`;
-  return (
-    `<div class="${cls} state-${st.state}" data-task-id="${esc(task.id)}" data-feature-id="${esc(task.feature.id)}" ` +
-    `data-increment-id="${nn}-Inc${inc.n}" data-slice="${esc(slice.base)}" data-state="${st.state}" style="grid-row: ${row}; grid-column: ${task.col};">` +
-    `<div class="card-title"><strong>${esc(title)}</strong>${badge}</div>` +
-    `<div class="increment-description">${esc(options)}</div>` +
-    (bites ? `<div class="increment-description">Bites: ${esc(bites)}</div>` : '') +
-    `<div class="card-details" hidden>${scenarios ? `<ul>${scenarios}</ul>` : ''}<a href="${esc(link)}">${esc(link)}</a></div>` +
-    `<span class="scope-badge">S${nn} · Inc ${inc.n}</span></div>`
-  );
-}
-
-function biteCard(task, it, row) {
-  const { slice, nn, bite } = it;
-  const kind = bite.priority === 'must-have' ? '' : bite.priority === 'nice-to-have' ? ' bite-nice' : ' bite-deferred';
-  const data = bite.priority === 'must-have' ? 'must' : bite.priority === 'nice-to-have' ? 'nice' : 'deferred';
-  const tag = bite.priority === 'deferred' && bite.reason ? `deferred: ${bite.reason}` : bite.priority;
-  const link = `slices/${slice.base}.md`;
-  const details = [
-    bite.options.length ? `<li>Options: ${esc(bite.options.join(', '))}</li>` : '',
-    bite.value ? `<li>Value: ${esc(bite.value)}</li>` : '',
-    bite.check ? `<li>Check: ${esc(bite.check)}</li>` : ''
-  ].join('');
-  return (
-    `<div class="bite-card${kind}" data-bite-id="${esc(bite.id)}" data-task-id="${esc(task.id)}" data-feature-id="${esc(task.feature.id)}" ` +
-    `data-slice="${esc(slice.base)}" data-priority="${data}" style="grid-row: ${row}; grid-column: ${task.col};">` +
-    `<div class="bite-head"><span class="bite-id">${esc(bite.id)}</span><span class="bite-tag">${esc(tag)}</span></div>` +
-    `<div class="bite-title">${esc(bite.title)}</div>` +
-    (bite.dependsOn ? `<div class="bite-deps">depends on: ${esc(bite.dependsOn)}</div>` : '') +
-    `<div class="card-details" hidden><ul>${details}</ul><a href="${esc(link)}">${esc(link)}</a></div>` +
-    `<span class="scope-badge">S${nn} · Backlog</span></div>`
-  );
+  return out;
 }
 
 function nextStep(model) {
@@ -412,37 +579,54 @@ function nextStep(model) {
   return null;
 }
 
+function counts(model) {
+  let incTotal = 0;
+  let incDone = 0;
+  let stepTotal = 0;
+  let stepDone = 0;
+  let bitesLeft = 0;
+  for (const s of model.slices) {
+    for (const i of s.incs) {
+      incTotal += 1;
+      if (i.st.state === 'done') incDone += 1;
+      stepTotal += i.st.total;
+      stepDone += i.st.done;
+    }
+    bitesLeft += s.bites.filter((b) => b.takenBy === null).length;
+  }
+  return { incTotal, incDone, stepTotal, stepDone, bitesLeft };
+}
+
 export function render(dir, { lang = 'en', date = new Date().toISOString().slice(0, 10) } = {}) {
   const model = buildModel(dir);
-  const b = renderBody(model);
-  const next = nextStep(model);
-  const title = `${model.initiative || path.basename(path.resolve(dir))} — Story Mapping`;
-  const doneSlices = model.slices.filter((s) => s.status === 'done').length;
-  const footer =
-    `${title} | Generated ${date} | ${model.features.length} Features | ${model.tasks.length} Steps | ` +
-    `Sliced: ${b.sliced}/${model.features.length} | Slices: ${model.slices.length} | Bites left: ${b.bitesLeft}`;
-  const values = {
-    LANG: esc(lang),
-    TITLE: esc(title),
-    SUBTITLE: 'Backbone (Features) → Steps (User Tasks) → Releases (Slices)',
-    DONE_INCREMENTS: b.incDone,
-    TOTAL_INCREMENTS: b.incTotal,
-    DONE_STEPS: b.stepDone,
-    TOTAL_STEPS: b.stepTotal,
-    DONE_SLICES: doneSlices,
-    TOTAL_SLICES: model.slices.length,
-    BITES_LEFT: b.bitesLeft,
-    NEXT_HIDDEN: next ? '' : ' hidden',
-    NEXT_TEXT: next ? esc(next.text) : '',
-    NEXT_LINK: next ? esc(next.link) : '',
-    TOTAL_STEP_COUNT: model.tasks.length,
-    BODY: b.body,
-    FOOTER_META: esc(footer)
-  };
+  const c = counts(model);
+  const title = `${model.initiative || path.basename(path.resolve(dir))} — Story Map`;
+  const json = JSON.stringify(dataOf(model, lang, date))
+    .replace(/</g, '\\u003c')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+  const values = { LANG: esc(lang), TITLE: esc(title), DATA: json };
   const html = fs.readFileSync(TEMPLATE, 'utf8').replace(/\{\{(\w+)\}\}/g, (_, key) => String(values[key] ?? ''));
   return {
     html,
-    summary: `story-map.html updated (${b.incDone}/${b.incTotal} increments, ${b.stepDone}/${b.stepTotal} steps, ${b.bitesLeft} bites left)`
+    summary: `story-map.html updated (${c.incDone}/${c.incTotal} increments, ${c.stepDone}/${c.stepTotal} steps, ${c.bitesLeft} bites left)`
+  };
+}
+
+// Everything the parser can say about the markdown, without writing anything.
+export function check(dir) {
+  let model;
+  try {
+    model = buildModel(dir);
+  } catch (err) {
+    if (!(err instanceof RenderError)) throw err;
+    return { problems: [{ file: err.file, line: err.line, text: err.reason }], summary: '' };
+  }
+  const bites = model.slices.reduce((n, s) => n + s.bites.length, 0);
+  const incs = model.slices.reduce((n, s) => n + s.incs.length, 0);
+  return {
+    problems: model.issues,
+    summary: `ok — ${model.features.length} Features, ${model.slices.length} slices, ${incs} increments, ${bites} bites`
   };
 }
 
@@ -460,15 +644,18 @@ function storyMapEnabled(dir) {
   }
 }
 
+const USAGE = 'Usage: render.mjs <initiative-dir> [--lang en|es] [--date YYYY-MM-DD] [--out file] [--check]';
+
 export function main(argv) {
-  const args = { dir: null, lang: 'en', date: undefined, out: null };
+  const args = { dir: null, lang: 'en', date: undefined, out: null, check: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--lang') args.lang = argv[++i];
     else if (a === '--date') args.date = argv[++i];
     else if (a === '--out') args.out = argv[++i];
+    else if (a === '--check') args.check = true;
     else if (a === '-h' || a === '--help') {
-      console.log('Usage: render.mjs <initiative-dir> [--lang en] [--date YYYY-MM-DD] [--out file]');
+      console.log(USAGE);
       return 0;
     } else if (a.startsWith('-')) {
       console.error(`unknown option "${a}"`);
@@ -476,8 +663,15 @@ export function main(argv) {
     } else args.dir = a;
   }
   if (!args.dir) {
-    console.error('Usage: render.mjs <initiative-dir> [--lang en] [--date YYYY-MM-DD] [--out file]');
+    console.error(USAGE);
     return 1;
+  }
+  if (args.check) {
+    const { problems, summary } = check(args.dir);
+    for (const p of problems) console.error(`✖ ${p.file}${p.line ? `:${p.line}` : ''}: ${p.text}`);
+    if (problems.length) return 1;
+    console.log(summary);
+    return 0;
   }
   if (!storyMapEnabled(args.dir)) {
     console.log('story map disabled (.bokata.json: "story_map": false) — nothing rendered');
