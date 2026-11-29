@@ -25,15 +25,14 @@ const DEFAULTS = {
   // Model per harness and role. trio and reviewer analyse and plan; executor writes code.
   // A role set to null (or missing) uses the harness's own default model.
   models: {
-    claude: { trio: 'opus', reviewer: 'opus', executor: 'sonnet', render: 'haiku' },
+    claude: { trio: 'opus', reviewer: 'opus', executor: 'sonnet' },
     opencode: {
       trio: 'opencode-go/glm-5.3-flash',
       reviewer: 'opencode-go/glm-5.3-flash',
-      executor: 'opencode-go/deepseek-v4.1-flash',
-      render: 'opencode-go/glm-5.3-flash'
+      executor: 'opencode-go/deepseek-v4.1-flash'
     },
-    cursor: { trio: 'glm-flash', reviewer: 'glm-flash', executor: 'sonnet', render: 'glm-flash' },
-    codex: { trio: 'gpt-5.6-sol', reviewer: 'gpt-5.6-sol', executor: 'gpt-5.6-luna', render: 'gpt-5.6-luna' }
+    cursor: { trio: 'glm-flash', reviewer: 'glm-flash', executor: 'sonnet' },
+    codex: { trio: 'gpt-5.6-sol', reviewer: 'gpt-5.6-sol', executor: 'gpt-5.6-luna' }
   }
 };
 
@@ -45,7 +44,10 @@ function readConfig(cwd) {
   const file = configPath(cwd);
   if (!fs.existsSync(file)) return { exists: false, config: clone(DEFAULTS) };
   const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
-  return { exists: true, config: merge(clone(DEFAULTS), raw) };
+  const config = merge(clone(DEFAULTS), raw);
+  // bokata ≤ 3.0.0-beta.3 had a `render` model role for the story-map-renderer agent; it is gone.
+  for (const roles of Object.values(config.models)) delete roles.render;
+  return { exists: true, config };
 }
 
 function writeConfig(cwd, config) {

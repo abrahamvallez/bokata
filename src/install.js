@@ -26,14 +26,13 @@ const AGENTS = [
   'bokata-product-engineer',
   'code-executor',
   'design-reviewer',
-  'story-map-renderer',
   'feature-slicer'
 ];
 
-const ROLES = ['trio', 'executor', 'reviewer', 'render'];
+const ROLES = ['trio', 'executor', 'reviewer'];
 
 // Agents bokata used to install and no longer ships; install removes their generated files.
-const RETIRED_AGENTS = [];
+const RETIRED_AGENTS = ['story-map-renderer'];
 
 const HARNESS_KEYS = ['claude', 'cursor', 'opencode', 'codex'];
 

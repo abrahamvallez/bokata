@@ -2,7 +2,7 @@
 //
 // Neutral frontmatter keys:
 //   name, description
-//   role    trio | executor | reviewer | render → picks the model from config.models[harness][role]
+//   role    trio | executor | reviewer → picks the model from config.models[harness][role]
 //   mode    subagent | all               → opencode mode (all = usable as primary and subagent)
 //   access  read | write        read = no edit tool; the agent keeps a shell to run read commands,
 //                                and its own instructions say never to write files
@@ -12,7 +12,7 @@
 const READ_TOOLS = 'Read, Grep, Glob, Bash';
 const FORBIDDEN_GIT = ['git push*', 'git merge*', 'git rebase*', 'git stash*', 'git commit --amend*'];
 
-const ROLE_NAMES = ['trio', 'executor', 'reviewer', 'render'];
+const ROLE_NAMES = ['trio', 'executor', 'reviewer'];
 const REQUIRED_KEYS = ['name', 'description', 'role', 'access'];
 
 function parseAgent(source, file = 'agent file') {

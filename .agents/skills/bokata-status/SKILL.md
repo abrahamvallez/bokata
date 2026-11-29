@@ -5,8 +5,8 @@ description: Read-only summary of where a bokata initiative stands — phase, op
 
 # bokata-status
 
-Read the files; change nothing. The only thing it may launch is the `bokata-render` catch-up
-subagent described at the end — never a render of its own and never a state change.
+Read the files; change nothing. The only thing it may run is the `bokata-render` script described
+at the end, which rewrites `story-map.html` from the markdown — never a state change.
 
 ## Configuration
 
@@ -57,9 +57,13 @@ Rules:
 ## Catch-up story map
 
 `story-map.html` is a render of the markdown and can lag (an undone render, a manual edit, a
-session that closed early). After reporting, compare it with the files: if the board is missing,
-lacks the `v3` template marker, or its counters/banner disagree with `slices/*.md`, dispatch the
-`story-map-renderer` subagent (it loads the `bokata-render` skill) with operation `state-sync`
-(or `rebuild` when the marker is missing) — it runs on its cheap render model in background —
-and add one line to the report saying the map was brought up to date. If `story_map` is `false`
-or there is no `story-map.html` at all, do nothing.
+session that closed early). After reporting, if `story_map` is not `false` and `story-map.html`
+is missing or older than the newest of `features.md`, `slices/*.md` and `plan.md`, run the
+`bokata-render` script (milliseconds, no model) and add one line to the report saying the map was
+brought up to date:
+
+```bash
+node .agents/skills/bokata-render/scripts/render.mjs <docs>/<slug>
+```
+
+If it prints an error, report it. If `story_map` is `false`, do nothing.

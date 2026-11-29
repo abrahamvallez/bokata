@@ -46,8 +46,8 @@ Read `.bokata.json` at the project root if it exists. Defaults:
 ```
 
 `<docs>` below is the `docs` value. `templates.slice: null` means
-[resources/slice-template.md](resources/slice-template.md). The story map is rendered by the
-`story-map-renderer` subagent (skill `bokata-render`); this skill only dispatches it.
+[resources/slice-template.md](resources/slice-template.md). The story map is drawn by the
+`bokata-render` script from the markdown; this skill only runs it.
 
 ## Operations
 
@@ -398,13 +398,11 @@ and formats in `.bokata.json` win over the domain skill's own.
 2. In `features.md`, set each picked Feature's `**Slice:**` line:
    `**Slice:** → <nn>-<name> · <taken>/<total> options · next: <bite ID> <bite title>`.
    Nothing else about the slicing goes into `features.md`.
-3. **Dispatch the story-map update** (if `story_map`): the `story-map-renderer` subagent, in
-   background, without waiting — operation `slice-added` when `story-map.html` exists, otherwise
-   `rebuild`:
+3. **Refresh the story map** (if `story_map`): run the `bokata-render` script, in the foreground:
+   ```bash
+   node .agents/skills/bokata-render/scripts/render.mjs <docs>/<initiative-slug>
    ```
-   subagent → story-map-renderer (bokata-render)
-   input: <docs>/<initiative-slug>/ — operation: slice-added — slice: slices/<nn>-<name>.md — increment: Inc 1
-   ```
+   If it prints a `file:line: problem`, the slice or `features.md` broke the format: fix it and run it again.
 
 ---
 
@@ -416,7 +414,7 @@ and formats in `.bokata.json` win over the domain skill's own.
 - [ ] The slice file has Slicing, Inc 1 with concrete Gherkin, Backlog of bites, Notes (with
       Pruned), Trio notes
 - [ ] `features.md` gained only a `**Slice:**` line per picked Feature
-- [ ] The renderer was dispatched (if `story_map`)
+- [ ] The `bokata-render` script ran without errors (if `story_map`)
 
 Print:
 ```
@@ -468,7 +466,7 @@ one):
    append `→ Inc <n>` to the options and to the bites it took (in `## Backlog`, after the priority
    tag), and set `Current increment: Inc <n> — sliced`.
 7. Update each touched Feature's `**Slice:**` line in `features.md` (`next: <bite ID> <title>`).
-8. Dispatch the renderer with operation `slice-added` and `increment: Inc <n>`.
+8. Run the `bokata-render` script (Step 5.3).
 9. Print the Inc line, scenarios count, bites left in the backlog, what was pruned, and the next
    step (`bokata-plan`).
 
@@ -476,8 +474,7 @@ one):
 
 Only when the user asks — nothing marks a slice done by itself. Set `Status: done` in the slice
 header, add a closing line to `## Notes` (what is built, which bites stay in the backlog), update
-the `**Slice:**` lines in `features.md` with `· done`, and dispatch the renderer with
-`state-sync`. The backlog stays in the slice file; to build more of these Features later, the user
+the `**Slice:**` lines in `features.md` with `· done`, and run the `bokata-render` script. The backlog stays in the slice file; to build more of these Features later, the user
 reopens this slice (`Status: open`) — never a new slice for the same Feature. A done *slice* is not
 a done *increment*: the header's `Current increment: Inc <n> — done` is set by the executor.
 
@@ -497,4 +494,4 @@ a done *increment*: the header's `Current increment: Inc <n> — done` is set by
 - [ ] Concrete ACs exist only for the increment being added, in full Gherkin with concrete data
 - [ ] No duration written anywhere
 - [ ] `features.md` holds only the summary `**Slice:**` line per Feature
-- [ ] The renderer was dispatched right after the slice file was final
+- [ ] The `bokata-render` script ran right after the slice file was final

@@ -37,10 +37,11 @@ contract below, whatever the method.
 - **Never push, merge, stash, amend or rebase.** Stage explicit paths only.
 - **Never launch another harness or agent CLI** (`opencode`, `claude`, `codex`…) — only the
   subagents your method asks for, such as `design-reviewer`.
-- **Keep the story map current.** At the end of each increment, dispatch the `story-map-renderer` subagent (it loads the `bokata-render`
-  skill) with operation `state-sync`. Never per commit and never mid-step. Skip it if
-  `story_map` is `false`. This is harness bookkeeping, not part of the code method: the
-  renderer reads the slice and updates `story-map.html`; you keep writing code.
+- **Keep the story map current.** At the end of each increment run
+  `node .agents/skills/bokata-render/scripts/render.mjs <docs>/<slug>` (milliseconds, no model, no
+  subagent). Skip it if `story_map` is `false`; if it prints an error, put it in your report. This
+  is bookkeeping, not part of the code method: the script redraws `story-map.html` from the slice
+  and `plan.md`; you keep writing code.
 - When every must-have step of the increment is checked, set the slice header's
   `Current increment: Inc <n> — done` and report: commits, deviations (also written under
   `Notes`), open `~` items, and checks still pending. Never mark the slice done — the user does that

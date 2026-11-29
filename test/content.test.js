@@ -94,6 +94,14 @@ test('every skill has a name and a description in its frontmatter', () => {
   }
 });
 
+test('the retired story-map-renderer agent is not mentioned by any skill or agent', () => {
+  const found = markdown
+    .filter((file) => !file.endsWith('README.md'))
+    .filter((file) => /story-map-renderer|state-sync|slice-added/.test(fs.readFileSync(file, 'utf8')))
+    .map(rel);
+  assert.deepStrictEqual(found, []);
+});
+
 test('no leftovers of the 2.x flow or of renamed terms', () => {
   const forbidden = [
     /Increments Backlog/,
@@ -180,4 +188,31 @@ test('parseAgent reads CRLF files, defaults skills and names the file in errors'
     () => parseAgent('---\nname: x\ndescription: d\nrole: trio\naccess: read\nskills: [oops\n---\n', 'd.md'),
     /d\.md: "skills" must be a JSON array/
   );
+});
+
+test('install removes the retired story-map-renderer agent and the render model', () => {
+  const dir = tmp();
+  fs.mkdirSync(path.join(dir, '.claude', 'agents'), { recursive: true });
+  fs.mkdirSync(path.join(dir, '.codex', 'agents'), { recursive: true });
+  fs.writeFileSync(path.join(dir, '.claude', 'agents', 'story-map-renderer.md'), 'old');
+  fs.writeFileSync(path.join(dir, '.codex', 'agents', 'story-map-renderer.toml'), 'old');
+  fs.writeFileSync(path.join(dir, '.bokata.json'), JSON.stringify({ models: { claude: { render: 'haiku', executor: 'sonnet' } } }));
+  execFileSync('node', [BIN, 'install', '--claude', '--codex', '--yes'], { cwd: dir, encoding: 'utf8' });
+
+  assert.ok(!fs.existsSync(path.join(dir, '.claude', 'agents', 'story-map-renderer.md')));
+  assert.ok(!fs.existsSync(path.join(dir, '.codex', 'agents', 'story-map-renderer.toml')));
+  assert.ok(fs.existsSync(path.join(dir, '.claude', 'agents', 'code-executor.md')));
+  const config = JSON.parse(fs.readFileSync(path.join(dir, '.bokata.json'), 'utf8'));
+  assert.strictEqual(config.models.claude.render, undefined);
+  assert.strictEqual(config.models.claude.executor, 'sonnet');
+});
+
+test('"bokata render" draws the board and ships with the package', () => {
+  const dir = tmp();
+  const initiative = path.join(dir, 'init');
+  fs.cpSync(path.join(__dirname, 'fixtures', 'initiative'), initiative, { recursive: true });
+  const out = execFileSync('node', [BIN, 'render', initiative, '--date', '2026-11-16'], { cwd: dir, encoding: 'utf8' });
+  assert.match(out, /story-map\.html updated/);
+  assert.ok(fs.existsSync(path.join(initiative, 'story-map.html')));
+  assert.ok(fs.existsSync(path.join(ROOT, '.agents', 'skills', 'bokata-render', 'assets', 'story-map.html')));
 });

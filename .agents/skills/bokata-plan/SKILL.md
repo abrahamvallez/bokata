@@ -84,13 +84,16 @@ Never touch another slice's section or a built increment's. In the **slice file*
 If your plan mode does not let you edit files, present the plan for approval first and write
 it into the slice right after the user approves.
 
-## 4. Sync the story map
+## 4. Refresh the story map
 
-After the plan is written, dispatch the `story-map-renderer` subagent (it loads the
-`bokata-render` skill) with operation `state-sync`: the planned increments move to
-`planned` and the next banner starts pointing at the first unchecked step. It runs on its own
-cheap model role (`models.<harness>.render`) in background. Do not render the HTML here and do
-not wait for it. Skip this if `story_map` is `false`.
+After the plan is written, run the `bokata-render` script (skip it if `story_map` is `false`):
+
+```bash
+node .agents/skills/bokata-render/scripts/render.mjs <docs>/<slug>
+```
+
+The planned increments move to `planned` and the "Next" banner points at the first unchecked
+step. It takes milliseconds and uses no model; if it prints an error, show it to the user.
 
 ## 5. Hand-off
 

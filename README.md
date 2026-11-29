@@ -54,13 +54,13 @@ npx bokata@latest sync             # regenerate agents after editing .bokata.jso
 | Skill | What it does | Writes |
 |---|---|---|
 | `bokata-shape` | Grill (the configured method) + Shape Up shaping: narrow the problem, 2–3 approaches as Mermaid breadboards (low-fi HTML sketch when layout matters), one trio pass, rabbit holes and no-gos | `pitch.md` |
-| `bokata-feature-map` | Features Backbone + functional ACs with the trio; asks only about gaps in its input | `features.md` + the initiative's `story-map.html` dashboard (rendered by `bokata-render`) |
+| `bokata-feature-map` | Features Backbone + functional ACs with the trio; asks only about gaps in its input | `features.md` + the initiative's `story-map.html` dashboard (drawn by the `bokata-render` script) |
 | `bokata-slice` | Pick 1–4 features → one `feature-slicer` per feature writes Steps and 3+ options per Step, prunes them (each drop with a reason), and groups the rest into small INVEST bites per User Task → the trio reviews the full trace and the bites → you compose Inc 1 (walking skeleton) → concrete ACs for it only. it proposes a roadmap of the next increments (`### Proposed increments`, yours to edit); `--next` adds the next increment as one or more bites and re-prunes what it makes obsolete; `--done` marks the slice done | `slices/<nn>-<name>.md` (slicing, increments, backlog of bites); a one-line `**Slice:**` summary per feature in `features.md`; the increment's cards and the untaken bites in `story-map.html` |
-| `bokata-plan` | A contract for your harness's own plan mode: the plan becomes checklists per slice and increment, starting with its acceptance test | the initiative's `plan.md`; syncs `story-map.html` |
+| `bokata-plan` | A contract for your harness's own plan mode: the plan becomes checklists per slice and increment, starting with its acceptance test | the initiative's `plan.md`; redraws `story-map.html` |
 | `bokata-tdd` | Default code method: an acceptance test per increment, then strict small-step TDD with evidence rules | commits |
 | `bokata-refactor` | Default refactor method: Kent Beck's four rules of simple design, tidyings, code smells mapped to the move that fixes each | `refactor` commits |
-| `bokata-status` | Read-only: phase, open slices, current increment and next step, open unknowns, each slice's backlog of bites, features not yet sliced; may dispatch a catch-up render if the story map lags |
-| `bokata-render` | Internal: renders and keeps `story-map.html` current (statuses, next step, counters, interactivity) from the markdown; loaded by the `story-map-renderer` agent, never by the user | — |
+| `bokata-status` | Read-only: phase, open slices, current increment and next step, open unknowns, each slice's backlog of bites, features not yet sliced; redraws the story map if it lags |
+| `bokata-render` | Draws `story-map.html` (statuses, next step, counters, interactivity) from the markdown with a script — no model; run by the other skills and `code-executor`, or by you with `npx bokata render <docs>/<slug>` | `story-map.html` |
 | `bokata-feature-mapper`, `bokata-feature-slicer`, `bokata-acceptance-criteria` | The methods the phases use; usable on their own | — |
 
 ### Agents
@@ -70,7 +70,6 @@ npx bokata@latest sync             # regenerate agents after editing .bokata.jso
 | `bokata-product-manager` / `-designer` / `-engineer` | Product Trio reviewers and rule contributors | read |
 | `code-executor` | Builds a slice's planned increment with `methods.code`; keeps `plan.md` (checklist and test mapping) and the slice's unknowns current; never pushes | write |
 | `design-reviewer` | Reviews one step's diff with `methods.refactor` and the coding standards | read |
-| `story-map-renderer` | Loads `bokata-render` and keeps `story-map.html` current; dispatched by the skills and by `code-executor`, never by you | write |
 | `feature-slicer` | Loads `bokata-feature-slicer` and slices one feature into Steps and options; `bokata-slice` dispatches one per feature, in parallel | read |
 
 **read** means no edit tool, not no shell: read-only agents keep a shell to run read commands, and
@@ -107,11 +106,13 @@ so you prioritize a handful of bites instead of a hundred option IDs. After Inc 
 **Upgrading an initiative sliced with bokata ≤ 2.0** (scopes per feature, `Increment options`
 in `features.md`): re-run `npx bokata@latest install` so the `feature-slicer` agent is installed,
 let the old slices finish as they are, and slice the remaining features with the new
-`bokata-slice`. Run `bokata-render` with `rebuild` once to redraw the story map.
+`bokata-slice`. The story map is redrawn from the markdown by the next skill that touches it (or `npx bokata render <docs>/<slug>`).
 
 **Slices written before `plan.md` and `done`** (plan checklists and `Tests:` inside the slice file,
 `Status: closed`) are not read by the current skills: move each Inc's `Plan:` and `Tests:` into
-`plan.md` (under `## Slice <nn>` → `### Inc <n>`) and change `closed` to `done`.
+`plan.md` (under `## Slice <nn>` → `### Inc <n>`) and change `closed` to `done`. (`bokata render` still reads `closed` as done.)
+
+**Upgrading from 3.0.0-beta.3 or earlier:** the story map is now drawn by a script, not by an agent. Re-run `npx bokata@latest install`: it removes the generated `story-map-renderer` agent and the `render` model from `.bokata.json`. The first skill that touches the initiative, or `npx bokata render <docs>/<slug>`, redraws the board; if a slice file breaks the format, the script says which `file:line`.
 
 ## Running the harness
 
@@ -121,20 +122,20 @@ the harness. Install first (`npx bokata@latest install`), then:
 | Step | You say | Produces |
 |---|---|---|
 | Shape | "Shape this idea: …" (loads `bokata-shape`) | `pitch.md` |
-| Feature map (L initiatives) | "bokata-feature-map <slug>" | `features.md`; the dashboard renders in background |
+| Feature map (L initiatives) | "bokata-feature-map <slug>" | `features.md`; the dashboard is drawn by the `bokata-render` script |
 | Slice | "bokata-slice <slug>" — pick 1–4 features; later "bokata-slice <nn> --next" | `slices/<nn>-<name>.md` |
 | Plan | In your harness's plan agent: "bokata-plan docs/initiatives/<slug>/slices/<nn>-<name>.md" | checklists in the slice, `Status: planned` |
 | Build | Run `code-executor` with the hand-off line the plan printed | commits, checkboxes, story map kept current |
-| Check | "bokata-status <slug>" | phase, next step; catches the story map up if it lags |
+| Check | "bokata-status <slug>" | phase, next step; redraws the story map if it lags |
 
-`story-map-renderer` has no step of its own: the skills above and `code-executor` dispatch it
-(cheap render model, background) whenever the markdown changes.
+The story map has no step of its own: the skills above and `code-executor` run the `bokata-render`
+script (instant, no model) whenever the markdown changes.
 
 ### Per harness
 
 - **OpenCode** — skills read from `.agents/skills/`; agents install to `.opencode/agents/`.
   Name the skill in the session. Primary-capable agents (`code-executor`) appear in the agent
-  switcher (Tab); `mode: subagent` agents (the trio, `feature-slicer`, `design-reviewer`, `story-map-renderer`)
+  switcher (Tab); `mode: subagent` agents (the trio, `feature-slicer`, `design-reviewer`)
   never do — the session dispatches them itself. Headless:
   `opencode run --agent code-executor "Build slice docs/initiatives/<slug>/slices/01-<name>.md"`
 - **Claude Code** — skills install to `.claude/skills/` (invoke by name or `/bokata-shape`);
@@ -184,7 +185,7 @@ Everything is optional; these are the defaults.
     "refactor": "bokata-refactor"
   },
   "harnesses": [],                     // filled by install
-  "models": { … }                      // per harness: trio | reviewer | executor | render (see below)
+  "models": { … }                      // per harness: trio | reviewer | executor (see below)
 }
 ```
 
@@ -217,16 +218,15 @@ slot: they live in `memory.standards`, which the executor and the reviewer alway
 ### Default models
 
 Planning and analysis (the trio and the design reviewer) get a planning model; writing code
-(the executor) gets a coding model; the story-map renderer gets a cheap model because its job is
-mechanical. Planning itself runs in your main session — open it with the planning model of your
-harness.
+(the executor) gets a coding model. Planning itself runs in your main session — open it with the
+planning model of your harness.
 
-| Harness | Plan and analyse (`trio`, `reviewer`) | Write code (`executor`) | Render the map (`render`) |
-|---|---|---|---|
-| Claude Code | `opus` | `sonnet` | `haiku` |
-| OpenCode | `opencode-go/glm-5.3-flash` | `opencode-go/deepseek-v4.1-flash` | `opencode-go/glm-5.3-flash` |
-| Cursor | `glm-flash` | `sonnet` | `glm-flash` |
-| Codex | `gpt-5.6-sol` | `gpt-5.6-luna` | `gpt-5.6-luna` |
+| Harness | Plan and analyse (`trio`, `reviewer`) | Write code (`executor`) |
+|---|---|---|
+| Claude Code | `opus` | `sonnet` |
+| OpenCode | `opencode-go/glm-5.3-flash` | `opencode-go/deepseek-v4.1-flash` |
+| Cursor | `glm-flash` | `sonnet` |
+| Codex | `gpt-5.6-sol` | `gpt-5.6-luna` |
 
 Set a role to `null` to use the harness's own default model instead.
 

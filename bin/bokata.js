@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 
+const path = require('path');
+const { pathToFileURL } = require('url');
 const { runInstall, runSync } = require('../src/install');
 
 const args = process.argv.slice(2);
@@ -21,6 +23,13 @@ async function main() {
     return;
   }
 
+  if (command === 'render') {
+    const script = path.join(__dirname, '..', '.agents', 'skills', 'bokata-render', 'scripts', 'render.mjs');
+    const { main: render } = await import(pathToFileURL(script).href);
+    process.exitCode = render(rest);
+    return;
+  }
+
   if (command === 'sync') {
     if (rest.length > 0) throw new Error(`sync takes no options (got "${rest[0]}")`);
     await runSync();
@@ -39,6 +48,7 @@ Bokata — skills and agents for shaping, slicing and building in small steps
 Usage:
   npx bokata@latest install [options]   install or update skills, agents and .bokata.json
   npx bokata@latest sync                regenerate agents from .bokata.json (no questions)
+  npx bokata@latest render <dir>        redraw <dir>/story-map.html from features.md, slices/ and plan.md
 
 Options:
   --claude       Install for Claude Code

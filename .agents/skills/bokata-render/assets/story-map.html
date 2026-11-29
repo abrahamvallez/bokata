@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="bokata-story-map" content="v4">
+<title>{{TITLE}}</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    line-height: 1.6;
+    color: #2d3748;
+    background: #f7fafc;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: #1a202c;
+      color: #e2e8f0;
+    }
+  }
+
+  header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 2.5rem 2rem 2rem;
+    text-align: center;
+  }
+
+  header h1 {
+    font-size: 2.25rem;
+    margin-bottom: 0.35rem;
+  }
+
+  header p {
+    font-size: 1.05rem;
+    opacity: 0.95;
+  }
+
+  .counters {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1rem;
+  }
+
+  .counter {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 999px;
+    padding: 0.2rem 0.8rem;
+    font-size: 0.8rem;
+  }
+
+  .counter strong {
+    font-size: 0.9rem;
+  }
+
+  .container {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* ——— Next step banner ——— */
+  .next-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin: 0 0 1rem 0;
+    padding: 0.75rem 1rem;
+    background: #fffbeb;
+    border: 1px solid #f6e05e;
+    border-left: 5px solid #d69e2e;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    color: #744210;
+  }
+
+  .next-banner[hidden] { display: none; }
+
+  .next-label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: #d69e2e;
+    color: white;
+    border-radius: 999px;
+    padding: 0.1rem 0.55rem;
+  }
+
+  .next-link {
+    margin-left: auto;
+    color: #744210;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .next-banner {
+      background: rgba(246, 224, 94, 0.1);
+      border-color: rgba(246, 224, 94, 0.35);
+      border-left-color: #f6e05e;
+      color: #fefcbf;
+    }
+    .next-link { color: #fefcbf; }
+  }
+
+  /* ——— Legend + toolbar ——— */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin: 0 0 1rem 0;
+  }
+
+  .legend { display: flex; gap: 1.25rem; flex-wrap: wrap; padding: 1rem; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); font-size: 0.85rem; flex: 1; }
+  @media (prefers-color-scheme: dark) { .legend { background: #2d3748; box-shadow: 0 2px 8px rgba(0,0,0,0.3); } }
+  .legend-item { display: flex; align-items: center; gap: 0.5rem; }
+  .swatch { width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0; }
+  .swatch.activity { background: #ec4899; }
+  .swatch.step { background: #667eea; }
+  .swatch.release { background: #f0b429; }
+  .swatch.done { background: #48bb78; }
+  .swatch.building { background: #ed8936; }
+  .swatch.bite { background: transparent; border: 2px dashed #a0aec0; }
+
+  .filter {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.6rem 0.9rem;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .filter { background: #2d3748; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+  }
+
+  body.hide-done .state-done { display: none; }
+
+  /* ——— Board ——— */
+  .story-map {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    overflow-x: auto;
+    margin: 0 0 2rem 0;
+    display: flex;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .story-map {
+      background: #2d3748;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+  }
+
+  /* Grid: one column PER STEP (User Task), not per Feature. Features are row-1 headers
+     that span N columns (N = how many Steps/User Tasks they contain) via grid-column: span N,
+     relying on CSS Grid auto-placement to tile them left-to-right in narrative order. */
+  .map-grid {
+    display: grid;
+    grid-auto-rows: min-content;
+    flex: 1;
+  }
+
+  .priority-axis {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 0.5rem;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #764ba2;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border-right: 2px dashed #cbd5e0;
+    position: sticky;
+    left: 0;
+    background: white;
+    z-index: 2;
+  }
+  .priority-axis::before { content: "▼ decreasing priority"; }
+
+  @media (prefers-color-scheme: dark) {
+    .priority-axis {
+      color: #d8b4fe;
+      background: #2d3748;
+      border-right-color: #4a5568;
+    }
+  }
+
+  /* Row 1: Feature headers (Backbone) — one div per Feature, grid-row:1, grid-column: span N.
+     Documents a header only; data-feature-id here is for focus highlighting. */
+  .feature-header {
+    grid-row: 1;
+    background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+    color: white;
+    padding: 0.85rem 0.75rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+    border: 1px solid white;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+  .feature-header .fid {
+    font-size: 0.7rem;
+    font-weight: 500;
+    opacity: 0.9;
+    font-family: 'Monaco','Menlo',monospace;
+  }
+  .feature-header .priority-badge {
+    align-self: flex-start;
+    padding: 0.15rem 0.5rem;
+    border-radius: 10px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    background: rgba(255,255,255,0.25);
+  }
+
+  /* Row 2: Steps (User Tasks) — ONE COLUMN EACH, grid-row:2, auto-placed one per grid column.
+     This IS the addressable unit: data-task-id lives here, and is what bokata-render targets. */
+  .step-card {
+    grid-row: 2;
+    background: #eef1fd;
+    border: 1px solid #c9d2f7;
+    border-bottom: 4px solid #667eea;
+    padding: 0.65rem 0.6rem;
+    font-size: 0.8rem;
+    line-height: 1.35;
+    min-height: 78px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .step-card {
+      background: rgba(102,126,234,0.12);
+      border-color: #4c51bf;
+      border-bottom-color: #a78bfa;
+      color: #e2e8f0;
+    }
+  }
+
+  /* Rows 3+: release/priority tiers, stacked VERTICALLY within each Step's own column.
+     Row 3 = highest priority (Walking Skeleton once sliced). Additional rows below it
+     (4, 5, ...) = lower-priority increments for that SAME Step's column. */
+  .release-cell {
+    grid-row: 3;
+    background: #fffbea;
+    border: 1px solid #f5e6a8;
+    padding: 0.6rem;
+    font-size: 0.75rem;
+    font-style: italic;
+    color: #92702a;
+    text-align: center;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .release-cell {
+      background: rgba(240,180,41,0.1);
+      border-color: rgba(240,180,41,0.3);
+      color: #f0b429;
+    }
+  }
+
+  .skeleton-item-card {
+    grid-row: 3;
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    border-left: 4px solid #48bb78;
+    padding: 0.6rem;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: #22543d;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .skeleton-item-card {
+      background: rgba(72, 187, 120, 0.12);
+      border-color: #4a5568;
+      border-left-color: #81e6d9;
+      color: #a7f3d0;
+    }
+  }
+
+  .increment-card {
+    background: white;
+    border: 1px solid #f5d7a8;
+    border-left: 4px solid #ed8936;
+    padding: 0.6rem;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: #7c2d12;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .increment-card {
+      background: rgba(0,0,0,0.2);
+      border-left-color: #fbd38d;
+      color: #fed7aa;
+    }
+  }
+
+  /* Scope badge: where a card belongs, in its bottom-right corner — "S02 · Inc 2" for the skeleton and
+     increment cards, "S02 · Backlog" for a bite still waiting. S<nn> = the slice, so cards of different
+     slices stay tellable apart. Written by bokata-render; state-sync never changes it. */
+  .skeleton-item-card, .increment-card, .bite-card { position: relative; padding-bottom: 1.7rem; }
+  .scope-badge {
+    position: absolute;
+    right: 0.4rem;
+    bottom: 0.35rem;
+    padding: 0.05rem 0.45rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    opacity: 0.75;
+    pointer-events: none;
+  }
+  .bite-card .scope-badge { border-style: dashed; }
+
+  /* Bites: INVEST groups of options still in the slice's backlog. Not built, so muted and dashed;
+     must-have is solid-looking, ~nice-to-have is lighter, deferred is greyest. */
+  .bite-card {
+    background: transparent;
+    border: 1px dashed #a0aec0;
+    border-left: 4px dashed #667eea;
+    padding: 0.55rem 0.6rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: #4a5568;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+  .bite-card .bite-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.4rem; margin-bottom: 0.2rem; }
+  .bite-card .bite-id { font-family: 'Monaco','Menlo',monospace; font-size: 0.65rem; opacity: 0.8; }
+  .bite-card .bite-tag { font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+  .bite-card .bite-title { font-weight: 600; }
+  .bite-card .bite-deps { margin-top: 0.2rem; font-size: 0.68rem; opacity: 0.75; }
+  .bite-card.bite-nice { border-left-color: #a0aec0; opacity: 0.8; }
+  .bite-card.bite-deferred { border-left-color: #cbd5e0; opacity: 0.55; font-style: italic; }
+
+  @media (prefers-color-scheme: dark) {
+    .bite-card { border-color: #718096; border-left-color: #a78bfa; color: #cbd5e0; }
+    .bite-card.bite-nice { border-left-color: #718096; }
+    .bite-card.bite-deferred { border-left-color: #4a5568; }
+    .swatch.bite { border-color: #718096; }
+  }
+
+  /* ——— State layer (class toggled by bokata-render, label drawn from it) ——— */
+  .card-title {
+    font-weight: 600;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .state-done > .card-title { color: #276749; }
+  .state-done > .card-title::after { content: "✓ done"; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.85; white-space: nowrap; }
+  .state-building > .card-title { color: #975a16; }
+  .state-building > .card-title::after { content: "● building"; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.85; white-space: nowrap; }
+  .state-planned > .card-title { color: inherit; opacity: 0.9; }
+  .state-planned > .card-title::after { content: "○ planned"; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.6; white-space: nowrap; }
+
+  .state-done { background: #f0fff4; border-color: #9ae6b4; border-left-color: #48bb78; }
+  .state-building { border-left-color: #ed8936; box-shadow: inset 0 0 0 1px rgba(237, 137, 54, 0.25); }
+
+  .increment-description { font-size: 0.85rem; }
+
+  .steps-badge {
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: #718096;
+    white-space: nowrap;
+  }
+  .steps-badge::after { content: attr(data-done) "/" attr(data-total); }
+  .steps-badge:not([data-total]) { display: none; }
+
+  .card-details {
+    margin-top: 0.4rem;
+    padding-top: 0.35rem;
+    border-top: 1px dashed currentColor;
+    font-size: 0.72rem;
+  }
+  .card-details ul { padding-left: 1rem; }
+  .card-details a { color: inherit; font-weight: 600; }
+
+  @media (prefers-color-scheme: dark) {
+    .state-done { background: rgba(72, 187, 120, 0.1); border-color: #4a5568; border-left-color: #81e6d9; }
+    .state-done > .card-title { color: #9ae6b4; }
+    .state-building > .card-title { color: #fbd38d; }
+    .steps-badge { color: #a0aec0; }
+  }
+
+  /* ——— Focus mode ——— */
+  .is-dimmed { opacity: 0.22; }
+  .is-focused { box-shadow: 0 0 0 2px #667eea inset; }
+
+  /* System Tasks (autonomous workflow transitions) are NOT Step columns. Footnote spanning
+     that Feature's own columns, in a row below the release tiers. */
+  .system-tasks-note {
+    background: rgba(0,0,0,0.03);
+    border: 1px solid #e2e8f0;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.72rem;
+    line-height: 1.4;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .system-tasks-note {
+      background: rgba(0,0,0,0.2);
+      border-color: #4a5568;
+      color: #cbd5e0;
+    }
+  }
+
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: #718096;
+    font-size: 0.9rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    footer {
+      color: #a0aec0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>{{TITLE}}</h1>
+  <p>{{SUBTITLE}}</p>
+  <div class="counters">
+    <span class="counter"><strong>{{DONE_INCREMENTS}}</strong>/{{TOTAL_INCREMENTS}} increments</span>
+    <span class="counter"><strong>{{DONE_STEPS}}</strong>/{{TOTAL_STEPS}} steps</span>
+    <span class="counter"><strong>{{DONE_SLICES}}</strong>/{{TOTAL_SLICES}} slices</span>
+    <span class="counter"><strong>{{BITES_LEFT}}</strong> bites left</span>
+  </div>
+</header>
+
+<div class="container">
+  <div class="next-banner" id="next-banner"{{NEXT_HIDDEN}}>
+    <span class="next-label">Next</span>
+    <span class="next-text">{{NEXT_TEXT}}</span>
+    <a class="next-link" href="{{NEXT_LINK}}">open plan</a>
+  </div>
+
+  <div class="toolbar">
+    <div class="legend">
+      <div class="legend-item"><span class="swatch activity"></span> Backbone — Features</div>
+      <div class="legend-item"><span class="swatch step"></span> Steps — User Tasks</div>
+      <div class="legend-item"><span class="swatch release"></span> Releases — by priority</div>
+      <div class="legend-item"><span class="swatch done"></span> done</div>
+      <div class="legend-item"><span class="swatch building"></span> building</div>
+      <div class="legend-item"><span class="swatch bite"></span> Bites — still in the backlog</div>
+    </div>
+    <label class="filter"><input type="checkbox" id="hide-done"> Hide done</label>
+  </div>
+
+  <div class="story-map">
+    <div class="priority-axis"></div>
+    <div class="map-grid" style="grid-template-columns: repeat({{TOTAL_STEP_COUNT}}, minmax(150px, 1fr));">
+      {{BODY}}
+    </div>
+  </div>
+</div>
+
+<footer>
+  {{FOOTER_META}}
+</footer>
+
+<script>
+(function () {
+  var focused = null;
+
+  function applyFocus(id) {
+    var nodes = document.querySelectorAll('.feature-header, .step-card, .skeleton-item-card, .increment-card, .bite-card');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var mine = el.getAttribute('data-feature-id');
+      el.classList.toggle('is-dimmed', !!id && mine !== id);
+      el.classList.toggle('is-focused', !!id && mine === id && el.classList.contains('feature-header'));
+    }
+  }
+
+  var headers = document.querySelectorAll('.feature-header');
+  for (var h = 0; h < headers.length; h++) {
+    (function (header) {
+      var id = header.getAttribute('data-feature-id');
+      header.addEventListener('mouseenter', function () { applyFocus(id); });
+      header.addEventListener('mouseleave', function () { applyFocus(focused); });
+      header.addEventListener('click', function () {
+        focused = (focused === id) ? null : id;
+        applyFocus(focused);
+      });
+    })(headers[h]);
+  }
+
+  var cards = document.querySelectorAll('.skeleton-item-card, .increment-card, .bite-card');
+  for (var c = 0; c < cards.length; c++) {
+    (function (card) {
+      card.addEventListener('click', function (event) {
+        if (event.target.closest('a')) { return; }
+        var details = card.querySelector('.card-details');
+        if (details) { details.hidden = !details.hidden; }
+      });
+    })(cards[c]);
+  }
+
+  var toggle = document.getElementById('hide-done');
+  if (toggle) {
+    toggle.addEventListener('change', function () {
+      document.body.classList.toggle('hide-done', toggle.checked);
+    });
+  }
+})();
+</script>
+</body>
+</html>

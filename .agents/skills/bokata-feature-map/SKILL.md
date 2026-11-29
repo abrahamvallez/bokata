@@ -216,12 +216,11 @@ One file holds the backbone and its functional ACs, so a slice can be chosen fro
 
 1. **Write** `<docs>/<initiative-slug>/features.md` from the features template: the final reconciled backbone, the functional ACs of each User Task placed **under that User Task** and re-levelled to the template's shape (each `### Requirement:` becomes `###### Requirement:`, each `#### Scenario:` + its WHEN/THEN bullets becomes one line `- **Scenario: <name>** — **WHEN** … **THEN** …`), a `**Slice:** not sliced yet` line per Feature (filled later by `bokata-slice`; the slicing itself lives in the slice files, never here), and `## Trio Reconciliation Notes`.
 
-2. **Dispatch the story-map render** (if `story_map` is true): after `features.md` is final, dispatch the `story-map-renderer` subagent (it loads the `bokata-render` skill), operation `create`, passing `<docs>/<initiative-slug>/`. It runs on its own cheap model role (`models.<harness>.render`) in background — rendering is mechanical and must not block the summary. Do not render the HTML yourself and do not wait for the subagent to finish:
+2. **Render the story map** (if `story_map` is true): once `features.md` is final, run the `bokata-render` script, in the foreground:
+   ```bash
+   node .agents/skills/bokata-render/scripts/render.mjs <docs>/<initiative-slug>
    ```
-   subagent → story-map-renderer (bokata-render)
-   input: <docs>/<initiative-slug>/ — operation: create
-   ```
-   The skill owns the whole render (Patton board, counters, banner, interactivity) from its [story-map-template.md](../bokata-render/resources/story-map-template.md). It renders the board from `features.md` with **the User Task (Step) as the addressable column unit**, never a Feature-as-column with tasks listed inside.
+   It draws the Patton board (the User Task as the column unit, Features as spanning headers, counters, banner) from the markdown, with no model involved. If it prints an error, show it to the user and fix `features.md`.
 
 ---
 
@@ -230,7 +229,7 @@ One file holds the backbone and its functional ACs, so a slice can be chosen fro
 This step is a **checklist verification** only — no rendering work happens here:
 
 - [ ] `<docs>/<initiative-slug>/features.md` exists and is final (backbone + functional ACs + a `**Slice:**` line per Feature)
-- [ ] The `bokata-render` subagent was dispatched for `story-map.html` (if `story_map`)
+- [ ] The `bokata-render` script ran for `story-map.html` (if `story_map`)
 
 ---
 
@@ -245,7 +244,7 @@ Print to user:
 
 **Artifacts created:**
 - features.md ✅ — {{NUM_FEATURES}} Features, {{NUM_TASKS}} User Tasks, {{NUM_REQUIREMENTS}} Requirements, {{NUM_SCENARIOS}} Scenarios (functional depth)
-- story-map.html ✅ — dashboard being rendered by the bokata-render subagent (Patton board with statuses, next step and counters)
+- story-map.html ✅ — dashboard rendered by the bokata-render script (Patton board with statuses, next step and counters)
 
 **Trio Review Notes:**
 [If any reconciliation notes exist: "See features.md for [N] reconciliation notes flagged during PM/Designer/Engineer review."]
@@ -269,6 +268,6 @@ Print to user:
 - [ ] Trio Reconciliation Notes section is present if any conflicts were resolved
 - [ ] Functional AC Requirements use SHALL/SHOULD language
 - [ ] Functional AC Scenarios use WHEN/THEN (Given implicit/optional)
-- [ ] The `bokata-render` subagent was dispatched for `story-map.html` immediately after `features.md` was final (not deferred to a final batch step)
+- [ ] The `bokata-render` script ran right after `features.md` was final (not deferred to a final batch step)
 - [ ] `story-map.html` is built with Features spanning the row-1 backbone header and each User Task as its own Step column underneath (not Features-as-columns with tasks listed inside)
 - [ ] All parallel subagent reviews were issued together and completed before reconciliation began
