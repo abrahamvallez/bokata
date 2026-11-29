@@ -55,12 +55,12 @@ npx bokata@latest sync             # regenerate agents after editing .bokata.jso
 |---|---|---|
 | `bokata-shape` | Grill (the configured method) + Shape Up shaping: narrow the problem, 2–3 approaches as Mermaid breadboards (low-fi HTML sketch when layout matters), one trio pass, rabbit holes and no-gos | `pitch.md` |
 | `bokata-feature-map` | Features Backbone + functional ACs with the trio; asks only about gaps in its input | `features.md` + the initiative's `story-map.html` dashboard (drawn by the `bokata-render` script) |
-| `bokata-slice` | Pick 1–4 features → one `feature-slicer` per feature writes Steps and 3+ options per Step, prunes them (each drop with a reason), and groups the rest into small INVEST bites per User Task → the trio reviews the full trace and the bites → you compose Inc 1 (walking skeleton) → concrete ACs for it only. it proposes a roadmap of the next increments (`### Proposed increments`, yours to edit); `--next` adds the next increment as one or more bites and re-prunes what it makes obsolete; `--done` marks the slice done | `slices/<nn>-<name>.md` (slicing, increments, backlog of bites); a one-line `**Slice:**` summary per feature in `features.md`; the increment's cards and the untaken bites in `story-map.html` |
+| `bokata-slice` | Pick 1–4 features → one `feature-slicer` per feature writes Steps and 3+ options per Step, prunes them (each drop with a reason), and groups the rest into small INVEST bites per User Task → the trio reviews the full trace and the bites → you compose Inc 1 (walking skeleton) → concrete ACs for it only. it proposes a roadmap of the next increments (`### Proposed increments`, yours to edit); `--next` adds the next increment as one or more bites and re-prunes what it makes obsolete; `--done` marks the slice done | `slices/<nn>-<name>.md` (the index: increments and the backlog of bites) + `slices/<nn>-<name>/` (`inc-<n>.md`, `slicing/`, `notes.md`, `pruned.md`, `discovery.md`); a one-line `**Slice:**` summary per feature in `features.md`; the bite cards and the backlog in `story-map.html` |
 | `bokata-plan` | A contract for your harness's own plan mode: the plan becomes checklists per slice and increment, starting with its acceptance test | the initiative's `plan.md`; redraws `story-map.html` |
 | `bokata-tdd` | Default code method: an acceptance test per increment, then strict small-step TDD with evidence rules | commits |
 | `bokata-refactor` | Default refactor method: Kent Beck's four rules of simple design, tidyings, code smells mapped to the move that fixes each | `refactor` commits |
-| `bokata-status` | Read-only: phase, open slices, current increment and next step, open unknowns, each slice's backlog of bites, features not yet sliced; redraws the story map if it lags |
-| `bokata-render` | Draws `story-map.html` (statuses, next step, counters, interactivity) from the markdown with a script — no model; run by the other skills and `code-executor`, or by you with `npx bokata render <docs>/<slug>` | `story-map.html` |
+| `bokata-status` | Read-only: phase, open slices, each increment's state and next step, open unknowns, pending checks, each slice's backlog of bites, features not yet sliced; redraws the story map if it lags |
+| `bokata-render` | Draws `story-map.html` from the markdown with a script — no model: Features and User Tasks as columns, a band of bite cards per increment, a Backlog band, a minimap and a page per increment, bite, User Task and Feature. `--check` validates the markdown. Run by the other skills and `code-executor`, or by you with `npx bokata render <docs>/<slug>` | `story-map.html` |
 | `bokata-feature-mapper`, `bokata-feature-slicer`, `bokata-acceptance-criteria` | The methods the phases use; usable on their own | — |
 
 ### Agents
@@ -68,9 +68,9 @@ npx bokata@latest sync             # regenerate agents after editing .bokata.jso
 | Agent | Role | Access |
 |---|---|---|
 | `bokata-product-manager` / `-designer` / `-engineer` | Product Trio reviewers and rule contributors | read |
-| `code-executor` | Builds a slice's planned increment with `methods.code`; keeps `plan.md` (checklist and test mapping) and the slice's unknowns current; never pushes | write |
+| `code-executor` | Builds a slice's planned increment with `methods.code`; checks off `plan.md` as it goes and, when the Inc is done, sets `State: done`, moves what is not in the code to `Pending` and deletes its plan section; never pushes | write |
 | `design-reviewer` | Reviews one step's diff with `methods.refactor` and the coding standards | read |
-| `feature-slicer` | Loads `bokata-feature-slicer` and slices one feature into Steps and options; `bokata-slice` dispatches one per feature, in parallel | read |
+| `feature-slicer` | Loads `bokata-feature-slicer` and slices one feature into Steps and options, writing its output to the one file it is given; `bokata-slice` dispatches one per feature, in parallel | write-own |
 
 **read** means no edit tool, not no shell: read-only agents keep a shell to run read commands, and
 their instructions forbid writing files (including `>`, `tee`, `sed -i`); the harness does not
@@ -85,15 +85,23 @@ genuine product trade-offs to you as one decision point with a recommended defau
 ```
 Initiative (pitch.md)
  └ Features (features.md — the summary: backbone, functional ACs, one Slice line per feature)
-    └ Slice (slices/<nn>-<name>.md — 1–4 features → usable end to end; open until you mark it done)
-       ├ Slicing (per feature: User Task → Step → options F1-2.3, with strategy and coverage;
-       │          pruned with a reason, a target per Step)
-       ├ Increment (the walking skeleton or one or more bites the user can see; Inc 1 = skeleton;
-       │  │         concrete ACs written when it enters; Unknowns ▲ / none ▼)
-       │  └ Plan steps (in the initiative's plan.md, per slice and Inc; checked off commit by commit)
-       └ Backlog (bites F1-a…: INVEST groups of options per User Task, titled for the user —
-                  what --next picks from)
+    └ Slice (slices/<nn>-<name>.md — a short index; 1–4 features → usable end to end; open until you mark it done)
+       ├ Slicing (slices/<nn>-<name>/slicing/F<k>.md — per feature: User Task → Step → options F1-2.3,
+       │          with strategy and coverage; pruned with a reason in pruned.md, a target per Step)
+       ├ Increment (slices/<nn>-<name>/inc-<n>.md — one or more bites the user can see; Inc 1 = the
+       │  │         skeleton bites F1-w1…; concrete ACs written when it enters; State: sliced | planned | done;
+       │  │         Unknowns ▲ / none ▼; Pending = what is not in the code)
+       │  └ Plan steps (in the initiative's plan.md while the Inc is in flight; checked off commit by
+       │               commit; deleted when the Inc is done)
+       └ Bites (F1-a… in the index's Backlog: INVEST groups of options per User Task, titled for the
+                user — an Inc takes some, --next picks from the rest, and they stay while the slice lives)
 ```
+
+The index is short on purpose, and nothing is said twice: an Inc's outcome and bites live in the
+index, its state and decisions in its own file, so `--next`, the plan and the executor read a few
+KB instead of the whole history, and Incs built in parallel worktrees never edit the same file.
+`npx bokata render <docs>/<slug>` draws the whole initiative as one page you can open in a
+browser, and `--check` validates the markdown.
 
 A feature belongs to one slice only. An **option** is one way to do one Step; a **bite** groups
 the options of one or several Steps that make sense together (small, INVEST); an **increment** is
@@ -108,9 +116,12 @@ in `features.md`): re-run `npx bokata@latest install` so the `feature-slicer` ag
 let the old slices finish as they are, and slice the remaining features with the new
 `bokata-slice`. The story map is redrawn from the markdown by the next skill that touches it (or `npx bokata render <docs>/<slug>`).
 
-**Slices written before `plan.md` and `done`** (plan checklists and `Tests:` inside the slice file,
-`Status: closed`) are not read by the current skills: move each Inc's `Plan:` and `Tests:` into
-`plan.md` (under `## Slice <nn>` → `### Inc <n>`) and change `closed` to `done`. (`bokata render` still reads `closed` as done.)
+**Slices written as one file** (every earlier bokata): `bokata render` reads only the split layout
+(index + `<nn>-<name>/` folder, see above). Split each slice by hand or with a one-off script: the
+`## Slicing` details to `slicing/F<k>.md`, each `### Inc <n>` body to `inc-<n>.md` with a `State:` line,
+Pruned to `pruned.md`, Notes and Trio notes to `notes.md`, the Discovery Context to `discovery.md`, and
+leave in the index only each Inc's outcome and bites plus the Backlog. Drop the `Plan:` / `Tests:` of
+built Incs and keep whatever is not in the code as `## Pending`. (`closed` is still read as `done`.)
 
 **Upgrading from 3.0.0-beta.3 or earlier:** the story map is now drawn by a script, not by an agent. Re-run `npx bokata@latest install`: it removes the generated `story-map-renderer` agent and the `render` model from `.bokata.json`. The first skill that touches the initiative, or `npx bokata render <docs>/<slug>`, redraws the board; if a slice file breaks the format, the script says which `file:line`.
 
@@ -123,8 +134,8 @@ the harness. Install first (`npx bokata@latest install`), then:
 |---|---|---|
 | Shape | "Shape this idea: …" (loads `bokata-shape`) | `pitch.md` |
 | Feature map (L initiatives) | "bokata-feature-map <slug>" | `features.md`; the dashboard is drawn by the `bokata-render` script |
-| Slice | "bokata-slice <slug>" — pick 1–4 features; later "bokata-slice <nn> --next" | `slices/<nn>-<name>.md` |
-| Plan | In your harness's plan agent: "bokata-plan docs/initiatives/<slug>/slices/<nn>-<name>.md" | checklists in the slice, `Status: planned` |
+| Slice | "bokata-slice <slug>" — pick 1–4 features; later "bokata-slice <nn> --next" | `slices/<nn>-<name>.md` + folder `<nn>-<name>/` |
+| Plan | In your harness's plan agent: "bokata-plan docs/initiatives/<slug>/slices/<nn>-<name>.md" | checklists in `plan.md`, `State: planned` in the Inc's file |
 | Build | Run `code-executor` with the hand-off line the plan printed | commits, checkboxes, story map kept current |
 | Check | "bokata-status <slug>" | phase, next step; redraws the story map if it lags |
 

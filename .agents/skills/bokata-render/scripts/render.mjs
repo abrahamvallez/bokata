@@ -429,7 +429,7 @@ export function buildModel(dir) {
         if (taker.has(id)) issues.push({ file: slice.file, line: inc.line, text: `bite ${id} is taken by Inc ${taker.get(id)} and Inc ${inc.n}` });
         taker.set(id, inc.n);
       }
-      if (inc.bites.length === 0 && inc.options.length === 0) {
+      if (inc.bites.length === 0 && inc.options.length === 0 && inc.tags.length === 0) {
         throw new RenderError(slice.file, inc.line, `Inc ${inc.n} has no Bites: line (every Inc is made of bites; the skeleton ones are F<n>-w<k>)`);
       }
       for (const id of inc.options) {
@@ -474,7 +474,16 @@ export function buildModel(dir) {
         opts.push({ id, name: o ? o.name : '(not in the slicing)', task: o ? o.task : null });
       }
       inc.resolvedOptions = opts;
-      const ids = new Set([...ofBites.flatMap((b) => [b.task, ...b.others]), ...opts.map((o) => o.task)].filter(Boolean).map((t) => t.id));
+      const fromTags = [];
+      if (ofBites.length === 0 && opts.length === 0) {
+        // the oldest slices only name the User Tasks, as **[User Task]** tags of the Inc heading
+        for (const tag of inc.tags) {
+          const task = tasks.find((x) => norm(x.name) === norm(tag));
+          if (!task) throw new RenderError(slice.file, inc.line, `Inc ${inc.n}: User Task "${tag}" is not in features.md`);
+          fromTags.push(task);
+        }
+      }
+      const ids = new Set([...ofBites.flatMap((b) => [b.task, ...b.others]), ...opts.map((o) => o.task), ...fromTags].filter(Boolean).map((t) => t.id));
       inc.taskIds = [...ids];
     }
   }

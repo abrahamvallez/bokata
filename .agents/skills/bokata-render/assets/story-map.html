@@ -203,6 +203,7 @@ function cardsOf(slice) {
     else if (!inc.proposed) {
       const cnt = {};
       inc.options.forEach((o) => { if (o.task) cnt[o.task] = (cnt[o.task] || 0) + 1; });
+      if (!Object.keys(cnt).length) inc.tasks.forEach((tk) => { cnt[tk] = 0; }); // only **[User Task]** tags (oldest slices)
       Object.entries(cnt).forEach(([task, n]) => out.push({ band: inc.key, task, loose: { inc, n } }));
     }
   });
@@ -306,7 +307,7 @@ function dimmed(b) {
 function card(c, col, row) {
   const pos = `style="grid-column:${col};grid-row:${row}"`;
   if (c.loose) {
-    return `<a class="card c-loose" href="#/inc/${c.loose.inc.key}" ${pos} title="${esc(t('looseTip', taskById[c.task].name, c.loose.n, c.loose.inc.n))}"><span class="id">Inc ${c.loose.inc.n}</span><span class="ti">${t('loose', c.loose.n)}</span></a>`;
+    return `<a class="card c-loose" href="#/inc/${c.loose.inc.key}" ${pos} title="${esc(t('looseTip', taskById[c.task].name, c.loose.n, c.loose.inc.n))}"><span class="id">Inc ${c.loose.inc.n}</span><span class="ti">${c.loose.n ? t('loose', c.loose.n) : esc(c.loose.inc.name)}</span></a>`;
   }
   const b = c.bite;
   return `<a class="card c-${cardState(b)}${b.priority === 'deferred' ? ' deferred' : ''}${dimmed(b) ? ' dim' : ''}" href="#/bite/${b.key}" ${pos} title="${esc(b.id + ' · ' + b.title)}${b.others.length ? esc(t('touchesN', b.others.length + 1)) : ''}">`

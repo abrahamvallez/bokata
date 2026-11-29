@@ -147,6 +147,19 @@ test('an Inc that names a bite with no line, or has no bites at all, fails with 
   assert.throws(() => render(b), /01-skeleton\.md:\d+: Inc 2 has no Bites: line/);
 });
 
+test('the oldest slices name only User Tasks as tags: an Inc with just tags is drawn on those columns', async () => {
+  const { render } = await load();
+  const dir = copyFixture();
+  edit(SLICE(dir), '### Inc 2 — Real clips\n- Outcome: The coach sees the clips that were uploaded.\n- Bites: F1-a\n', '### Inc 2 — Real clips  **[Pick a clip]**\n- Outcome: The coach sees the clips that were uploaded.\n');
+  const d = dataOf(render(dir, { date: '2026-11-16' }).html);
+  const two = d.slices[0].incs[1];
+  assert.deepStrictEqual(two.bites, []);
+  assert.deepStrictEqual(two.options, []);
+  assert.strictEqual(two.tasks.length, 1);
+  edit(SLICE(dir), '**[Pick a clip]**', '**[Pick a clop]**');
+  assert.throws(() => render(dir), /01-skeleton\.md:\d+: Inc 2: User Task "Pick a clop" is not in features\.md/);
+});
+
 test('a bite whose first option is not in the slicing fails with file:line', async () => {
   const { render } = await load();
   const dir = copyFixture();
