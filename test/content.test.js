@@ -1,0 +1,183 @@
+const { test } = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { execFileSync, spawnSync } = require('child_process');
+const { SKILLS, AGENTS } = require('../src/install');
+const { parseAgent, ROLE_NAMES } = require('../src/agents');
+
+const ROOT = path.join(__dirname, '..');
+const BIN = path.join(ROOT, 'bin', 'bokata.js');
+
+function walk(dir) {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walk(full));
+    else out.push(full);
+  }
+  return out;
+}
+
+const markdown = [
+  ...walk(path.join(ROOT, '.agents')),
+  ...walk(path.join(ROOT, 'agents')),
+  path.join(ROOT, 'README.md')
+].filter((file) => file.endsWith('.md'));
+
+const rel = (file) => path.relative(ROOT, file);
+
+test('every relative markdown link points at a file that exists', () => {
+  const broken = [];
+  for (const file of markdown) {
+    if (file.endsWith('-template.md')) continue; // templates link to the files they will generate
+    const text = fs.readFileSync(file, 'utf8');
+    for (const [, target] of text.matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)) {
+      if (/^(https?:|mailto:)/.test(target)) continue;
+      const resolved = path.resolve(path.dirname(file), target);
+      if (!fs.existsSync(resolved)) broken.push(`${rel(file)} → ${target}`);
+    }
+  }
+  assert.deepStrictEqual(broken, []);
+});
+
+test('every resources/ file named in a skill or agent exists', () => {
+  const missing = [];
+  const skillsDir = path.join(ROOT, '.agents', 'skills');
+  for (const file of markdown) {
+    const text = fs.readFileSync(file, 'utf8');
+    const own = rel(file).startsWith('.agents/skills/') ? rel(file).split('/')[2] : null;
+    for (const [, name] of text.matchAll(/resources\/([A-Za-z0-9_.-]+\.md)/g)) {
+      const candidates = own ? [own, ...SKILLS] : SKILLS;
+      if (!candidates.some((skill) => fs.existsSync(path.join(skillsDir, skill, 'resources', name)))) {
+        missing.push(`${rel(file)} → resources/${name}`);
+      }
+    }
+  }
+  assert.deepStrictEqual(missing, []);
+});
+
+test('every bokata-* name used in the docs is a skill or an agent', () => {
+  const known = new Set([...SKILLS, ...AGENTS, 'bokata-story-map']);
+  const unknown = [];
+  for (const file of markdown) {
+    const text = fs.readFileSync(file, 'utf8');
+    for (const [name] of text.matchAll(/\bbokata-[a-z]+(?:-[a-z]+)*/g)) {
+      if (!known.has(name)) unknown.push(`${rel(file)}: ${name}`);
+    }
+  }
+  assert.deepStrictEqual([...new Set(unknown)], []);
+});
+
+test('every agent file has valid frontmatter and its name matches the file', () => {
+  for (const agent of AGENTS) {
+    const { meta } = parseAgent(fs.readFileSync(path.join(ROOT, 'agents', `${agent}.md`), 'utf8'), agent);
+    assert.strictEqual(meta.name, agent);
+    assert.ok(ROLE_NAMES.includes(meta.role), `${agent} role`);
+    assert.ok(['subagent', 'all'].includes(meta.mode), `${agent} mode`);
+    assert.ok(Array.isArray(meta.skills), `${agent} skills`);
+    for (const skill of meta.skills) {
+      const name = skill.replace(/^\{\{methods\.\w+\}\}$/, 'bokata-tdd');
+      assert.ok(SKILLS.includes(name), `${agent} loads unknown skill ${skill}`);
+    }
+  }
+});
+
+test('every skill has a name and a description in its frontmatter', () => {
+  for (const skill of SKILLS) {
+    const text = fs.readFileSync(path.join(ROOT, '.agents', 'skills', skill, 'SKILL.md'), 'utf8');
+    const front = text.match(/^---\n([\s\S]*?)\n---\n/);
+    assert.ok(front, `${skill} has frontmatter`);
+    assert.match(front[1], new RegExp(`^name: ${skill}$`, 'm'));
+    assert.match(front[1], /^description: .{40,}/m);
+  }
+});
+
+test('no leftovers of the 2.x flow or of renamed terms', () => {
+  const forbidden = [
+    /Increments Backlog/,
+    /phase-3-baby-steps/,
+    /\bbackbone\.md\b/,
+    /feature-backbone-specialist/,
+    /(Criteria|Feature) Research Summary/,
+    /## Context Analysis/,
+    /single-agent/,
+    /--close\b/,
+    /\bpackages?\b.*\bbites?\b|\bbites?\b.*\bpackages?\b/i
+  ];
+  const found = [];
+  for (const file of markdown) {
+    const text = fs.readFileSync(file, 'utf8');
+    for (const pattern of forbidden) {
+      if (pattern.test(text)) found.push(`${rel(file)}: ${pattern}`);
+    }
+  }
+  assert.deepStrictEqual(found, []);
+});
+
+// One canonical bite line, copied unchanged by the slicer, the slice file and the story map.
+const BITE_LINE = /^\s*- ~?\*\*F\d+-(?:[a-z]+|d\d+) · .+\*\* \((?:must-have|nice-to-have|deferred(?:: [^)]+)?)\)(?: → Inc \d+)? — /;
+
+test('every example bite line has the canonical shape', () => {
+  const bad = [];
+  let seen = 0;
+  for (const file of markdown) {
+    const lines = fs.readFileSync(file, 'utf8').split('\n');
+    lines.forEach((line, i) => {
+      if (!/\((?:must-have|nice-to-have|deferred)/.test(line) || !/F\d+-[a-z]/.test(line) || !/^\s*- /.test(line)) return;
+      seen += 1;
+      if (!BITE_LINE.test(line)) bad.push(`${rel(file)}:${i + 1}: ${line.trim().slice(0, 80)}`);
+    });
+  }
+  assert.ok(seen >= 8, `found only ${seen} example bite lines`);
+  assert.deepStrictEqual(bad, []);
+});
+
+function tmp() {
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'bokata-content-'));
+}
+
+test('--help prints the help and installs nothing, also after "install"', () => {
+  for (const args of [['--help'], ['install', '--help'], ['-h'], ['install', '--claude', '-h']]) {
+    const dir = tmp();
+    const out = execFileSync('node', [BIN, ...args], { cwd: dir, encoding: 'utf8' });
+    assert.match(out, /Usage:/);
+    assert.deepStrictEqual(fs.readdirSync(dir), [], args.join(' '));
+  }
+});
+
+test('an unknown option fails with exit code 1 and installs nothing', () => {
+  const dir = tmp();
+  const result = spawnSync('node', [BIN, 'install', '--claud', '--yes'], { cwd: dir, encoding: 'utf8' });
+  assert.strictEqual(result.status, 1);
+  assert.match(result.stderr, /unknown option "--claud"/);
+  assert.deepStrictEqual(fs.readdirSync(dir), []);
+});
+
+test('sync takes no options', () => {
+  const dir = tmp();
+  const result = spawnSync('node', [BIN, 'sync', '--claude'], { cwd: dir, encoding: 'utf8' });
+  assert.strictEqual(result.status, 1);
+  assert.match(result.stderr, /sync takes no options/);
+});
+
+test('parseAgent reads CRLF files, defaults skills and names the file in errors', () => {
+  const crlf = '---\r\nname: x\r\ndescription: d\r\nrole: trio\r\naccess: read\r\n---\r\nBody\r\n';
+  const { meta, body } = parseAgent(crlf, 'x.md');
+  assert.deepStrictEqual(meta.skills, []);
+  assert.strictEqual(body, 'Body\n');
+  assert.throws(() => parseAgent('no frontmatter', 'a.md'), /a\.md: no frontmatter/);
+  assert.throws(
+    () => parseAgent('---\nname: x\ndescription: d\nrole: boss\naccess: read\n---\n', 'b.md'),
+    /b\.md: unknown role "boss"/
+  );
+  assert.throws(
+    () => parseAgent('---\nname: x\ndescription: d\nrole: trio\n---\n', 'c.md'),
+    /c\.md: frontmatter lacks "access"/
+  );
+  assert.throws(
+    () => parseAgent('---\nname: x\ndescription: d\nrole: trio\naccess: read\nskills: [oops\n---\n', 'd.md'),
+    /d\.md: "skills" must be a JSON array/
+  );
+});
