@@ -14,7 +14,10 @@ Read `.bokata.json` at the project root if it exists (`docs` defaults to `docs/i
 
 ## What to read
 
-`<docs>/<slug>/`: `pitch.md`, `features.md`, `slices/*.md`, `plan.md`. If no slug is given, list the
+`<docs>/<slug>/`: `pitch.md`, `features.md`, the slice **indexes** `slices/<nn>-<name>.md`, the
+`slices/<nn>-<name>/inc-<n>.md` of the increments that are not done (`State`, `Unknowns`, `Pending`) and
+the `Pending` of the done ones, and `plan.md` (only what is in flight). Do not open `slicing/`,
+`notes.md` or the Gherkin: status never needs them. If no slug is given, list the
 initiatives under `<docs>/` that have a `pitch.md`, `features.md` or `slices/`, and ask
 which one (or summarise them all in one line each).
 
@@ -29,24 +32,29 @@ Features: <n> · sliced: <list of features with a slice> · not yet: <list>
 Slice <nn>-<name> (open | done) — Features F1, F2
   ✔ <built increments>   ▶ Inc <n> <name> — next step: "<first unchecked step>"
     ▲ <k> unknowns: <first one>     | ▼ no unknowns
+    ⏳ <k> pending (not in the code): <first one>
     ~ <open nice-to-have scenarios>
   Backlog: <k> bites (<m> must-have · <d> deferred) — <first two, by ID and title>
 Next: <the skill or hand-off to run next>
 ```
 
 Rules:
-- **Phase** comes from what exists: pitch only → shaped; features → mapped; a slice whose
-  current increment has no section in `plan.md` → slicing; a plan with no checked steps → planned; some
-  checked → building; every slice done and no Feature left without a slice → done. The plan
-  steps are the checkboxes under `## Slice <nn>` → `### Inc <n>` in `plan.md`. A `features.md` carrying `<!-- Mode: single -->` was written by
+- **State of an increment**: `State: done` in its `inc-<n>.md` → done (also every Inc of a slice with
+  `Status: done`); otherwise its section in `plan.md` (the checkboxes under `## Slice <nn>` →
+  `### Inc <n>`): some checked → building, none → planned; no section → its own `State` (`sliced` or
+  `planned`). `plan.md` is temporary: a done Inc has no section there, and that is normal.
+- **Phase** comes from what exists: pitch only → shaped; features → mapped; a slice with an Inc in
+  `sliced` (no plan yet) → slicing; Incs planned and none building → planned; some Inc building →
+  building; every slice done and no Feature left without a slice → done. A `features.md` carrying `<!-- Mode: single -->` was written by
   `bokata-slice` in single mode, not by a feature map: it never makes the phase "mapped".
 - One block per slice, open slices first; done slices get one line (`Slice <nn> done —
   <k> bites left`). **Backlog** is the slice's `## Backlog` section: its bites that no `Inc` has taken
   (`must-have` ones counted separately; `~nice-to-have` and deferred are the rest).
   Which Features have a slice comes from their `**Slice:**` lines in `features.md`. In single
   mode the `Features:` line is `Features: 1 (single mode)`.
-- **▲ / ▼** is the current increment's `Unknowns` line: open questions mean it still needs the user (▲),
-  none means only execution is left (▼).
+- **▲ / ▼** is the `Unknowns` line of the increment in flight (its `inc-<n>.md`): open questions mean it
+  still needs the user (▲), none means only execution is left (▼). **⏳** counts the `## Pending` items
+  of any Inc, done ones included: manual or owner checks that are not in the code.
 - **Next** is the first that applies: unknowns open → resolve them with the user; slice without
   a plan → `bokata-plan`; unchecked steps → the executor hand-off line; increment built and backlog left →
   `bokata-slice <nn> --next` (or `--done` if the user is finished with it); Features without a
@@ -58,7 +66,7 @@ Rules:
 
 `story-map.html` is a render of the markdown and can lag (an undone render, a manual edit, a
 session that closed early). After reporting, if `story_map` is not `false` and `story-map.html`
-is missing or older than the newest of `features.md`, `slices/*.md` and `plan.md`, run the
+is missing or older than the newest of `features.md`, anything under `slices/` and `plan.md`, run the
 `bokata-render` script (milliseconds, no model) and add one line to the report saying the map was
 brought up to date:
 

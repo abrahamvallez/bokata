@@ -17,9 +17,12 @@ Read `.bokata.json` at the project root if it exists (`docs` defaults to `docs/i
 
 ## 1. Read
 
-- The slice file `<docs>/<slug>/slices/<nn>-<name>.md` — the increments to plan (their options,
-  scenarios and `Unknowns`), and the initiative's `plan.md` if it exists, the increments already built, and `## Notes`. The `## Slicing`
-  section tells you what each option ID means; the backlog is not yours to plan.
+- The slice **index** `<docs>/<slug>/slices/<nn>-<name>.md` (the Inc's outcome and bites, and the
+  bite lines in `## Backlog` with their options) and, in the folder next to it, the `inc-<n>.md` of
+  each increment to plan (its scenarios, rules, `Unknowns`, decisions). The `slicing/F<k>.md` of the
+  Feature says what each option ID means; `notes.md` has the slice-wide decisions. Read the
+  `inc-<n>.md` of **the increments you plan only** — never the built ones. The backlog is not yours
+  to plan. Also the initiative's `plan.md` if it exists (what is in flight).
 - The pitch's rabbit holes and no-gos, the constitution, `AGENTS.md`, the glossary, and the
   ADRs that touch the area.
 - The code the slice touches. Use read-only explore subagents in parallel if your harness has
@@ -75,11 +78,11 @@ Tests:
 - <scenario> → <test file> › <test name>      <!-- filled by the executor -->
 ```
 
-Never touch another slice's section or a built increment's. In the **slice file** (not in
-`plan.md`) keep what is the owner's: set the header's `Current increment: Inc <n> — planned`
-(the slice `Status` stays `open`), each Inc's `Parallel-safe:` and `Unknowns`, and the
-`Owner decision: …` notes. Each Inc there keeps the one-line pointer
-`Plan: → ../plan.md (Slice <nn> · Inc <n>)`.
+Never touch another slice's section or a built increment's. In the Inc's **`inc-<n>.md`** (not in
+`plan.md`) keep what is the owner's: set `State: planned`, its `Parallel-safe:` and `Unknowns`, and
+write the `Owner decision: …` notes under `## Decisions and notes of this Inc` (slice-wide ones go in
+`notes.md`). The slice `Status` stays `open`. `plan.md` is **temporary**: it holds only the Incs in
+flight, and the executor deletes an Inc's section when it is done.
 
 If your plan mode does not let you edit files, present the plan for approval first and write
 it into the slice right after the user approves.
@@ -101,7 +104,7 @@ End with the exact line the user can hand to an executor (by hand, or through an
 orchestrator such as Orca):
 
 ```
-Next: code-executor — build Inc <n> of slice <docs>/<slug>/slices/<nn>-<name>.md
+Next: code-executor — build Inc <n> of slice <docs>/<slug>/slices/<nn>-<name>.md (Inc file: <nn>-<name>/inc-<n>.md)
       plan: <docs>/<slug>/plan.md (Slice <nn> · Inc <n>)
       (increments marked Parallel-safe: yes may run in separate worktrees; each edits only its own plan section)
 ```

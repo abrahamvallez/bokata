@@ -112,6 +112,8 @@ test('no leftovers of the 2.x flow or of renamed terms', () => {
     /## Context Analysis/,
     /single-agent/,
     /--close\b/,
+    /Current increment:/, // the state of an Inc lives in its own inc-<n>.md now
+    /Plan: → \.\.\/plan\.md/,
     /\bpackages?\b.*\bbites?\b|\bbites?\b.*\bpackages?\b/i
   ];
   const found = [];
