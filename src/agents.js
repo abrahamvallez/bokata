@@ -2,36 +2,53 @@
 //
 // Neutral frontmatter keys:
 //   name, description
-//   role    trio | executor | reviewer   → picks the model from config.models[harness][role]
+//   role    trio | executor | reviewer | render → picks the model from config.models[harness][role]
 //   mode    subagent | all               → opencode mode (all = usable as primary and subagent)
 //   access  read | write        read = no edit tool; the agent keeps a shell to run read commands,
 //                                and its own instructions say never to write files
-//   skills  JSON array
+//   skills  JSON array (optional, default [])
 // Anywhere in the file, "{{methods.<slot>}}" is replaced with config.methods.<slot>.
 
 const READ_TOOLS = 'Read, Grep, Glob, Bash';
 const FORBIDDEN_GIT = ['git push*', 'git merge*', 'git rebase*', 'git stash*', 'git commit --amend*'];
 
-function parseAgent(source) {
-  const match = source.match(/^---\n([\s\S]*?)\n---\n+/);
-  if (!match) throw new Error('agent file has no frontmatter');
+const ROLE_NAMES = ['trio', 'executor', 'reviewer', 'render'];
+const REQUIRED_KEYS = ['name', 'description', 'role', 'access'];
+
+function parseAgent(source, file = 'agent file') {
+  const match = source.replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---\n+/);
+  if (!match) throw new Error(`${file}: no frontmatter`);
   const meta = {};
   for (const line of match[1].split('\n')) {
     const kv = line.match(/^(\w+):\s*(.*)$/);
     if (!kv) continue;
     const [, key, value] = kv;
-    meta[key] = key === 'skills' ? JSON.parse(value) : value;
+    if (key === 'skills') {
+      try {
+        meta.skills = JSON.parse(value);
+      } catch {
+        throw new Error(`${file}: "skills" must be a JSON array, got ${value}`);
+      }
+    } else {
+      meta[key] = value;
+    }
   }
-  return { meta, body: source.slice(match[0].length) };
+  meta.skills = meta.skills || [];
+  for (const key of REQUIRED_KEYS) {
+    if (!meta[key]) throw new Error(`${file}: frontmatter lacks "${key}"`);
+  }
+  if (!ROLE_NAMES.includes(meta.role)) throw new Error(`${file}: unknown role "${meta.role}"`);
+  if (!['read', 'write'].includes(meta.access)) throw new Error(`${file}: access must be read or write`);
+  return { meta, body: source.replace(/\r\n/g, '\n').slice(match[0].length) };
 }
 
-function resolveAgent(source, config) {
+function resolveAgent(source, config, file) {
   const filled = source.replace(/\{\{methods\.(\w+)\}\}/g, (_, slot) => {
     const skill = config.methods[slot];
     if (!skill) throw new Error(`methods.${slot} is not set in .bokata.json`);
     return skill;
   });
-  return parseAgent(filled);
+  return parseAgent(filled, file);
 }
 
 function modelFor(config, harness, role) {
@@ -112,4 +129,4 @@ const RENDERERS = {
   codex: { dir: ['.codex', 'agents'], ext: '.toml', render: renderCodex }
 };
 
-module.exports = { parseAgent, resolveAgent, modelFor, RENDERERS };
+module.exports = { parseAgent, resolveAgent, modelFor, RENDERERS, ROLE_NAMES };

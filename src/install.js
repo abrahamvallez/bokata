@@ -32,6 +32,9 @@ const AGENTS = [
 
 const ROLES = ['trio', 'executor', 'reviewer', 'render'];
 
+// Agents bokata used to install and no longer ships; install removes their generated files.
+const RETIRED_AGENTS = [];
+
 const HARNESS_KEYS = ['claude', 'cursor', 'opencode', 'codex'];
 
 // Every harness reads skills from .agents/skills except these, which get symlinks to it.
@@ -91,7 +94,11 @@ function apply(cwd, config, activeKeys) {
   printSummary(config, activeKeys);
 }
 
+const KNOWN_FLAGS = ['--claude', '--cursor', '--opencode', '--codex', '--yes', '-y'];
+
 function parseFlags(args) {
+  const unknown = args.find((arg) => !KNOWN_FLAGS.includes(arg));
+  if (unknown) throw new Error(`unknown option "${unknown}" — run "npx bokata --help"`);
   return {
     claude: args.includes('--claude'),
     cursor: args.includes('--cursor'),
@@ -216,9 +223,12 @@ function linkSkill(cwd, parts, skill) {
 function installAgents(cwd, config, activeKeys) {
   for (const key of activeKeys) {
     const { dir, ext, render } = RENDERERS[key];
+    for (const agent of RETIRED_AGENTS) {
+      fs.rmSync(path.join(cwd, ...dir, `${agent}${ext}`), { force: true });
+    }
     for (const agent of AGENTS) {
       const source = fs.readFileSync(path.join(ROOT, 'agents', `${agent}.md`), 'utf8');
-      writeFile(path.join(cwd, ...dir, `${agent}${ext}`), render(resolveAgent(source, config), config));
+      writeFile(path.join(cwd, ...dir, `${agent}${ext}`), render(resolveAgent(source, config, `agents/${agent}.md`), config));
     }
     console.log(`✅ ${AGENTS.length} agents in ${dir.join('/')}/`);
   }

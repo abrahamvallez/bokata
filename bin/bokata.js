@@ -6,7 +6,12 @@ const args = process.argv.slice(2);
 const [command, ...rest] = args;
 
 async function main() {
-  if (!command || (command.startsWith('-') && !['-h', '--help'].includes(command))) {
+  if (command === 'help' || args.includes('-h') || args.includes('--help')) {
+    printHelp();
+    return;
+  }
+
+  if (!command || command.startsWith('-')) {
     await runInstall(args);
     return;
   }
@@ -17,12 +22,8 @@ async function main() {
   }
 
   if (command === 'sync') {
+    if (rest.length > 0) throw new Error(`sync takes no options (got "${rest[0]}")`);
     await runSync();
-    return;
-  }
-
-  if (command === '--help' || command === '-h' || command === 'help') {
-    printHelp();
     return;
   }
 
