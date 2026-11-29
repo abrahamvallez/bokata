@@ -4,7 +4,7 @@
 - When it is done, the user can: <one or two sentences — the end-to-end flow>
 - Rabbit holes that touch it: <from the pitch, or "none">
 - Status: open | done                 <!-- set to done by the user: `bokata-slice <nn> --done` -->
-- Current increment: Inc <n> — sliced | planned | building | done
+- Current increment: Inc <n> — sliced | planned | done
 
 <!-- How to read this file
   Slicing     = each Feature's User Tasks → Steps → options (written once, by the feature-slicer
@@ -96,7 +96,7 @@ Plan: → ../plan.md (Slice <nn> · Inc 1)     <!-- steps and Tests live there -
 |---|---|---|---|
 | Inc 2 — <name> | F1-a · F2-b | <one line, in user language> | <value or dependency: "unlocks F1-c", "needs Inc 1 only"> |
 | Inc 3 — <name> | F1-c | <…> | <…> |
-| Later | ~F1-d · ~F1-e · deferred F1-x | <nice-to-have and deferred, no order promised> | — |
+| Later | ~F1-d · ~F1-e · deferred F1-d1 | <nice-to-have and deferred, no order promised> | — |
 
 ### F1 — <Feature name>
 
@@ -104,7 +104,7 @@ Plan: → ../plan.md (Slice <nn> · Inc 1)     <!-- steps and Tests live there -
   - **F1-a · <Who does or sees what>** (must-have) — F1-1.2, F1-3.3 · depends on: Inc 1 · value: <one line> · check: <one sentence a test can answer>
   - ~**F1-b · <Who does or sees what>** (nice-to-have) → Inc 2 — F1-2.3 · depends on: F1-a · value: <…> · check: <…>   <!-- "→ Inc n" = taken by that Inc; the story map draws only the untaken ones -->
 - **[Deferred]**
-  - F1-x · <title> (deferred: <reason, e.g. needs F9>) — F1-1.4, F1-5.2 · prune and split when recovered
+  - **F1-d1 · <title>** (deferred: <reason, e.g. needs F9>) — F1-1.4, F1-5.2 · prune and split when recovered
 
 ## Notes
 

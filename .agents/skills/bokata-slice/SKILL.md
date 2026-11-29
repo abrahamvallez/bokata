@@ -65,8 +65,9 @@ Read `.bokata.json` at the project root if it exists. Defaults:
   `features.md` carrying `<!-- Mode: single -->`. The pitch is the one Feature. Still dispatch
   one `feature-slicer` subagent; run every trio step yourself, one lens at a time. The first
   time, create `features.md` from the features template with **only** that Feature (name and
-  `Purpose` from the pitch, its User Task names from the slicer) and its `**Slice:**` line, and
-  put `<!-- Mode: single -->` under its header comment.
+  `Purpose` from the pitch, its User Tasks from [Step 1b](#step-1b-single-mode-only-derive-the-user-tasks))
+  and its `**Slice:**` line, and put `<!-- Mode: single -->` under its header comment. There are
+  no functional ACs in single mode: the Coverage check is skipped (see the gate).
 
 The user can force either mode.
 
@@ -85,6 +86,15 @@ order) and never change. Option IDs build on them: `F2-3.1` = Feature 2, Step 3,
    Feature that already has a slice cannot be picked again — offer `bokata-slice <nn> --next` on
    that slice instead.
 3. `mkdir -p <docs>/<initiative-slug>/slices/`.
+
+## Step 1b: Single mode only — derive the User Tasks
+
+A pitch has no User Tasks, and the slicer needs them as input. Before Step 2, read the pitch's
+Solution and Problem and propose **3–6 User Tasks** (`[Verb] [Object]`, no actor, each something
+the user does that has observable value, in the journey order). Show them as one numbered round
+with your recommendation ("yes" accepts the list; the user can rename, merge, split or add).
+The confirmed list is what the slicer receives and what goes into `features.md`. Skip this step
+in trio mode: the backbone already has them.
 
 ---
 
@@ -127,11 +137,11 @@ agent, which runs the `bokata-feature-slicer` skill with its resources.
 ```
 subagent_type: feature-slicer
 prompt: "Slice this Feature. Feature code: F<n>.
-- Feature: [name, ID, Purpose, every User Task and System Task with its description — from features.md]
+- Feature: [name, ID, Purpose, every User Task and System Task with its description — from features.md, or the confirmed list of Step 1b in single mode]
 - Discovery Context: [from Step 2]
 - Constitution / glossary paths: [from .bokata.json]
-- Functional ACs — open ONLY for the Phase 3 coverage check: [this Feature's Requirements + Scenarios]
-Read the skill and all its resources first. Run all four phases, including Phase 4 (prune with a
+- Functional ACs — open ONLY for the Phase 3 coverage check: [this Feature's Requirements + Scenarios; in single mode: "none — skip the coverage check"]
+Read the skill and all its resources first (they are in .agents/skills/bokata-feature-slicer/). Run all four phases, including Phase 4 (prune with a
 reason, a target per Step, INVEST bites). Return the full output (Slicing trace, Coverage,
 Walking Skeleton proposal, Pruned, Bites, Self-check, Assumptions)."
 ```
@@ -140,10 +150,14 @@ Walking Skeleton proposal, Pruned, Bites, Self-check, Assumptions)."
 
 For every returned trace, check mechanically (count, do not judge):
 - [ ] Every User Task of the Feature has Steps, each with a layer
-- [ ] Every Step has ≥3 options and a `strategies:` line with ≥2 strategies
+- [ ] Every Step had ≥3 options **before pruning**: its live options in the trace plus its entries
+      in `### Pruned` (the Step is the number in the option ID, `F5-4.1` → Step 4) add up to ≥3,
+      and the Self-check's `min n/Step` agrees. Pruning deliberately leaves fewer than 3 in the trace.
+- [ ] Every Step has a `strategies:` line with ≥2 strategies
 - [ ] Every Step has a cheap-family option (crutch, fake/hardcoded data, zero/one/many, simplified
       workflow, basic utility) or a one-line reason why not
-- [ ] Every Requirement of the Feature appears in `### Coverage`
+- [ ] Every Requirement of the Feature appears in `### Coverage` (single mode has none:
+      `### Coverage` says `none — no functional ACs`)
 - [ ] Every `Deferred` item from the Discovery Context appears as a `deferred` option
 - [ ] The Walking Skeleton proposal uses option IDs and covers every User Task
 - [ ] Every pruned option appears in `### Pruned` with one of the four reasons, is gone from the
@@ -155,9 +169,19 @@ For every returned trace, check mechanically (count, do not judge):
 - [ ] `deferred` options sit in their own bites; no dependency cycle between bites
 - [ ] The Self-check counts match the trace
 
-If a trace fails, re-dispatch **that** slicer with the failed items listed ("S4 has 2 options;
-S7 has no cheap option; R3 missing from Coverage; F5-6.4 is in no bite; Step S9 has no target"). Do not patch the trace yourself. At most two
-retries; then show the user what is still missing.
+If a trace fails, re-dispatch **that** slicer with the failed items listed ("S4 had 2 options
+before pruning; S7 has no cheap option; R3 missing from Coverage; F5-6.4 is in no bite; Step S9
+has no target") **and its previous trace**: the new subagent has no memory, so it fixes that trace
+instead of slicing again from scratch. Do not patch the trace yourself. At most two retries; then
+show the user what is still missing.
+
+### 3b-bis. Resolve cross-Feature dependencies
+
+Each slicer sees only its own Feature, so a bite that needs another Feature says
+`depends on: F7 (<what it needs>)`, never a bite ID of F7. Once every trace passes the gate, replace
+each such reference with the ID of the bite of that Feature that provides what is needed (or
+`Inc 1` if its skeleton does). If no bite does, note it under `## Trio notes` as a gap and ask the
+user in the decision point of 3d. Then check there is no dependency cycle across Features.
 
 ### 3c. Wave 2 — Trio review of the full traces (parallel)
 
@@ -169,7 +193,7 @@ options they can see, and only object to a pruning they can read.
 subagent_type: bokata-product-manager
 prompt: "Review the slicing of [Features] from the value/viability lens. You have:
 - Full slicing traces (Steps, options, coverage, Walking Skeleton proposal, Pruned, Bites): [paste every trace as returned]
-- Backbone + functional ACs: [paste]
+- Backbone + functional ACs (single mode: the pitch and the confirmed User Tasks): [paste]
 - Discovery Context: [paste]
 Do NOT ask the user questions. Focus on: Is the skeleton the minimum that still gives observable
 value end to end? Is a cheaper option (fake data, manual crutch, one case only) missing for any
@@ -185,7 +209,7 @@ your review in the format specified in your agent file (Bites section included).
 subagent_type: bokata-product-designer
 prompt: "Review the slicing of [Features] from the UX/UI lens. You have:
 - Full slicing traces: [paste]
-- Backbone + functional ACs: [paste]
+- Backbone + functional ACs (single mode: the pitch and the confirmed User Tasks): [paste]
 - Discovery Context: [paste]
 Do NOT ask the user questions. Focus on: Does the skeleton combine into a coherent minimal
 experience across the Features? Which UI states are essential to the skeleton and which can wait?
@@ -202,7 +226,7 @@ specified in your agent file (Bites section included)."
 subagent_type: bokata-product-engineer
 prompt: "Review the slicing of [Features] from the feasibility/technical-sustainability lens. You have:
 - Full slicing traces: [paste]
-- Backbone + functional ACs: [paste]
+- Backbone + functional ACs (single mode: the pitch and the confirmed User Tasks): [paste]
 - Discovery Context: [paste]
 Do NOT ask the user questions. Focus on: Are Steps and layers sound? Is each skeleton option
 reversible, and which shortcuts are safe to revisit vs dangerous? Is a cheaper technical option
@@ -364,9 +388,9 @@ and formats in `.bokata.json` win over the domain skill's own.
      `Plan: → ../plan.md (Slice <nn> · Inc 1)` (the plan and the test mapping live in `plan.md`,
      written by `bokata-plan`; never put steps or `Tests:` in the slice);
    - `## Backlog`: **the bites**, grouped by User Task and ordered by value (must-have first,
-     `~nice-to-have` after), each on one line in the template's shape (title, options, `depends on`, value,
-     check) and — once an Inc takes it — `→ Inc n` after its priority tag; `deferred` bites in
-     their own group. The story map draws every bite without `→ Inc n`. Never a flat list of
+     `~nice-to-have` after), each on one line **copied as the slicer returned it** (the canonical
+     bite line of `output-template-bites.md`; never reformat it) and — once an Inc takes it —
+     `→ Inc n` after its priority tag; `deferred` bites (`F1-d1`, …) in their own group. The story map draws every bite without `→ Inc n`. Never a flat list of
      option IDs. Put **`### Proposed increments`** above the bites: see
      [Proposed increments](#proposed-increments);
    - `## Notes`: include a `Pruned` line (count by reason) and keep the full `### Pruned` list
@@ -431,10 +455,10 @@ one):
    ID, with its strategy) **and to a bite** (new or existing) before using it — the Slicing
    stays the source of truth.
 4. **Re-prune.** The increment just chosen raises the floor for its Steps: any live option, in any
-   bite, that now sits below what the increment builds is `obsolete`. **Never prune an option an Inc
-   has taken** (`→ Inc n`): the story map resolves each Inc's `Options:` through the Slicing; remove it, list it under
-   `### Pruned` in `## Notes` with its reason. Bites left with no options go away; a bite
-   whose value shrank is reworded or merged. A removal that would take value away from a bite
+   bite, that now sits below what the increment builds is `obsolete`. Delete it from the Slicing
+   and list it under `### Pruned` in `## Notes` with its reason. **Never prune an option an Inc
+   has taken** (`→ Inc n`): the story map resolves each Inc's `Options:` through the Slicing, so
+   those stay. Bites left with no options go away; a bite whose value shrank is reworded or merged. A removal that would take value away from a bite
    goes to the user as one decision point, with your recommended default.
 5. Run **Step 4** (trio Rules → concrete ACs → domain pass) for this increment only.
 6. **Redo `### Proposed increments`** for the bites that are left (drop the row of the Inc just
@@ -463,8 +487,9 @@ a done *increment*: the header's `Current increment: Inc <n> — done` is set by
 
 - [ ] Discovery Context present; scope cuts recorded as Deferred, not removed
 - [ ] Wave 1 issued in one message, one `feature-slicer` per Feature; no Feature sliced inline
-- [ ] Every trace passed the gate (≥3 options and ≥2 strategies per Step, cheap option, full Coverage,
-      pruned with a reason, a target per Step, every live option in exactly one bite)
+- [ ] Every trace passed the gate (≥3 options before pruning and ≥2 strategies per Step, cheap option,
+      full Coverage, pruned with a reason, a target per Step, every live option in exactly one bite)
+- [ ] Cross-Feature `depends on: F<n> (…)` references were resolved to bite IDs, with no cycle
 - [ ] Wave 2 (trio) saw the full traces and the bites and completed before reconciliation
 - [ ] The Backlog lists bites with user-language titles, never loose option IDs
 - [ ] `### Proposed increments` exists: every must-have bite in exactly one row, dependencies respected, a reason per row

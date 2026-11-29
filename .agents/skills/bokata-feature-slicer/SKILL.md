@@ -39,7 +39,8 @@ dependencies, least infrastructure, most reversible.
 
 ## Read first
 
-Before slicing, read **all** of these. They hold the worked examples and the failure modes the
+Before slicing, read **all** of these (they live next to this file, in `resources/`: from a project
+that installed bokata, `.agents/skills/bokata-feature-slicer/resources/`). They hold the worked examples and the failure modes the
 summary below only names:
 
 | Resource | Use it for |
@@ -47,7 +48,7 @@ summary below only names:
 | [phase-1-steps.md](resources/phase-1-steps.md) | Step analysis, layers, good/bad Steps |
 | [phase-2-increments.md](resources/phase-2-increments.md) | Option generation, examples, common issues |
 | [breakdown-strategies.md](resources/breakdown-strategies.md) | The strategy toolkit and linguistic patterns |
-| [phase-3-baby-steps.md](resources/phase-3-baby-steps.md) | Walking Skeleton selection and validation |
+| [phase-3-skeleton.md](resources/phase-3-skeleton.md) | Walking Skeleton selection and validation |
 | [phase-4-bites.md](resources/phase-4-bites.md) | Pruning reasons, Step targets, INVEST bites, bite titles |
 | [output-template-steps.md](resources/output-template-steps.md), [output-template-increments.md](resources/output-template-increments.md), [output-template-bites.md](resources/output-template-bites.md) | The output format |
 
@@ -58,7 +59,7 @@ summary below only names:
 - The Feature: name, Purpose, User Tasks (and System Tasks), from the backbone in any form.
 - A **Feature code** for the IDs (`F1`, `F2`, …). If none is given, use `F1`.
 - Optional: Discovery Context, constitution, glossary, codebase notes.
-- Optional: functional ACs (Requirements + Scenarios). **Kept aside until the coverage check.**
+- Optional: functional ACs (Requirements + Scenarios). **Kept aside until the coverage check.** With none, skip the coverage check and say so in `### Coverage`.
 
 ## Phase 0 — Discovery (standalone use only)
 
@@ -124,8 +125,10 @@ Run it on the whole trace, after the Walking Skeleton. Read [phase-4-bites.md](r
 2. **A target per Step**: the option the slice should reach in that Step. Mark it `→ target`.
 3. **INVEST bites per User Task.** Every live option that is not in the skeleton goes in
    **exactly one** bite, with: an ID (`F1-a`), a title **in user language with a subject**,
-   `must-have` or `~nice-to-have`, its options and Steps, what it depends on, one line of value,
-   and a one-sentence check. A bite over ~5 options is split. `deferred` options form their
+   `must-have` or `~nice-to-have`, its options and Steps, what it depends on (a bite ID, `Inc 1`,
+   `none`, or `F<n> (<what it needs>)` for another Feature: you cannot know their bite IDs), one
+   line of value, and a one-sentence check. Write each bite as the canonical line of
+   [output-template-bites.md](resources/output-template-bites.md). A bite over ~5 options is split. `deferred` options form their
    own bites.
 4. **Self-check** the new counts (pruned by reason, options in bites, none without a bite,
    none in two, Steps with a target, bites by kind).
@@ -154,6 +157,7 @@ Return exactly this (the `bokata-slice` coordinator pastes it into the slice fil
 ### Coverage
 - R1 <requirement summary> — F1-1.1 fake, F1-1.2 total
 - R2 <requirement summary> — F1-3.1 partial, F1-3.3 total
+<!-- No functional ACs in the input (single mode): write `none — no functional ACs` instead. -->
 
 ### Walking Skeleton proposal
 - **[<User Task name>]** F1-1.1 + F1-2.1 + F1-3.2 — <what the user can do end to end>
@@ -165,14 +169,14 @@ Return exactly this (the `bokata-slice` coordinator pastes it into the slice fil
 
 ### Bites
 - **[<User Task name>]**
-  - F1-a · <title in user language, with a subject> (must-have) — F1-1.2, F1-3.3 · depends on: Inc 1 · value: <one line> · check: <one sentence>
-  - ~F1-b · <title> (nice-to-have) — F1-2.3 · depends on: F1-a · value: <…> · check: <…>
+  - **F1-a · <title in user language, with a subject>** (must-have) — F1-1.2, F1-3.3 · depends on: Inc 1 · value: <one line> · check: <one sentence>
+  - ~**F1-b · <title>** (nice-to-have) — F1-2.3 · depends on: F1-a · value: <…> · check: <…>
 - **Deferred**
-  - F1-x · <title> (deferred: <reason>) — F1-1.4 · prune and split when recovered
+  - **F1-d1 · <title>** (deferred: <reason>) — F1-1.4 · prune and split when recovered
 
 ### Self-check
 User Tasks <n> · Steps <n> · Options before pruning <n> (min <n>/Step) · Steps with ≥2 strategies <n>/<n> ·
-Steps with a cheap option <n>/<n> (<Step>: <why not>) · Deferred <n> · Requirements uncovered 0 ·
+Steps with a cheap option <n>/<n> (<Step>: <why not>) · Deferred <n> · Requirements uncovered 0 (or n/a without functional ACs) ·
 Pruned <n> (obsolete <n> · dominated <n> · filler <n> · contradicts <n>) · Live options <n> =
 skeleton <n> + in bites <n> + deferred <n> · Without a bite 0 · In two bites 0 ·
 Steps with a target <n>/<n> · Bites <n> (must-have <n> · nice-to-have <n> · deferred <n>), none over ~5 options
@@ -183,10 +187,10 @@ Steps with a target <n>/<n> · Bites <n> (must-have <n> · nice-to-have <n> · d
 
 ## Before returning — verify
 
-- [ ] Every User Task has Steps; every Step has a layer and 3+ options
+- [ ] Every User Task has Steps; every Step has a layer and had 3+ options **before pruning** (live options + its `### Pruned` entries)
 - [ ] Every Step lists ≥2 strategies and has a cheap-family option (or a one-line reason)
 - [ ] Every option says what changes for the user and names its shortcut; no endpoints/fields/functions
-- [ ] Options were generated before reading the functional ACs; every Requirement appears in Coverage
+- [ ] Options were generated before reading the functional ACs; every Requirement appears in Coverage (or Coverage says `none — no functional ACs`)
 - [ ] Discovery scope cuts appear as `deferred` options, not as missing ones
 - [ ] The Walking Skeleton covers every User Task, uses option IDs, and no duration is written anywhere
 - [ ] Every pruned option has a reason from the four, is gone from the trace, and none was a skeleton or `deferred` option

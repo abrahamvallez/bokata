@@ -62,7 +62,8 @@ bite. Group options that belong together:
 - **Options that depend on each other** across Steps, or across User Tasks of the same Feature.
 
 A bite belongs to **one Feature**: you only see your own Feature's trace. When it needs something from
-another Feature, say so in `depends on` with that bite's ID (`depends on: F7-b`); do not mix their options.
+another Feature, write `depends on: F7 (<what it needs>)` — the Feature code and the need in words, never
+a bite ID (you cannot know the other Feature's letters; the coordinator resolves it). Do not mix their options.
 
 Do **not** put two real alternatives (two ways to do the same thing) in the same bite: pick one
 as part of the bite, and the other is either pruned (`dominated`) or its own bite.
@@ -71,7 +72,7 @@ Each bite carries:
 
 | Field | Content |
 |---|---|
-| ID | Stable, per Feature: `F1-a`, `F1-b`, … (letters; they never change once written) |
+| ID | Stable, per Feature: `F1-a`, `F1-b`, … (letters, then `aa`, `ab`, … after `z`); deferred bites use `F1-d1`, `F1-d2`, …. They never change once written |
 | Title | **A sentence in user language, with a subject**, readable with no context: "Ana sees which defender cuts her pass", not "F5-6.3 Mark the cut cell" |
 | Priority | `must-have` or `~nice-to-have`. Must-have = the slice is not finished without it |
 | Options | The option IDs, with the Steps they come from |
@@ -127,10 +128,10 @@ carries its bite and each Step its target:
 
 ### Bites
 - **[Pass the ball]**
-  - F5-a · Ana sees which defender cuts her pass and where (must-have) — F5-6.3, F5-8.3 · depends on: Inc 1 · value: she knows the risk before confirming · check: with the fixture defence, the line to C is marked on (8,9), PG's cell
-  - ~F5-b · Ana sees the ball travel to the receiver (nice-to-have) — F5-10.3 · depends on: Inc 1 · value: the pass feels real · check: the ball runs (8,10) → (12,8) before "Pass completed"
+  - **F5-a · Ana sees which defender cuts her pass and where** (must-have) — F5-6.3, F5-8.3 · depends on: Inc 1 · value: she knows the risk before confirming · check: with the fixture defence, the line to C is marked on (8,9), PG's cell
+  - ~**F5-b · Ana sees the ball travel to the receiver** (nice-to-have) — F5-10.3 · depends on: Inc 1 · value: the pass feels real · check: the ball runs (8,10) → (12,8) before "Pass completed"
 - **Deferred**
-  - F5-x · The buzzer (deferred: needs F9) — F5-3.3, F5-16.1 … · prune and split when recovered
+  - **F5-d1 · The buzzer** (deferred: needs F9) — F5-3.3, F5-16.1 · prune and split when recovered
 ```
 
 Bad vs good title:

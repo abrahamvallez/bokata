@@ -685,7 +685,7 @@ of an increment that took bites lists them on a second line (`Bites: F1-a Ana ve
   <span class="scope-badge">S01 · Backlog</span>
 </div>
 <div class="bite-card bite-nice" data-bite-id="F1-b" data-priority="nice" …>…<span class="scope-badge">S01 · Backlog</span></div>
-<div class="bite-card bite-deferred" data-bite-id="F1-x" data-priority="deferred" …>…<span class="scope-badge">S01 · Backlog</span></div>
+<div class="bite-card bite-deferred" data-bite-id="F1-d1" data-priority="deferred" …>…<span class="scope-badge">S01 · Backlog</span></div>
 ```
 
 Note the explicit `grid-column` on sliced cards: once a column has more than one card stacked vertically, you can no longer rely on row-scoped auto-placement alone — pin `grid-column` to the Step's numeric column position (1-indexed, left to right across the *entire* grid, not per-Feature).
