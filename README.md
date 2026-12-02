@@ -96,6 +96,52 @@ a table edit. If after Inc 5 the users are happy, you run `bokata-slice 01 --don
 stays untouched. A bigger initiative looks the same: say a turn-based mobile game, with seven
 features and three slices, each with its own roadmap.
 
+## The story map
+
+`bokata-render` reads the markdown of an initiative and produces a single, self-contained
+`story-map.html`: no external CSS, JS, fonts or images, no model call. It is generated
+automatically by the skills and `code-executor` whenever the markdown changes, or on demand with
+`npx bokata render docs/initiatives/<slug>`. Open it in any browser.
+
+The page is a small SPA routed by the URL hash. Five views, one file:
+
+| View | Hash | Shows |
+|---|---|---|
+| **Map** | `#/` | The story map: Features and User Tasks as columns, a band per increment with the bites that live in it, and a Backlog band of untaken bites. Zoom (L/M/S/XS), filters by state and priority, fold features, hide empty columns, minimap to pan. |
+| **Increment** | `#/inc/<slice>-<n>` | Outcome, bites, features and User Tasks it touches, pending, unknowns, the full Gherkin scenarios and the body of `inc-<n>.md`. |
+| **Bite** | `#/bite/<key>` | The *layers*: every Step that the bite crosses, and next to each Step the options it offers, coloured by which bite takes them (this one highlighted, the others as links). Shows what the user gets, how it is checked, and what was pruned. |
+| **User Task** | `#/ut/<id>` | What bites and increments cover it, and the full options of each Step — the place to decide which options become the next bite. |
+| **Feature** | `#/feature/<code>` | Its User Tasks, the bites that anchor on them, and the increments that touch the Feature. |
+
+Click any card, label or header to drill down; breadcrumbs bring you back. The page is bilingual
+(`--lang en` or `es`), and the UI state (zoom, collapsed features, minimap) is kept in
+`sessionStorage` so it survives a reload.
+
+**The map.** Features as colour-coded columns, User Tasks underneath, a band per increment with
+its bites, and a Backlog of untaken ones:
+
+![The story map — map view](docs/images/story-map/story-map-main.png)
+
+**The bite — layers view.** Every Step that the bite crosses, with the options it offers. The
+options of *this* bite are highlighted; the ones taken by other bites are shown as links; the
+pruned ones are crossed out:
+
+![The story map — bite layers](docs/images/story-map/story-map-bite-layers.png)
+
+**The increment.** Outcome, bites, User Tasks, pending, unknowns, and the full Gherkin detail
+behind a collapsible:
+
+![The story map — increment detail](docs/images/story-map/story-map-increment-detail.png)
+
+**The User Task.** What bites and increments cover it, and the full options of each Step — the
+place where bites are chosen:
+
+![The story map — User Task](docs/images/story-map/story-map-user-task.png)
+
+**The Feature.** User Tasks, bites, and increments that touch it:
+
+![The story map — Feature](docs/images/story-map/story-map-feature.png)
+
 ## How it flows
 
 `bokata-shape` proposes the size; you confirm it.
