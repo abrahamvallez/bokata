@@ -29,7 +29,11 @@ const OPTION_ID = /F\d+-\d+\.\d+/g;
 // Bite IDs: letters per Feature (F1-a, F1-ab), d<n> for deferred, w<n> for the skeleton bites of Inc 1.
 const BITE_ID = /\bF\d+-(?:[a-z]+|[dw]\d+)\b/g;
 const PRIORITIES = ['skeleton', 'must-have', 'nice-to-have', 'deferred'];
-const INC_STATES = ['sliced', 'planned', 'done'];
+// An increment is proposed (a row of `### Proposed increments`, no file) until bokata-inc specifies it:
+// then its inc-<n>.md says specified, bokata-plan sets planned, the executor sets done. (Older slices say
+// `sliced` for what is now `specified`.)
+const INC_STATES = ['specified', 'planned', 'done'];
+const LEGACY_STATES = { sliced: 'specified' };
 
 const read = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 const esc = (s) =>
@@ -366,7 +370,7 @@ export function parseSlice(file) {
       if (/^```/.test(raw)) fenced = !fenced;
       if (!fenced && (m = raw.match(/^##\s+(.+?)\s*$/))) sec = sectionName(m[1]);
       if (i < 12 && (m = raw.match(/^-\s*State:\s*(\S+)/))) {
-        incRec.stateRaw = m[1].toLowerCase();
+        incRec.stateRaw = LEGACY_STATES[m[1].toLowerCase()] || m[1].toLowerCase();
         incRec.stateLine = i + 1;
       }
       if (i < 12 && (m = raw.match(/^-\s*Unknowns:\s*(.*)$/))) incRec.unknowns = m[1].trim();
@@ -413,12 +417,12 @@ function stateOf(steps) {
 }
 
 // The state of an increment: `State: done` in its inc-<n>.md (or a done slice) wins; otherwise the checked
-// steps of its section in plan.md say planned / building / done; with no steps, its own State (default sliced).
+// steps of its section in plan.md say planned / building / done; with no steps, its own State (default specified).
 function incState(slice, inc, steps) {
   if (slice.status === 'done' || inc.stateRaw === 'done') return { state: 'done', done: 0, total: 0 };
   const fromPlan = stateOf(steps);
   if (fromPlan) return fromPlan;
-  return { state: inc.stateRaw === 'planned' ? 'planned' : 'sliced', done: 0, total: 0 };
+  return { state: inc.stateRaw === 'planned' ? 'planned' : 'specified', done: 0, total: 0 };
 }
 
 export function buildModel(dir) {
@@ -513,7 +517,8 @@ export function buildModel(dir) {
       inc.st = incState(slice, inc, steps);
       if (!inc.detailFile) issues.push({ file: slice.file, line: inc.line, text: `Inc ${inc.n} has no ${slice.base}/inc-${inc.n}.md` });
       else if (inc.stateRaw === null) issues.push({ file: inc.detailFile, line: 1, text: 'no "- State:" line in the first lines' });
-      else if (!INC_STATES.includes(inc.stateRaw)) issues.push({ file: inc.detailFile, line: inc.stateLine, text: `unknown State "${inc.stateRaw}" (sliced | planned | done)` });
+      else if (inc.stateRaw === 'draft') issues.push({ file: inc.detailFile, line: inc.stateLine, text: `Inc ${inc.n} is listed in the index but its file is still a draft (the ACs were never approved): finish \`bokata-inc\` or take the Inc out of ## Increments` });
+      else if (!INC_STATES.includes(inc.stateRaw)) issues.push({ file: inc.detailFile, line: inc.stateLine, text: `unknown State "${inc.stateRaw}" (specified | planned | done)` });
       if (steps && steps.length && inc.stateRaw === 'done') issues.push({ file: planFile, line: 0, text: `Slice ${slice.nn} · Inc ${inc.n} is done but still has a section in plan.md — delete it` });
       if (steps && steps.length && steps.every((s) => s.done) && inc.stateRaw !== 'done') issues.push({ file: inc.detailFile || slice.file, line: inc.stateLine || inc.line, text: `every step of Inc ${inc.n} is checked: set "- State: done" and clean its section of plan.md` });
     }
@@ -524,6 +529,19 @@ export function buildModel(dir) {
       }
       if (bite.takenLine !== null && !slice.incs.some((i) => i.n === bite.takenLine)) {
         issues.push({ file: slice.file, line: bite.line, text: `bite ${bite.id} says → Inc ${bite.takenLine}, which is not in ## Increments` });
+      }
+    }
+    // The proposed increments are edited by hand: say what a hand edit may have broken.
+    const rowOf = new Map();
+    for (const p of slice.proposed) {
+      if (slice.incs.some((i) => i.n === p.n)) issues.push({ file: slice.file, line: p.line, text: `proposed Inc ${p.n} is already in ## Increments — drop its row (or renumber it)` });
+      if (slice.proposed.some((q) => q !== p && q.n === p.n && q.line < p.line)) issues.push({ file: slice.file, line: p.line, text: `Inc ${p.n} appears twice in ### Proposed increments` });
+      for (const id of p.bites) {
+        const b = byId.get(id);
+        if (!b) issues.push({ file: slice.file, line: p.line, text: `proposed Inc ${p.n}: bite ${id} has no line in ## Backlog` });
+        else if (taker.has(id)) issues.push({ file: slice.file, line: p.line, text: `proposed Inc ${p.n}: bite ${id} is already taken by Inc ${taker.get(id)}` });
+        if (rowOf.has(id) && rowOf.get(id) !== p.n) issues.push({ file: slice.file, line: p.line, text: `bite ${id} is in two proposed increments (Inc ${rowOf.get(id)} and Inc ${p.n})` });
+        rowOf.set(id, p.n);
       }
     }
     slice.proposed = slice.proposed.filter((p) => !slice.incs.some((i) => i.n === p.n));
@@ -656,6 +674,8 @@ function dataOf(model, lang, date) {
   return out;
 }
 
+// The next thing to do, in the order the flow goes: an unchecked plan step; a specified Inc with no plan
+// (bokata-plan); with nothing in flight, the first proposed increment (bokata-inc).
 function nextStep(model) {
   for (const slice of model.slices) {
     if (slice.status !== 'open') continue;
@@ -664,6 +684,16 @@ function nextStep(model) {
     for (const steps of sections.values()) {
       const open = steps.find((s) => !s.done);
       if (open) return { text: `${open.text.replace(/`/g, '')} — ${slice.base}`, link: 'plan.md' };
+    }
+  }
+  for (const slice of model.slices) {
+    if (slice.status !== 'open') continue;
+    const specified = slice.incs.find((i) => i.st.state === 'specified');
+    if (specified) return { text: `bokata-plan — Inc ${specified.n} ${specified.name} (${slice.base})`, link: `${slice.base}/inc-${specified.n}.md` };
+    const inFlight = slice.incs.some((i) => i.st.state !== 'done');
+    if (!inFlight && slice.proposed.length) {
+      const p = slice.proposed[0];
+      return { text: `bokata-inc — Inc ${p.n} ${p.name} (${slice.base})`, link: `${slice.base}.md` };
     }
   }
   return null;

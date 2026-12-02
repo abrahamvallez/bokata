@@ -24,8 +24,8 @@ Feature
 Bite   F1-a … (Phase 4 — options of one or several Steps that make sense together; INVEST)
 
 Increment = one or several bites (or the Walking Skeleton) that the user can see or use.
-Increments are composed later (bokata-slice); this skill proposes the first one, the Walking
-Skeleton, and the bites the later ones are picked from.
+Increments are proposed by bokata-slice and specified later, one at a time, by bokata-inc; this
+skill proposes the first one, the Walking Skeleton, and the bites the later ones are picked from.
 ```
 
 **Exploring is wide, the backlog is narrow.** Phase 2 produces many options on purpose (quotas,

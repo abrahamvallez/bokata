@@ -267,3 +267,128 @@ test('the CLI writes story-map.html, exits 1 on a contract error, honours story_
   assert.match(skipped.stdout, /story map disabled/);
   assert.ok(!fs.existsSync(path.join(off, 'docs', 'story-map.html')));
 });
+
+// ——— a slice that bokata-slice just wrote: a proposal, no specified increment yet ———
+
+const PROPOSAL = `# Slice 01 — Skeleton
+
+- Initiative: [Clip Coach](../pitch.md) · Features: F1 Coach reviews a clip
+- When it is done, the user can: pick a clip and review it with notes
+- Status: open
+
+## Increments
+
+<!-- EMPTY when the slice is created: bokata-inc adds one entry per specified increment. -->
+
+## Backlog
+
+### Proposed increments
+
+| Inc | Bites | What the user gains | Why this order |
+|---|---|---|---|
+| Inc 1 — Walking skeleton | F1-w1 · F1-w2 | The coach picks a hardcoded clip and pins a note | the thinnest path that runs end to end |
+| Inc 2 — Real clips | F1-a | The coach sees the uploaded clips | needs Inc 1 only |
+| Later | ~F1-b · deferred F1-d1 | Several notes, voice notes | — |
+
+### F1 — Coach reviews a clip
+
+- **[Pick a clip]**
+  - **F1-w1 · Coach picks a hardcoded clip** (skeleton) — F1-1.1
+  - **F1-a · Ana sees the real clip list** (must-have) — F1-1.2 · depends on: Inc 1 · value: the list is the library · check: two uploaded clips are listed
+- **[Mark a moment]**
+  - **F1-w2 · Coach pins one note** (skeleton) — F1-2.1
+  - ~**F1-b · Ana pins several notes on one clip** (nice-to-have) — F1-2.2 · depends on: Inc 1 · value: the review is complete · check: three notes show on the timeline
+- **[Deferred]**
+  - **F1-d1 · Ana speaks a note** (deferred: needs microphone access) — F1-2.3 · prune and split when recovered
+
+## Files
+
+- Slicing: [F1](01-skeleton/slicing/F1.md)
+`;
+
+function proposalFixture() {
+  const dir = copyFixture();
+  fs.rmSync(path.join(dir, 'plan.md'));
+  fs.rmSync(path.join(dir, 'slices', '01-skeleton', 'inc-1.md'));
+  fs.rmSync(path.join(dir, 'slices', '01-skeleton', 'inc-2.md'));
+  fs.writeFileSync(SLICE(dir), PROPOSAL);
+  return dir;
+}
+
+test('a new slice is a proposal: no specified Inc, every increment drawn as proposed, Inc 1 first, and the banner says bokata-inc', async () => {
+  const { render, check } = await load();
+  const dir = proposalFixture();
+  assert.deepStrictEqual(check(dir).problems, []);
+  const { html, summary } = render(dir, { date: '2026-11-16' });
+  const d = dataOf(html);
+  const [s] = d.slices;
+  assert.deepStrictEqual(s.incs.map((i) => [i.n, i.state, i.proposed]), [[1, 'proposed', true], [2, 'proposed', true]]);
+  assert.deepStrictEqual(s.incs[0].bites, ['1-F1-w1', '1-F1-w2'], 'the skeleton bites are the bites of the first proposed row');
+  const by = Object.fromEntries(s.bites.map((b) => [b.id, b]));
+  assert.deepStrictEqual([by['F1-w1'].taken, by['F1-w1'].proposedInc, by['F1-w1'].priority], [null, 1, 'skeleton']);
+  assert.strictEqual(by['F1-b'].proposedInc, null, 'a bite of the Later row is in no numbered row');
+  assert.match(d.next.text, /^bokata-inc — Inc 1 Walking skeleton \(01-skeleton\)$/);
+  assert.strictEqual(summary, 'story-map.html updated (0/0 increments, 0/0 steps, 5 bites left)');
+});
+
+test('once Inc 1 is specified the banner asks for bokata-plan; with the plan written it follows the plan', async () => {
+  const { render } = await load();
+  const dir = proposalFixture();
+  fs.writeFileSync(
+    SLICE(dir),
+    PROPOSAL.replace('## Increments\n', '## Increments\n\n### Inc 1 — Walking skeleton\n- Outcome: The coach picks a hardcoded clip and pins one note on it.\n- Bites: F1-w1, F1-w2\n- Detail: [inc-1.md](01-skeleton/inc-1.md)\n')
+      .replace('| Inc 1 — Walking skeleton | F1-w1 · F1-w2 | The coach picks a hardcoded clip and pins a note | the thinnest path that runs end to end |\n', '')
+      .replace('(skeleton) — F1-1.1', '(skeleton) → Inc 1 — F1-1.1')
+      .replace('(skeleton) — F1-2.1', '(skeleton) → Inc 1 — F1-2.1')
+  );
+  fs.writeFileSync(path.join(dir, 'slices', '01-skeleton', 'inc-1.md'), '# Inc 1 — Walking skeleton\n\n- State: specified\n- Unknowns: none\n\nScenario: Pick the first clip\n');
+  const d = dataOf(render(dir, { date: '2026-11-16' }).html);
+  assert.deepStrictEqual(d.slices[0].incs.map((i) => [i.n, i.state]), [[1, 'specified'], [2, 'proposed']]);
+  assert.match(d.next.text, /^bokata-plan — Inc 1 Walking skeleton \(01-skeleton\)$/);
+
+  fs.writeFileSync(path.join(dir, 'plan.md'), '# Plan\n\n## Slice 01 — Skeleton\n\n### Inc 1 — Walking skeleton\n\nPlan:\n- [ ] Acceptance: "pick a clip"\n');
+  const planned = dataOf(render(dir, { date: '2026-11-16' }).html);
+  assert.strictEqual(planned.slices[0].incs[0].state, 'planned');
+  assert.match(planned.next.text, /^Acceptance: "pick a clip"/);
+});
+
+test('an old State: sliced reads as specified', async () => {
+  const { render, check } = await load();
+  const dir = copyFixture();
+  fs.rmSync(path.join(dir, 'plan.md'));
+  edit(path.join(dir, 'slices', '01-skeleton', 'inc-2.md'), '- State: planned', '- State: sliced');
+  assert.deepStrictEqual(check(dir).problems, []);
+  assert.deepStrictEqual(dataOf(render(dir, { date: '2026-11-16' }).html).slices[0].incs.map((i) => i.state), ['done', 'specified', 'proposed']);
+});
+
+test('check: an Inc listed in the index whose file is still a draft (ACs never approved) is a problem', async () => {
+  const { check } = await load();
+  const dir = copyFixture();
+  edit(path.join(dir, 'slices', '01-skeleton', 'inc-2.md'), '- State: planned', '- State: draft');
+  assert.match(check(dir).problems.map((p) => p.text).join('\n'), /Inc 2 is listed in the index but its file is still a draft/);
+});
+
+test('check: what a hand edit of the proposed increments can break is reported with file:line', async () => {
+  const { check } = await load();
+  const text = (dir) => check(dir).problems.map((p) => `${path.basename(p.file)}:${p.line}: ${p.text}`).join('\n');
+
+  const unknown = proposalFixture();
+  edit(SLICE(unknown), '| Inc 2 — Real clips | F1-a |', '| Inc 2 — Real clips | F1-zz |');
+  assert.match(text(unknown), /01-skeleton\.md:\d+: proposed Inc 2: bite F1-zz has no line in ## Backlog/);
+
+  const twice = proposalFixture();
+  edit(SLICE(twice), '| Inc 2 — Real clips | F1-a |', '| Inc 2 — Real clips | F1-a · F1-w2 |');
+  assert.match(text(twice), /bite F1-w2 is in two proposed increments \(Inc 1 and Inc 2\)/);
+
+  const taken = copyFixture();
+  edit(SLICE(taken), '| Inc 3 — Many notes | F1-b |', '| Inc 3 — Many notes | F1-b · F1-a |');
+  assert.match(text(taken), /proposed Inc 3: bite F1-a is already taken by Inc 2/);
+
+  const dup = copyFixture();
+  edit(SLICE(dup), '| Inc 3 — Many notes |', '| Inc 2 — Many notes |');
+  assert.match(text(dup), /proposed Inc 2 is already in ## Increments — drop its row/);
+
+  const same = proposalFixture();
+  edit(SLICE(same), '| Inc 2 — Real clips |', '| Inc 1 — Real clips |');
+  assert.match(text(same), /Inc 1 appears twice in ### Proposed increments/);
+});

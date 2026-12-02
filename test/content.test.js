@@ -114,7 +114,9 @@ test('no leftovers of the 2.x flow or of renamed terms', () => {
     /--close\b/,
     /Current increment:/, // the state of an Inc lives in its own inc-<n>.md now
     /Plan: → \.\.\/plan\.md/,
-    /\bpackages?\b.*\bbites?\b|\bbites?\b.*\bpackages?\b/i
+    /\bpackages?\b.*\bbites?\b|\bbites?\b.*\bpackages?\b/i,
+    /bokata-slice(?: <nn>)? --next/, // the next increment is `bokata-inc` now
+    /State: sliced|sliced \| planned|\bsliced\b.*\bplanned\b.*\bdone\b/ // an Inc is proposed → specified → planned → done
   ];
   const found = [];
   for (const file of markdown) {
@@ -226,4 +228,39 @@ test('"bokata render" draws the board and ships with the package', () => {
   assert.match(out, /story-map\.html updated/);
   assert.ok(fs.existsSync(path.join(initiative, 'story-map.html')));
   assert.ok(fs.existsSync(path.join(ROOT, '.agents', 'skills', 'bokata-render', 'assets', 'story-map.html')));
+});
+
+const skillText = (name) => fs.readFileSync(path.join(ROOT, '.agents', 'skills', name, 'SKILL.md'), 'utf8');
+const agentText = (name) => fs.readFileSync(path.join(ROOT, 'agents', `${name}.md`), 'utf8');
+
+test('bokata-slice only proposes: the specs, the review gate and the Inc file belong to bokata-inc', () => {
+  const slice = skillText('bokata-slice');
+  assert.doesNotMatch(slice, /bokata-acceptance-criteria --concrete/, 'bokata-slice writes no concrete ACs');
+  assert.doesNotMatch(slice, /subagent_type: bokata-product-(manager|designer|engineer)\nprompt: "Contribute/, 'no trio Rules contribution in bokata-slice');
+  assert.match(slice, /no `inc-<n>\.md`/i);
+  assert.match(slice, /### Proposed increments/);
+  assert.match(slice, /`bokata-inc`/);
+  assert.match(slice, /--done/);
+  assert.match(slice, /--check/);
+
+  const inc = skillText('bokata-inc');
+  assert.match(inc, /bokata-acceptance-criteria --concrete/);
+  assert.match(inc, /State: draft/);
+  assert.match(inc, /Contribute business-rule Rules/);
+  for (const call of ['`bokata-inc`', '`bokata-inc <n>`', '`bokata-inc F1-b F2-c`', '--slice <nn>']) assert.ok(inc.includes(call), call);
+  assert.ok(fs.existsSync(path.join(ROOT, '.agents', 'skills', 'bokata-inc', 'resources', 'inc-template.md')));
+  assert.ok(!fs.existsSync(path.join(ROOT, '.agents', 'skills', 'bokata-slice', 'resources', 'inc-template.md')), 'one inc-template, in bokata-inc');
+});
+
+test('the downstream skills and agents name bokata-inc where they used to name the old --next', () => {
+  assert.match(skillText('bokata-plan'), /bokata-inc/);
+  assert.match(skillText('bokata-plan'), /State: specified/);
+  assert.match(skillText('bokata-status'), /bokata-inc/);
+  assert.match(skillText('bokata-status'), /proposed/);
+  assert.match(agentText('code-executor'), /bokata-inc/);
+  for (const trio of ['bokata-product-manager', 'bokata-product-designer', 'bokata-product-engineer']) {
+    const text = agentText(trio);
+    assert.match(text, /### In `bokata-slice` \(Slicing review\)/, trio);
+    assert.match(text, /### In `bokata-inc` \(Concrete ACs for one increment\)/, trio);
+  }
 });

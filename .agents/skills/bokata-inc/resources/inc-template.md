@@ -1,11 +1,11 @@
-<!-- ONE INCREMENT: slices/<nn>-<name>/inc-<n>.md. Written by `bokata-slice` when the Inc enters; after
-     that the owner edits Unknowns and decisions, `bokata-plan` sets the State to planned, and the
-     executor sets it to done. The Inc's name, outcome and bites are in the slice index: do not copy
-     them here. -->
+<!-- ONE INCREMENT: slices/<nn>-<name>/inc-<n>.md. Written by `bokata-inc` as a draft and approved by the
+     owner; after that the owner edits Unknowns and decisions, `bokata-plan` sets the State to planned,
+     and the executor sets it to done. The Inc's name, outcome and bites are in the slice index: do not
+     copy them here. -->
 
 # Inc <n> — <short name>
 
-- State: sliced | planned | done      <!-- sliced: ACs written · planned: bokata-plan wrote its steps · done: built (the executor sets it). "building" is not written: it is derived from the checked steps of plan.md -->
+- State: specified | planned | done      <!-- draft: bokata-inc is still writing it and the owner has not approved it (the index does not list the Inc yet) · specified: ACs approved · planned: bokata-plan wrote its steps · done: built (the executor sets it). "building" is not written: it is derived from the checked steps of plan.md -->
 - Unknowns: <open questions, or "none">
 - Parallel-safe: <yes | no — set by bokata-plan>
 

@@ -46,7 +46,7 @@ code{background:#eef0f4;padding:0 4px;border-radius:3px;font-size:.92em}
 .lab .m{font-size:11.5px;color:var(--mute);margin-top:3px}
 .pill{display:inline-block;font-size:10.5px;font-weight:600;border-radius:999px;padding:1px 8px;border:1px solid;vertical-align:1px}
 .p-done{background:var(--done);border-color:var(--done-b);color:#1e6b36}.p-building{background:var(--build);border-color:var(--build-b);color:#8a5d00}
-.p-sliced,.p-planned,.p-proposed{background:var(--plan);border-color:var(--plan-b);color:#2f56b0}.p-open{background:#eee;border-color:#ccc;color:#555}
+.p-specified,.p-planned,.p-proposed{background:var(--plan);border-color:var(--plan-b);color:#2f56b0}.p-open{background:#eee;border-color:#ccc;color:#555}
 .bar{height:4px;background:#e5e7eb;border-radius:3px;margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--build-b)}
 .card{display:flex;flex-direction:column;gap:2px;margin:3px 5px;padding:6px 8px;border-radius:8px;border:1.5px solid;font-size:12px;line-height:1.3;min-height:44px;overflow:hidden;position:relative}
 .card:hover{box-shadow:0 2px 8px rgba(0,0,0,.18);z-index:5}
@@ -166,7 +166,7 @@ const ES = String(D.lang || 'en').toLowerCase().startsWith('es');
 const I = {
   en: {
     zoom: 'Zoom', fold: 'Fold features', unfold: 'Unfold features', empty: 'Only columns with cards', minimap: 'Minimap', state: 'State', priority: 'Priority',
-    done: 'done', building: 'building', planned: 'planned', sliced: 'sliced', proposed: 'proposed', back: 'untaken', open: 'open',
+    done: 'done', building: 'building', planned: 'planned', specified: 'specified', proposed: 'proposed', back: 'untaken', open: 'open',
     must: 'must', nice: 'nice', def: 'def', backlog: 'Backlog', backlogSub: 'Untaken bites, by priority', bitesN: (n) => `${n} ${n === 1 ? 'bite' : 'bites'}`, noBites: 'no bites', scN: (n) => `${n} sc.`,
     map: 'Map', mapBack: '← Map', slice: 'Slice', incsDone: (a, b) => `${a}/${b} Incs done`, bitesTotal: (n) => `${n} bites`,
     summary: (f, u, a, b, n) => `${f} features · ${u} user tasks · ${a}/${b} Incs · ${n} bites untaken`,
@@ -187,7 +187,7 @@ const I = {
   },
   es: {
     zoom: 'Zoom', fold: 'Plegar features', unfold: 'Desplegar features', empty: 'Solo columnas con tarjetas', minimap: 'Minimapa', state: 'Estado', priority: 'Prioridad',
-    done: 'hecho', building: 'en curso', planned: 'planificado', sliced: 'cortado', proposed: 'propuesto', back: 'sin tomar', open: 'abierto',
+    done: 'hecho', building: 'en curso', planned: 'planificado', specified: 'especificado', proposed: 'propuesto', back: 'sin tomar', open: 'abierto',
     must: 'must', nice: 'nice', def: 'def', backlog: 'Backlog', backlogSub: 'Bites sin tomar, por prioridad', bitesN: (n) => `${n} ${n === 1 ? 'bite' : 'bites'}`, noBites: 'sin bites', scN: (n) => `${n} esc.`,
     map: 'Mapa', mapBack: '← Mapa', slice: 'Slice', incsDone: (a, b) => `${a}/${b} Incs hechos`, bitesTotal: (n) => `${n} bites`,
     summary: (f, u, a, b, n) => `${f} features · ${u} user tasks · ${a}/${b} Incs · ${n} bites sin tomar`,
@@ -225,13 +225,13 @@ try {
 } catch (e) {}
 const save = () => { try { sessionStorage.setItem('mapui', JSON.stringify({ zoom: ui.zoom, lz: ui.lz, hidePruned: ui.hidePruned, hideEmpty: ui.hideEmpty, minimap: ui.minimap })); sessionStorage.setItem('mapcol', JSON.stringify([...ui.collapsed])); } catch (e) {} };
 
-// done | building | planned (sliced too) | proposed | back (untaken)
+// done | building | planned (specified too) | proposed | back (untaken)
 const cardState = (b) => {
   const i = b.stateInc;
   if (!i) return 'back';
-  return i.state === 'sliced' ? 'planned' : i.state;
+  return i.state === 'specified' ? 'planned' : i.state;
 };
-const incClass = (i) => (i.state === 'sliced' ? 'planned' : i.state);
+const incClass = (i) => (i.state === 'specified' ? 'planned' : i.state);
 const pad2 = (n) => String(n).padStart(2, '0');
 
 /* ---------- map ---------- */

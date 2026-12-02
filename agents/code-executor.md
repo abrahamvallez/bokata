@@ -55,7 +55,7 @@ contract below, whatever the method.
   4. write the deviations and decisions of the build under `## Decisions and notes of this Inc`.
   Then report: commits, deviations, open `~` items and what is in `Pending`. Never mark the slice done —
   the user does that with `bokata-slice <nn> --done`; the next increment comes from
-  `bokata-slice <nn> --next`.
+  `bokata-inc`.
 
 ## Stop and ask
 

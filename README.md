@@ -4,8 +4,9 @@
 Claude Code, OpenCode, Codex and Cursor, built on Teresa Torres' Product Trio.
 
 ```
-shape  →  feature map  →  slice  →  plan  →  code (TDD)
-pitch     features        slice     checklist  commits
+shape  →  feature map  →  slice      →  inc          →  plan       →  code (TDD)
+pitch     features        bites and     one increment:   checklist     commits
+                          a roadmap     bites + ACs
 ```
 
 - **Skills only, no commands.** Every phase is a skill you invoke by name. Use all of them or
@@ -44,10 +45,11 @@ npx bokata@latest sync             # regenerate agents after editing .bokata.jso
 | Size | Path |
 |---|---|
 | **S** — a fix or tweak | plan mode → `bokata-tdd` (no documents) |
-| **M** — one clear feature | `bokata-shape` → `bokata-slice` (single mode: the pitch is the one feature; the bite-sized backlog lives in the slice) → `bokata-plan` → `code-executor` |
-| **L** — several features | `bokata-shape` → `bokata-feature-map` → `bokata-slice` (1–4 features) → `bokata-plan` → `code-executor` |
+| **M** — one clear feature | `bokata-shape` → `bokata-slice` (single mode: the pitch is the one feature; the bite-sized backlog lives in the slice) → `bokata-inc` → `bokata-plan` → `code-executor` |
+| **L** — several features | `bokata-shape` → `bokata-feature-map` → `bokata-slice` (1–4 features) → `bokata-inc` → `bokata-plan` → `code-executor` |
 
-`bokata-shape` proposes the size; you confirm it.
+`bokata-shape` proposes the size; you confirm it. After the slice, every increment — the Walking
+Skeleton too — goes through the same loop: `bokata-inc` → `bokata-plan` → `code-executor`.
 
 ### Skills
 
@@ -55,11 +57,12 @@ npx bokata@latest sync             # regenerate agents after editing .bokata.jso
 |---|---|---|
 | `bokata-shape` | Grill (the configured method) + Shape Up shaping: narrow the problem, 2–3 approaches as Mermaid breadboards (low-fi HTML sketch when layout matters), one trio pass, rabbit holes and no-gos | `pitch.md` |
 | `bokata-feature-map` | Features Backbone + functional ACs with the trio; asks only about gaps in its input | `features.md` + the initiative's `story-map.html` dashboard (drawn by the `bokata-render` script) |
-| `bokata-slice` | Pick 1–4 features → one `feature-slicer` per feature writes Steps and 3+ options per Step, prunes them (each drop with a reason), and groups the rest into small INVEST bites per User Task → the trio reviews the full trace and the bites → you compose Inc 1 (walking skeleton) → concrete ACs for it only. it proposes a roadmap of the next increments (`### Proposed increments`, yours to edit); `--next` adds the next increment as one or more bites and re-prunes what it makes obsolete; `--done` marks the slice done | `slices/<nn>-<name>.md` (the index: increments and the backlog of bites) + `slices/<nn>-<name>/` (`inc-<n>.md`, `slicing/`, `context.md`, `pruned.md`); a one-line `**Slice:**` summary per feature in `features.md`; the bite cards and the backlog in `story-map.html` |
-| `bokata-plan` | A contract for your harness's own plan mode: the plan becomes checklists per slice and increment, starting with its acceptance test | the initiative's `plan.md`; redraws `story-map.html` |
+| `bokata-slice` | Pick 1–4 features → one `feature-slicer` per feature writes Steps and 3+ options per Step, prunes them (each drop with a reason), and groups the rest into small INVEST bites per User Task → the trio reviews the full trace and the bites → it **proposes** the Walking Skeleton (as skeleton bites) and a roadmap of increments (`### Proposed increments`). **No specs yet**: you review the index and edit it by hand — move bites between increments, add or drop, reorder. `--check` validates it; `--done` marks the slice done | `slices/<nn>-<name>.md` (the index: the backlog of bites and the proposed increments) + `slices/<nn>-<name>/` (`slicing/`, `context.md`, `pruned.md`); a one-line `**Slice:**` summary per feature in `features.md`; the proposed increments and the backlog in `story-map.html` |
+| `bokata-inc` | **Specifies one increment**, Inc 1 included: `bokata-inc` takes the next proposed one (the first row), `bokata-inc 3` the one labelled Inc 3, `bokata-inc F1-b F2-c` builds a new one out of those bites (`--slice <nn>` when several slices are open). It re-prunes what the increment makes obsolete, the trio contributes rules, concrete ACs (Gherkin) are written **only for it**, and **you approve them** before anything is planned | `slices/<nn>-<name>/inc-<n>.md` (`State: specified`); the Inc in the index, its bites marked `→ Inc n`, the proposed increments redone |
+| `bokata-plan` | A contract for your harness's own plan mode: the plan of a *specified* increment becomes a checklist, starting with its acceptance test (a proposed increment is sent back to `bokata-inc`) | the initiative's `plan.md`; redraws `story-map.html` |
 | `bokata-tdd` | Default code method: an acceptance test per increment, then strict small-step TDD with evidence rules | commits |
 | `bokata-refactor` | Default refactor method: Kent Beck's four rules of simple design, tidyings, code smells mapped to the move that fixes each | `refactor` commits |
-| `bokata-status` | Read-only: phase, open slices, each increment's state and next step, open unknowns, pending checks, each slice's backlog of bites, features not yet sliced; redraws the story map if it lags |
+| `bokata-status` | Read-only: phase, open slices, each increment's state (proposed, specified, planned, building, done) and next step, open unknowns, pending checks, each slice's backlog of bites, features not yet sliced; redraws the story map if it lags | — |
 | `bokata-render` | Draws `story-map.html` from the markdown with a script — no model: Features and User Tasks as columns, a band of bite cards per increment, a Backlog band, a minimap and a page per increment, bite, User Task and Feature. `--check` validates the markdown. Run by the other skills and `code-executor`, or by you with `npx bokata render <docs>/<slug>` | `story-map.html` |
 | `bokata-feature-mapper`, `bokata-feature-slicer`, `bokata-acceptance-criteria` | The methods the phases use; usable on their own | — |
 
@@ -67,7 +70,7 @@ npx bokata@latest sync             # regenerate agents after editing .bokata.jso
 
 | Agent | Role | Access |
 |---|---|---|
-| `bokata-product-manager` / `-designer` / `-engineer` | Product Trio reviewers and rule contributors | read |
+| `bokata-product-manager` / `-designer` / `-engineer` | Product Trio reviewers (`bokata-slice`) and rule contributors (`bokata-inc`) | read |
 | `code-executor` | Builds a slice's planned increment with `methods.code`; checks off `plan.md` as it goes and, when the Inc is done, sets `State: done`, moves what is not in the code to `Pending` and deletes its plan section; never pushes | write |
 | `design-reviewer` | Reviews one step's diff with `methods.refactor` and the coding standards | read |
 | `feature-slicer` | Loads `bokata-feature-slicer` and slices one feature into Steps and options, writing its output to the one file it is given; `bokata-slice` dispatches one per feature, in parallel | write-own |
@@ -88,20 +91,22 @@ Initiative (pitch.md)
     └ Slice (slices/<nn>-<name>.md — a short index; 1–4 features → usable end to end; open until you mark it done)
        ├ Slicing (slices/<nn>-<name>/slicing/F<k>.md — per feature: User Task → Step → options F1-2.3,
        │          with strategy and coverage; pruned with a reason in pruned.md, a target per Step)
-       ├ Increment (slices/<nn>-<name>/inc-<n>.md — one or more bites the user can see; Inc 1 = the
-       │  │         skeleton bites F1-w1…; concrete ACs written when it enters; State: sliced | planned | done;
-       │  │         Unknowns ▲ / none ▼; Pending = what is not in the code)
-       │  └ Plan steps (in the initiative's plan.md while the Inc is in flight; checked off commit by
-       │               commit; deleted when the Inc is done)
-       └ Bites (F1-a… in the index's Backlog: INVEST groups of options per User Task, titled for the
-                user — an Inc takes some, --next picks from the rest, and they stay while the slice lives)
+       ├ Bites (F1-a… in the index's Backlog: INVEST groups of options per User Task, titled for the
+       │        user; the skeleton bites are F1-w1… — they stay in the Backlog while the slice lives)
+       ├ Proposed increments (### Proposed increments in the index — the roadmap: the bites grouped into the
+       │                      increments to build, Inc 1 first; a proposal you edit by hand, no specs yet)
+       └ Increment (slices/<nn>-<name>/inc-<n>.md — one or more bites the user can see; Inc 1 = the
+          │         skeleton bites; written by bokata-inc with concrete ACs you approve; proposed → State:
+          │         specified | planned | done; Unknowns ▲ / none ▼; Pending = what is not in the code)
+          └ Plan steps (in the initiative's plan.md while the Inc is in flight; checked off commit by
+                        commit; deleted when the Inc is done)
 ```
 
 New to slicing? [The method](#the-method-vertical-slicing-iterative-and-incremental) explains why
 the levels are these and how a slice grows.
 
 The index is short on purpose, and nothing is said twice: an Inc's outcome and bites live in the
-index, its state and decisions in its own file, so `--next`, the plan and the executor read a few
+index, its state and decisions in its own file, so `bokata-inc`, the plan and the executor read a few
 KB instead of the whole history, and Incs built in parallel worktrees never edit the same file.
 `npx bokata render <docs>/<slug>` draws the whole initiative as one page you can open in a
 browser, and `--check` validates the markdown.
@@ -110,23 +115,22 @@ A feature belongs to one slice only. An **option** is one way to do one Step; a 
 the options of one or several Steps that make sense together (small, INVEST); an **increment** is
 the walking skeleton or one or more bites — whatever lets the user see or do something new.
 Options are explored widely and then pruned (`obsolete`, `dominated`, `filler`, `contradicts`),
-so you prioritize a handful of bites instead of a hundred option IDs. After Inc 1 is built,
-`bokata-slice <nn> --next` adds the next increment to the same slice; when you are done with it,
-`bokata-slice <nn> --done`.
+so you prioritize a handful of bites instead of a hundred option IDs.
 
-**Upgrading an initiative sliced with bokata ≤ 2.0** (scopes per feature, `Increment options`
-in `features.md`): re-run `npx bokata@latest install` so the `feature-slicer` agent is installed,
-let the old slices finish as they are, and slice the remaining features with the new
-`bokata-slice`. The story map is redrawn from the markdown by the next skill that touches it (or `npx bokata render <docs>/<slug>`).
+**The life of an increment** is one loop, the Walking Skeleton included. `bokata-slice` leaves it
+*proposed*: a row of the roadmap, made of bites, with no specs. You review it and edit it by hand if
+you want. `bokata-inc` makes it *specified*: it takes the next row, the row you number or the bites
+you name, writes its concrete ACs and waits for your approval. `bokata-plan` makes it *planned*,
+the executor builds it and sets it *done*, and you call `bokata-inc` again. When you are done with
+the slice, `bokata-slice <nn> --done`.
 
-**Slices written as one file** (every earlier bokata): `bokata render` reads only the split layout
-(index + `<nn>-<name>/` folder, see above). Split each slice by hand or with a one-off script: the
-`## Slicing` details to `slicing/F<k>.md`, each `### Inc <n>` body to `inc-<n>.md` with a `State:` line,
-Pruned to `pruned.md`, the Discovery Context, Notes and Trio notes to `context.md`, and
-leave in the index only each Inc's outcome and bites plus the Backlog. Drop the `Plan:` / `Tests:` of
-built Incs and keep whatever is not in the code as `## Pending`. (`closed` is still read as `done`.)
-
-**Upgrading from 3.0.0-beta.3 or earlier:** the story map is now drawn by a script, not by an agent. Re-run `npx bokata@latest install`: it removes the generated `story-map-renderer` agent and the `render` model from `.bokata.json`. The first skill that touches the initiative, or `npx bokata render <docs>/<slug>`, redraws the board; if a slice file breaks the format, the script says which `file:line`.
+| State | What it is | Who moves it | Where it lives |
+|---|---|---|---|
+| **proposed** | a row of the roadmap: some bites, a name, a reason; no specs | `bokata-slice` writes it, **you edit it** | `### Proposed increments` in the slice index |
+| **specified** | its bites are fixed and its concrete ACs are approved | `bokata-inc` (you approve the ACs) | `inc-<n>.md` (`State: specified`) + the Inc in the index |
+| **planned** | it has a checklist, starting with its acceptance test | `bokata-plan` | `plan.md` + `State: planned` |
+| **building** | some steps are checked | `code-executor`, commit by commit | derived from `plan.md`; nobody writes it |
+| **done** | built; what is not in the code is in `Pending` | `code-executor` | `State: done`; its section of `plan.md` is deleted |
 
 ## The method: vertical slicing, iterative and incremental
 
@@ -152,7 +156,7 @@ Development*; Larman and Basili, *Iterative and Incremental Development: A Brief
 | Strategy | **Staging**: grow the product piece by piece, each piece finished | **Rework**: come back to something already built and improve it |
 | Question | "What do we add next?" | "What did we learn that makes us revisit it?" |
 | Patton's picture | Paint the Mona Lisa one finished square at a time | Sketch the whole Mona Lisa, then refine it in passes |
-| In bokata | `bokata-slice <nn> --next` adds an increment | Reopening a slice, or a new increment that takes a better option of a Step already built |
+| In bokata | `bokata-inc` specifies the next increment | Reopening a slice, or a new increment that takes a better option of a Step already built |
 
 Bokata has **no "iteration" level** on purpose. An iteration is a unit of *time* (a Sprint, a Shape
 Up cycle, XP's weekly cycle) and bokata plans *scope*. A time box can finish half an increment or
@@ -178,12 +182,14 @@ Read it top to bottom as **why → what for → where → in what order → whic
 2. **Increments thicken the slice.** Each one adds something the user can see or use, made of one
    bite or several. If a group of bites cannot be used or shown on its own, it is part of an
    increment, not one.
+   They are *proposed* first, all at once, as a roadmap you can rearrange, and *specified* one at a
+   time (`bokata-inc`), so a change of mind costs a table edit and not a rewrite of ACs.
 3. **Enough is a valid ending.** You will often stop with increments and bites left in the
    backlog because the initiative does not need them. That is the appetite of Shape Up and
    Patton's "build less, learn more". Nothing is lost: the untaken bites stay in the slice's
    backlog and on the story map as dashed cards. `bokata-slice <nn> --done` records the decision.
 4. **You can go back.** If what you learn says an earlier slice needs more, set its `Status: open`
-   again and add increments with `--next`. Never open a second slice for the same Feature.
+   again and specify more increments with `bokata-inc`. Never open a second slice for the same Feature.
 5. **Another slice, another cut.** When the first slice works, the next one takes other Features
    (or other Steps) and again starts with its own thin skeleton.
 
@@ -195,8 +201,9 @@ Feature ─ User Tasks               what the user wants     functional ACs (a f
       └ Options  F1-2.1 … F1-2.n   3+ ways to do that Step, cheapest first (the explored space)
            │  prune (obsolete, dominated, filler, contradicts), a target per Step
            └ Bites  F1-a …         the survivors grouped, titled for the user (the backlog)
-                └ Increment        the bites you pick to build now
-                     └ concrete ACs (Gherkin) — written only when the Inc is picked
+                │                    proposed increments: the bites grouped into a roadmap — you edit it
+                └ Increment        bokata-inc: the bites you pick to build now
+                     └ concrete ACs (Gherkin) — written only when the Inc is picked, you approve them
                           └ plan steps → TDD commits → State: done
 ```
 
@@ -208,8 +215,11 @@ Feature ─ User Tasks               what the user wants     functional ACs (a f
 - **ACs come in two depths.** *Functional* ACs describe the rule per Feature, before any slicing,
   and never depend on an increment. *Concrete* ACs (Given/When/Then, edge cases, errors) are
   written for **one increment** and only for what its options promise: a fake option gets
-  scenarios for what the user sees, not for the real thing. Writing them any earlier is waste
-  (you may never build that increment).
+  scenarios for what the user sees, not for the real thing. `bokata-inc` writes them, and writing
+  them any earlier is waste (you may never build that increment).
+- **Proposing is not committing.** `bokata-slice` proposes increments and `bokata-inc` commits to
+  one. Between the two, the roadmap is plain markdown you can rearrange; the story map shows it as
+  dashed increments and `bokata-slice <nn> --check` validates your edits.
 - **Plan and code** only exist while an increment is in flight: the checklist is deleted when it is
   done, because the tests and the code are the record.
 
@@ -240,7 +250,9 @@ the harness. Install first (`npx bokata@latest install`), then:
 |---|---|---|
 | Shape | "Shape this idea: …" (loads `bokata-shape`) | `pitch.md` |
 | Feature map (L initiatives) | "bokata-feature-map <slug>" | `features.md`; the dashboard is drawn by the `bokata-render` script |
-| Slice | "bokata-slice <slug>" — pick 1–4 features; later "bokata-slice <nn> --next" | `slices/<nn>-<name>.md` + folder `<nn>-<name>/` |
+| Slice | "bokata-slice <slug>" — pick 1–4 features | `slices/<nn>-<name>.md` (bites and proposed increments, no specs) + folder `<nn>-<name>/` |
+| *Review* | Edit the proposed increments in the index: move bites, add or drop, reorder rows; then `bokata-slice <nn> --check` | the roadmap you want |
+| Increment | "bokata-inc" (the next one), "bokata-inc 3" (Inc 3) or "bokata-inc F1-b F2-c" (a new one from those bites) — you approve its ACs | `slices/<nn>-<name>/inc-<n>.md` with `State: specified`; the Inc in the index |
 | Plan | In your harness's plan agent: "bokata-plan docs/initiatives/<slug>/slices/<nn>-<name>.md" | checklists in `plan.md`, `State: planned` in the Inc's file |
 | Build | Run `code-executor` with the hand-off line the plan printed | commits, checkboxes, story map kept current |
 | Check | "bokata-status <slug>" | phase, next step; redraws the story map if it lags |
@@ -315,7 +327,7 @@ Bokata decides **what** each phase produces and **where** it goes; a method skil
 | Slot | Default | Loaded by | The job |
 |---|---|---|---|
 | `grill` | `grill-with-docs` | `bokata-shape` | Interview the user until the problem is narrow |
-| `domain` | `domain-modeling` | `bokata-shape`, `bokata-feature-map`, `bokata-slice`; `bokata-plan` only for a concept the glossary lacks | Challenge terms against the glossary; write glossary terms and ADRs as they settle |
+| `domain` | `domain-modeling` | `bokata-shape`, `bokata-feature-map`, `bokata-inc`; `bokata-plan` only for a concept the glossary lacks | Challenge terms against the glossary; write glossary terms and ADRs as they settle |
 | `code` | `bokata-tdd` | `code-executor` | Turn plan steps into tested commits |
 | `refactor` | `bokata-refactor` | `bokata-tdd`, `design-reviewer` | Change structure without changing behaviour, and name what to change |
 
@@ -349,6 +361,30 @@ Set a role to `null` to use the harness's own default model instead.
 
 Cursor's agent format is generated on a best-effort basis (`name`, `description`, `model`,
 `readonly`); skills work in Cursor either way.
+
+## Upgrading
+
+Re-run `npx bokata@latest install` after every upgrade: it is safe, and it installs the new skills and agents and removes what a version retired. Then, by the version you come from:
+
+**From 3.0.0-beta.5 or earlier:** specifying moved out of `bokata-slice`. The old `--next` flag of
+`bokata-slice` is now `bokata-inc`, and Inc 1 goes through it too: a new slice no longer comes with
+`inc-1.md` and its ACs, it comes with Inc 1 as the first row of the proposed increments. Re-run
+`npx bokata@latest install` to get the new skill. Slices already written keep working: an increment
+state called `sliced` is read as `specified`, and the increments already in `## Increments` stay as they are.
+
+**From 3.0.0-beta.3 or earlier:** the story map is now drawn by a script, not by an agent. Re-run `npx bokata@latest install`: it removes the generated `story-map-renderer` agent and the `render` model from `.bokata.json`. The first skill that touches the initiative, or `npx bokata render <docs>/<slug>`, redraws the board; if a slice file breaks the format, the script says which `file:line`.
+
+**Slices written as one file** (every earlier bokata): `bokata render` reads only the split layout
+(index + `<nn>-<name>/` folder, see above). Split each slice by hand or with a one-off script: the
+`## Slicing` details to `slicing/F<k>.md`, each `### Inc <n>` body to `inc-<n>.md` with a `State:` line,
+Pruned to `pruned.md`, the Discovery Context, Notes and Trio notes to `context.md`, and
+leave in the index only each Inc's outcome and bites plus the Backlog. Drop the `Plan:` / `Tests:` of
+built Incs and keep whatever is not in the code as `## Pending`. (`closed` is still read as `done`.)
+
+**An initiative sliced with bokata ≤ 2.0** (scopes per feature, `Increment options`
+in `features.md`): re-run `npx bokata@latest install` so the `feature-slicer` agent is installed,
+let the old slices finish as they are, and slice the remaining features with the new
+`bokata-slice`. The story map is redrawn from the markdown by the next skill that touches it (or `npx bokata render <docs>/<slug>`).
 
 ## Development
 

@@ -56,9 +56,9 @@ You contribute Rules and Scenarios from the UX/UI lens:
 
 You are invoked in parallel with PM and Engineer, told to use `--functional` depth mode and to skip discovery (already resolved). Your output is a structured critique/contribution that the orchestrator merges with the other two roles' outputs.
 
-### In `bokata-slice` (Slicing review + Concrete ACs per increment)
+### In `bokata-slice` (Slicing review)
 
-**Stage 1 (Slicing Review — Reviewer):**
+**Slicing Review — Reviewer:**
 The coordinator dispatches one `feature-slicer` subagent per Feature and gives you the **full
 traces**: every User Task → Steps → options (with strategy and coverage) and the Walking Skeleton
 proposal as option IDs, plus the **Pruned** list and the **Bites** (INVEST groups of options,
@@ -81,8 +81,10 @@ From the UX/UI lens:
 
 Contribute a brief **UI Coherence Assessment**: per User Task, whether its skeleton picks form a coherent experience (1-10), the missing cheaper UI options, and the bite titles or splits you propose.
 
-**Stage 2 (Concrete ACs — Contributor):**
-You contribute Rules and Scenarios from the UX/UI lens for **one increment** — the one entering the slice:
+### In `bokata-inc` (Concrete ACs for one increment)
+
+**Concrete ACs — Contributor:**
+You contribute Rules and Scenarios from the UX/UI lens for **one increment** — the one `bokata-inc` is specifying (Inc 1, the Walking Skeleton, or a later one):
 - The UI states, component reuse and interaction patterns it needs — no more than its options promise
 - The UI/UX capability it unlocks (e.g., "Inc 3 adds a configurable radius slider — a new interaction pattern")
 - All error/empty/loading state Rules for each item

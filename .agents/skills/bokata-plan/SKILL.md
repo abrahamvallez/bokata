@@ -1,14 +1,16 @@
 ---
 name: bokata-plan
-description: Write the technical plan for the unplanned increments of a bokata slice (usually the one just added) as checklists in the initiative's plan.md, one section per slice and increment, so an executor in another process can follow it and check it off. It is a contract to use inside your harness's own plan mode — it does not replace it. Use it when the user wants to plan a slice, or says "plan <slice>" after bokata-slice.
+description: Write the technical plan for the specified, not yet planned increments of a bokata slice (usually the one bokata-inc just specified) as checklists in the initiative's plan.md, one section per slice and increment, so an executor in another process can follow it and check it off. It is a contract to use inside your harness's own plan mode — it does not replace it. Use it when the user wants to plan an increment, or says "plan <slice>" after bokata-inc.
 ---
 
 # bokata-plan
 
 Your harness's plan mode does the planning. This skill only fixes **where the plan lands and
 in what shape**, so that the executor (often another tool and another model) and
-`bokata-status` can read it. Plan every increment with no section yet in `plan.md` — usually the
-one `bokata-slice` just added (Inc 1, or the latest `--next`). Never re-plan a built increment.
+`bokata-status` can read it. Plan every **specified** increment (`State: specified` in its `inc-<n>.md`) with no
+section yet in `plan.md` — usually the one `bokata-inc` just specified. Never re-plan a built increment, and
+never plan a proposed one: an increment with no `inc-<n>.md` has no approved ACs, so stop and tell the user
+to run `bokata-inc` first.
 
 ## Configuration
 
@@ -56,7 +58,7 @@ For every increment to plan, write the steps that build it:
   `Owner decision: …`. A new pattern that needs an ADR is an owner decision too.
 
 Do not write code. Do not change the acceptance criteria: if one is wrong or missing, stop and
-tell the user — it goes back to `bokata-slice`.
+tell the user — it goes back to `bokata-inc`.
 
 ## 3. Write it into `plan.md`
 

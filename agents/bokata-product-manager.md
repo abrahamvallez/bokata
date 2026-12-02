@@ -51,9 +51,9 @@ You contribute Rules and Scenarios from the viability/value lens:
 
 You are invoked in parallel with Designer and Engineer, told to use `--functional` depth mode and to skip discovery (already resolved). Your output is a structured critique/contribution that the coordinator merges with the other two roles' outputs.
 
-### In `bokata-slice` (Slicing review + Concrete ACs per increment)
+### In `bokata-slice` (Slicing review)
 
-**Stage 1 (Slicing Review — Reviewer):**
+**Slicing Review — Reviewer:**
 The coordinator dispatches one `feature-slicer` subagent per Feature and gives you the **full
 traces**: every User Task → Steps → options (with strategy and coverage) and the Walking Skeleton
 proposal as option IDs, plus the **Pruned** list and the **Bites** (INVEST groups of options,
@@ -75,8 +75,10 @@ From the value lens:
 
 Contribute a brief **Value Assessment**: skeleton picks that ship no value, missing cheaper options, the 2–3 bites you would build next, and the bites you would reorder or reclassify.
 
-**Stage 2 (Concrete ACs — Contributor):**
-You contribute Rules for **one increment** — the one entering the slice (Inc 1 or a `--next`):
+### In `bokata-inc` (Concrete ACs for one increment)
+
+**Concrete ACs — Contributor:**
+You contribute Rules for **one increment** — the one `bokata-inc` is specifying (Inc 1, the Walking Skeleton, or a later one):
 - Priority/launch-blocking rules for that increment
 - The value it unlocks (what becomes possible / measurable / valuable once it ships)
 - Respect its shortcuts: an option that is fake, hardcoded or manual gets rules for what the user sees, not for the real thing

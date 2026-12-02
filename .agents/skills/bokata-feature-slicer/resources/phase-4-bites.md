@@ -26,7 +26,7 @@ reasons, and write the reason:
 
 Rules:
 - **Never discard** an option of the skeleton, one marked `deferred`, or one an Inc has already
-  taken (`→ Inc n`, when re-pruning after `--next`): the story map resolves each Inc's options (those of its
+  taken (`→ Inc n`, when `bokata-inc` re-prunes): the story map resolves each Inc's options (those of its
   bites) through the trace.
 - A discard needs one of the four reasons. "I prefer the other one" is not a reason; when two
   options are genuine alternatives, keep both and let a bite choose.
