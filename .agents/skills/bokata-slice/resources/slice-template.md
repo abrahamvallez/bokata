@@ -3,9 +3,8 @@
 
        inc-<n>.md           one increment: State, Unknowns, Gherkin, rules, decisions, Pending (inc-template.md)
        slicing/F<k>.md      one Feature's trace: User Task → Step → options (written once)
-       notes.md             slice-wide notes and the Trio notes
+       context.md           the Discovery Context of Step 2, then the slice-wide notes and the Trio notes
        pruned.md            options pruned after the slicing, one line each with its reason
-       discovery.md         the Discovery Context of Step 2
 
      Nothing is said twice. The index holds what never changes once written (outcome, bites); the
      state of an increment lives only in its `inc-<n>.md`, so Incs built in parallel worktrees never
@@ -67,4 +66,4 @@
 ## Files
 
 - Slicing: [F1](<nn>-<name>/slicing/F1.md) · [F2](<nn>-<name>/slicing/F2.md)
-- [Notes and trio notes](<nn>-<name>/notes.md) · [Pruned options](<nn>-<name>/pruned.md) · [Discovery Context](<nn>-<name>/discovery.md)
+- [Context: Discovery, notes and trio notes](<nn>-<name>/context.md) · [Pruned options](<nn>-<name>/pruned.md)

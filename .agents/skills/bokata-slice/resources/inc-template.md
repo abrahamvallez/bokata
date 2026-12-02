@@ -22,7 +22,7 @@ Scenario: <concrete name>
 ## Decisions and notes of this Inc
 
 <!-- What the owner and the trio decided about THIS increment, and what building it discovered.
-     Slice-wide decisions go in notes.md. Optional until there is something to say. -->
+     Slice-wide decisions go in context.md (## Notes). Optional until there is something to say. -->
 
 - Owner decision: <…>
 

@@ -17,7 +17,7 @@ Read `.bokata.json` at the project root if it exists (`docs` defaults to `docs/i
 `<docs>/<slug>/`: `pitch.md`, `features.md`, the slice **indexes** `slices/<nn>-<name>.md`, the
 `slices/<nn>-<name>/inc-<n>.md` of the increments that are not done (`State`, `Unknowns`, `Pending`) and
 the `Pending` of the done ones, and `plan.md` (only what is in flight). Do not open `slicing/`,
-`notes.md` or the Gherkin: status never needs them. If no slug is given, list the
+`context.md` or the Gherkin: status never needs them. If no slug is given, list the
 initiatives under `<docs>/` that have a `pitch.md`, `features.md` or `slices/`, and ask
 which one (or summarise them all in one line each).
 

@@ -20,7 +20,7 @@ Read `.bokata.json` at the project root if it exists (`docs` defaults to `docs/i
 - The slice **index** `<docs>/<slug>/slices/<nn>-<name>.md` (the Inc's outcome and bites, and the
   bite lines in `## Backlog` with their options) and, in the folder next to it, the `inc-<n>.md` of
   each increment to plan (its scenarios, rules, `Unknowns`, decisions). The `slicing/F<k>.md` of the
-  Feature says what each option ID means; `notes.md` has the slice-wide decisions. Read the
+  Feature says what each option ID means; `context.md` has the Discovery Context (layers, entry points, limits) and the slice-wide decisions. Read the
   `inc-<n>.md` of **the increments you plan only** — never the built ones. The backlog is not yours
   to plan. Also the initiative's `plan.md` if it exists (what is in flight).
 - The pitch's rabbit holes and no-gos, the constitution, `AGENTS.md`, the glossary, and the
@@ -81,7 +81,7 @@ Tests:
 Never touch another slice's section or a built increment's. In the Inc's **`inc-<n>.md`** (not in
 `plan.md`) keep what is the owner's: set `State: planned`, its `Parallel-safe:` and `Unknowns`, and
 write the `Owner decision: …` notes under `## Decisions and notes of this Inc` (slice-wide ones go in
-`notes.md`). The slice `Status` stays `open`. `plan.md` is **temporary**: it holds only the Incs in
+`context.md`, under `## Notes`). The slice `Status` stays `open`. `plan.md` is **temporary**: it holds only the Incs in
 flight, and the executor deletes an Inc's section when it is done.
 
 If your plan mode does not let you edit files, present the plan for approval first and write

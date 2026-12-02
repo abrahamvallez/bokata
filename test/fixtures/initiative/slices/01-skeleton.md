@@ -39,4 +39,4 @@
 ## Files
 
 - Slicing: [F1](01-skeleton/slicing/F1.md)
-- [Notes and trio notes](01-skeleton/notes.md) · [Pruned options](01-skeleton/pruned.md) · [Discovery Context](01-skeleton/discovery.md)
+- [Context: Discovery, notes and trio notes](01-skeleton/context.md) · [Pruned options](01-skeleton/pruned.md)
