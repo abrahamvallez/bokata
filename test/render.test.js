@@ -116,11 +116,50 @@ test('the same markdown gives the same HTML; --lang sets the page language', asy
   assert.match(render(FIXTURE, { lang: 'es', date: '2026-11-16' }).html, /<html lang="es">/);
 });
 
+test('the trace of a slice: its Steps in order, each with its options (what, strategy, target) and the ones pruned from it', async () => {
+  const { render } = await load();
+  const [s] = dataOf(render(FIXTURE, { date: '2026-11-16' }).html).slices;
+
+  assert.deepStrictEqual(s.trace.map((x) => [x.f, x.n, x.name, x.kind]), [['F1', 1, 'Show Library', 'UI'], ['F1', 2, 'Pin Note', 'UI']]);
+  const [lib, pin] = s.trace;
+  assert.deepStrictEqual(lib.options.map((o) => [o.id, o.state]), [['F1-1.0', 'pruned'], ['F1-1.1', 'live'], ['F1-1.2', 'live']], 'pruned options come back into their Step, in ID order');
+  assert.deepStrictEqual(lib.options[0], { id: 'F1-1.0', name: 'Show nothing', cat: 'obsolete', reason: 'below F1-1.1', state: 'pruned' });
+  assert.deepStrictEqual(lib.options[1], { id: 'F1-1.1', name: 'Show hardcoded list', desc: 'three fixed clips', strategy: 'Dummy to Dynamic', target: false, state: 'live' });
+  assert.strictEqual(lib.options[2].target, true, '"→ target" marks the option the slice should reach in that Step');
+  assert.strictEqual(pin.options[0].strategy, 'Zero/One/Many', 'arrows glued to the strategy are not part of it');
+  assert.strictEqual(lib.task, s.bites.find((b) => b.id === 'F1-w1').anchor, 'each Step knows its User Task');
+});
+
+test('an option line reads the same in the older wording (no " — ", "paquete F6-e → objetivo", covers, deferred)', async () => {
+  const { optionTail } = await load();
+  const t = (l) => optionTail(l, l.trim().match(/F\d+-\d+\.\d+/)[0]);
+  assert.deepStrictEqual(t('  - F6-21.3 Mostrar al jugador · Start with the Outputs · paquete F6-e → objetivo → Inc 6'), { name: 'Mostrar al jugador', desc: '', strategy: 'Start with the Outputs', target: true });
+  assert.deepStrictEqual(t('  - F1-1.2 Show it — the real library · Dummy to Dynamic · covers R1 total · F1-a → Inc 2 → target'), { name: 'Show it', desc: 'the real library', strategy: 'Dummy to Dynamic', target: true });
+  assert.deepStrictEqual(t('  - F1-1.4 Voice — the coach speaks · Data Variation · deferred (needs mic) · F1-x'), { name: 'Voice', desc: 'the coach speaks', strategy: 'Data Variation', target: false });
+  assert.deepStrictEqual(t('  - F1-3.1 Pick — a · b, and c · Business Rule Progression · → Inc 1 → target'), { name: 'Pick', desc: 'a · b, and c', strategy: 'Business Rule Progression', target: true }, 'a " · " inside the description stays in it');
+});
+
+test('check: a pruned option whose Step is not in the slicing is a problem', async () => {
+  const { check } = await load();
+  const dir = copyFixture();
+  edit(path.join(dir, 'slices', '01-skeleton', 'pruned.md'), 'F1-1.0 Show nothing', 'F1-9.0 Show nothing');
+  const { problems } = check(dir);
+  assert.ok(problems.some((p) => /pruned\.md$/.test(p.file) && /pruned option F1-9\.0 has no Step/.test(p.text)), JSON.stringify(problems));
+});
+
 test('the page is one self-contained file: no external resources, no leftover placeholders', async () => {
   const { render } = await load();
   const { html } = render(FIXTURE, { date: '2026-11-16' });
   assert.doesNotMatch(html, /(src|href)="https?:/);
   assert.doesNotMatch(html, /\{\{[A-Z]+\}\}/);
+});
+
+test('the page script is valid JavaScript (it has no build step to catch a typo)', async () => {
+  const { render } = await load();
+  const { html } = render(FIXTURE, { date: '2026-11-16' });
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  assert.ok(scripts.length >= 2);
+  for (const code of scripts) assert.doesNotThrow(() => new Function(code));
 });
 
 test('a bite line that breaks the contract fails with file:line', async () => {

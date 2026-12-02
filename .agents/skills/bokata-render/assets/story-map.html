@@ -106,6 +106,54 @@ pre.gh span{display:block}.g-sc{font-weight:700;color:#14326e}.g-st i{font-style
 .detail table{border-collapse:collapse;margin:8px 0;font-size:12.5px}.detail td,.detail th{border:1px solid var(--line);padding:4px 8px;text-align:left}
 .banner{background:#fff7e0;border:1px solid #ecd48a;border-radius:8px;padding:8px 12px;margin:8px 16px;font-size:12.5px}
 .tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl td,.tbl th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+/* layers: the options of every Step, a Step per row */
+.page.wide{max-width:none;padding-left:24px;padding-right:24px}
+.bocata{width:max-content;min-width:100%}
+.bocata-wrap{overflow-x:auto;padding-bottom:8px}
+.bread{background:#f6e7c8;border:1.5px solid #dcc08a;color:#4a3714;padding:10px 18px;font-size:13px;position:relative}
+.bread.top{border-radius:46px 46px 8px 8px/28px 28px 8px 8px;padding-top:14px}
+.bread.bot{border-radius:8px 8px 34px 34px/8px 8px 22px 22px;padding-bottom:14px}
+.bread .in{position:sticky;left:20px;max-width:min(980px,86vw)}
+.bread .ol{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;opacity:.7}
+.bread p{margin:1px 0 6px;font-size:14.5px}
+.bread .chips{margin:2px 0 0}
+.bread .chip{background:#fffaf0;border-color:#dcc08a}
+.layers{--cw:238px;--lw:200px;width:max-content;min-width:100%;margin:8px 0}
+.layers.lz1{--cw:300px}.layers.lz2{--cw:238px}.layers.lz3{--cw:170px;--lw:170px}.layers.lz4{--cw:116px;--lw:130px}
+.lrow{display:grid;grid-template-columns:var(--lw) repeat(var(--n), var(--cw));border-top:1px solid var(--line);padding:6px 0}
+.lrow:first-child{border-top:0}
+.llab{position:sticky;left:0;z-index:5;background:var(--bg);padding:6px 12px 6px 4px;margin-right:6px;display:flex;flex-direction:column;gap:3px;align-items:flex-start;border-radius:8px}
+.llab b{font-size:13.5px;line-height:1.25}
+.llab small{color:var(--mute);font-size:11px}
+.kd{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;border-radius:4px;padding:1px 6px;color:#fff}
+.kd-logic{background:#7c5cc4}.kd-ui{background:#3f7fd8}.kd-int{background:#d9822b}.kd-data{background:#3f9a6a}
+.ut-sep{position:sticky;left:0;width:max-content;font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--mute);padding:12px 4px 2px;border-top:2px solid var(--line)}
+.ut-sep:first-child{border-top:0;padding-top:4px}
+.card.opt{margin:3px 5px;min-height:0;overflow:visible;gap:3px}
+.card.opt .id{flex-wrap:wrap}
+.card.opt .ti{-webkit-line-clamp:6;font-weight:600;font-size:12.5px}
+.card.opt .de{font-size:11.5px;color:#3d4452;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.card.opt .cx{font-size:10.5px;color:var(--mute)}
+.card.opt .bt{margin-top:auto;font-size:10.5px;font-weight:700;display:flex;gap:5px;align-items:center;flex-wrap:wrap;padding-top:3px}
+.card.opt.other{opacity:.82}
+.card.opt.other:hover{opacity:1}
+.card.mine{box-shadow:0 0 0 2.5px var(--ink);opacity:1}
+.card.mine .star{margin-left:auto;font-size:14px;line-height:1}
+.tg{color:#b4551b;font-weight:700}
+.card.pruned{background:repeating-linear-gradient(135deg,#f3f4f6,#f3f4f6 6px,#e9ebef 6px,#e9ebef 12px);border:1.5px dashed #9aa1ad;color:#59606d}
+.card.pruned .ti{text-decoration:line-through;text-decoration-color:#aab0bb;font-weight:500}
+.card.pruned .why{font-size:11.5px;color:#454b57}
+.cat{font-size:9.5px;font-weight:700;border-radius:4px;padding:0 5px;margin-left:auto;text-transform:uppercase;letter-spacing:.03em;background:#dfe2e8;color:#444b57}
+.cat-contradicts{background:#f6d6d2;color:#8d2a20}.cat-dominated{background:#e6dcf4;color:#523a80}.cat-obsolete{background:#d8e6f1;color:#2d4c66}.cat-filler{background:#ebe9e2;color:#6b675c}
+.layers.hide-pruned .card.pruned{display:none}
+.layers.lz3 .card.opt .de,.layers.lz3 .card.opt .cx,.layers.lz4 .card.opt .de,.layers.lz4 .card.opt .cx,.layers.lz4 .card.pruned .why{display:none}
+.layers.lz3 .card.opt .ti,.layers.lz4 .card.opt .ti{font-size:11.5px;-webkit-line-clamp:4}
+.layers.lz4 .card.opt .bt{font-size:9.5px}
+.lbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:10px 0 4px;font-size:12.5px;color:var(--mute)}
+.lbar .legend{margin-left:0}
+.lbar .sw-mine{display:inline-block;width:12px;height:12px;border-radius:3px;background:#fff;border:1.5px solid #999;box-shadow:0 0 0 2px var(--ink);vertical-align:-2px;margin-right:5px}
+.lbar .lg-pruned{background:repeating-linear-gradient(135deg,#f3f4f6,#f3f4f6 3px,#dfe2e8 3px,#dfe2e8 6px);border-color:#9aa1ad!important;border-style:dashed!important}
+.sumline{color:var(--mute);font-size:12.5px;margin:2px 0 6px}
 </style>
 </head>
 <body>
@@ -171,11 +219,11 @@ const sliceByNn = {}, biteByKey = {}, incByKey = {};
 D.slices.forEach((s) => { sliceByNn[s.nn] = s; s.bites.forEach((b) => (biteByKey[b.key] = b)); s.incs.forEach((i) => { i.slice = s.nn; incByKey[i.key] = i; }); });
 D.slices.forEach((s) => s.bites.forEach((b) => { b.slice = s.nn; const n = b.taken || b.proposedInc; b.stateInc = n ? incByKey[`${s.nn}-${n}`] || null : null; }));
 
-const ui = { minimap: true, zoom: 2, collapsed: new Set(), hideEmpty: false, state: null, prio: null, closed: new Set() };
+const ui = { minimap: true, zoom: 2, lz: 2, hidePruned: false, collapsed: new Set(), hideEmpty: false, state: null, prio: null, closed: new Set() };
 try {
   Object.assign(ui, JSON.parse(sessionStorage.getItem('mapui') || '{}'), { collapsed: new Set(JSON.parse(sessionStorage.getItem('mapcol') || '[]')), closed: new Set() });
 } catch (e) {}
-const save = () => { try { sessionStorage.setItem('mapui', JSON.stringify({ zoom: ui.zoom, hideEmpty: ui.hideEmpty, minimap: ui.minimap })); sessionStorage.setItem('mapcol', JSON.stringify([...ui.collapsed])); } catch (e) {} };
+const save = () => { try { sessionStorage.setItem('mapui', JSON.stringify({ zoom: ui.zoom, lz: ui.lz, hidePruned: ui.hidePruned, hideEmpty: ui.hideEmpty, minimap: ui.minimap })); sessionStorage.setItem('mapcol', JSON.stringify([...ui.collapsed])); } catch (e) {} };
 
 // done | building | planned (sliced too) | proposed | back (untaken)
 const cardState = (b) => {
@@ -368,7 +416,120 @@ function viewInc(key) {
   ${i.body ? `<details class="more"><summary>${t('detail', i.scenarios)}</summary><div class="detail">${i.body}</div></details>` : ''}
   ${src(i.source)}</div>`;
 }
+/* ---------- layers: the options of every Step, a Step per row (bite page and User Task page) ---------- */
+Object.assign(I.en, {
+  layersTitle: 'Layers', utLayersTitle: 'All the options of each step', thisBite: 'this bite', pruned: 'pruned', hidePruned: 'Hide pruned',
+  stepsN: (n) => `${n} ${n === 1 ? 'step' : 'steps'}`, target: 'step target',
+  layersSum: (m, o, p) => `${m} options in this bite · ${o} in other bites · ${p} pruned`,
+  utSum: (l, p) => `${l} live options · ${p} pruned`, utHint: 'Every option of each step, coloured by the bite that takes it. This is where bites will be chosen.',
+  top: 'What the user gets', bottom: 'How it is checked', skelCheck: 'The skeleton is checked with the acceptance criteria of its increment.', untakenTag: 'untaken'
+});
+Object.assign(I.es, {
+  layersTitle: 'Capas', utLayersTitle: 'Todas las opciones de cada step', thisBite: 'este bite', pruned: 'podada', hidePruned: 'Ocultar podadas',
+  stepsN: (n) => `${n} ${n === 1 ? 'step' : 'steps'}`, target: 'meta del step',
+  layersSum: (m, o, p) => `${m} opciones en este bite · ${o} en otros bites · ${p} podadas`,
+  utSum: (l, p) => `${l} opciones vivas · ${p} podadas`, utHint: 'Todas las opciones de cada step, coloreadas por el bite que las toma. Aquí se elegirán los bites.',
+  top: 'Qué consigue el usuario', bottom: 'Cómo se comprueba', skelCheck: 'El esqueleto se comprueba con los criterios de aceptación de su incremento.', untakenTag: 'sin tomar'
+});
+const KIND = { Logic: 'kd-logic', UI: 'kd-ui', Integration: 'kd-int', Data: 'kd-data' };
+const LZ = ['', 'L', 'M', 'S', 'XS'];
+const biteOfOpt = {}, incOfOpt = {};
+D.slices.forEach((s) => {
+  const m = (biteOfOpt[s.nn] = {}); s.bites.forEach((b) => b.options.forEach((o) => { m[o.id] = b; }));
+  const l = (incOfOpt[s.nn] = {}); s.incs.filter((i) => !i.proposed).forEach((i) => i.options.forEach((o) => { if (!m[o.id]) l[o.id] = i; })); // older slices: an Inc lists loose options, no bites
+});
+const incTag = (b) => (b.stateInc ? `Inc ${b.stateInc.n}` : t('untakenTag'));
+const stepKeyOf = (id) => id.replace(/^(F\d+-\d+)\..*$/, '$1');
+
+function optCard(o, owner, mine, loose) {
+  if (o.state === 'pruned') {
+    return `<div class="card opt pruned" title="${esc(o.cat)}"><span class="id">${o.id}<span class="cat cat-${o.cat}">${esc(o.cat)}</span></span><span class="ti">${esc(o.name)}</span><span class="why">${esc(o.reason)}</span></div>`;
+  }
+  const b = owner[o.id];
+  if (!b) {
+    const inc = loose[o.id];
+    const body = `<span class="id">${o.id}${o.target ? `<span class="tg" title="${t('target')}">◎</span>` : ''}</span><span class="ti">${esc(o.name)}</span>${o.desc ? `<span class="de">${esc(o.desc)}</span>` : ''}${o.strategy ? `<span class="cx">${esc(o.strategy)}</span>` : ''}`;
+    return inc
+      ? `<a class="card opt other c-${incClass(inc)}" href="#/inc/${inc.key}">${body}<span class="bt"><u>Inc ${inc.n}</u></span></a>`
+      : `<div class="card opt c-back">${body}<span class="bt">${t('untakenTag')}</span></div>`;
+  }
+  const isMine = mine && b === mine;
+  const inner = `<span class="id">${o.id}${o.target ? `<span class="tg" title="${t('target')}">◎</span>` : ''}${isMine ? '<span class="star">★</span>' : ''}</span>`
+    + `<span class="ti">${esc(o.name)}</span>${o.desc ? `<span class="de">${esc(o.desc)}</span>` : ''}${o.strategy ? `<span class="cx">${esc(o.strategy)}</span>` : ''}`
+    + (isMine ? '' : `<span class="bt"><u>${b.id}</u> · ${incTag(b)}</span>`);
+  return isMine
+    ? `<div class="card opt mine c-${cardState(b)}">${inner}</div>`
+    : `<a class="card opt other c-${cardState(b)}" href="#/bite/${b.key}" title="${esc(b.id + ' · ' + b.title)}">${inner}</a>`;
+}
+function layers(slice, steps, mine) {
+  const owner = biteOfOpt[slice.nn], loose = incOfOpt[slice.nn];
+  const N = Math.max(1, ...steps.map((s) => s.options.length));
+  let h = `<div class="layers lz${ui.lz}${ui.hidePruned ? ' hide-pruned' : ''}" style="--n:${N}">`;
+  let last = null;
+  steps.forEach((s) => {
+    if (s.task !== last) { last = s.task; h += `<div class="ut-sep">${esc(taskById[s.task] ? taskById[s.task].name : '—')}</div>`; }
+    h += `<div class="lrow"><div class="llab">${s.kind ? `<span class="kd ${KIND[s.kind] || ''}">${esc(s.kind)}</span>` : ''}<b>${esc(s.name)}</b><small>${s.f}-S${s.n}</small></div>`;
+    s.options.forEach((o) => { h += optCard(o, owner, mine, loose); });
+    h += `</div>`;
+  });
+  return h + `</div>`;
+}
+const layerBar = (withMine) => `<div class="lbar"><label><input type="checkbox" id="hp" ${ui.hidePruned ? 'checked' : ''}> ${t('hidePruned')}</label>`
+  + `<span class="tool">${t('zoom')} <button data-lz="-1">−</button><b id="lzl">${LZ[ui.lz]}</b><button data-lz="1">+</button></span>`
+  + `<span class="legend">${withMine ? `<span><i class="sw-mine"></i>${t('thisBite')}</span>` : ''}<span><i class="lg-done"></i>${t('done')}</span><span><i class="lg-build"></i>${t('building')}</span><span><i class="lg-planned"></i>${t('planned')}</span><span><i class="lg-plan"></i>${t('proposed')}</span><span><i class="lg-back"></i>${t('back')}</span><span><i class="lg-pruned"></i>${t('pruned')}</span><span><b class="tg">◎</b> ${t('target')}</span></span></div>`;
+const wireBar = () => {
+  const hp = $('#hp');
+  if (hp) hp.onchange = () => { ui.hidePruned = hp.checked; document.querySelectorAll('.layers').forEach((l) => l.classList.toggle('hide-pruned', hp.checked)); save(); };
+  document.querySelectorAll('[data-lz]').forEach((e) => e.addEventListener('click', () => {
+    ui.lz = Math.max(1, Math.min(4, ui.lz + +e.dataset.lz)); save();
+    document.querySelectorAll('.layers').forEach((l) => { l.className = l.className.replace(/\blz\d\b/, `lz${ui.lz}`); });
+    const l = $('#lzl'); if (l) l.textContent = LZ[ui.lz];
+  }));
+};
+const countOpts = (steps, owner, mine) => {
+  let m = 0, o = 0, p = 0;
+  steps.forEach((s) => s.options.forEach((x) => { if (x.state === 'pruned') p++; else if (mine && owner[x.id] === mine) m++; else o++; }));
+  return [m, o, p];
+};
+
 function viewBite(key) {
+  const b = biteByKey[key]; if (!b) return notFound();
+  const s = sliceByNn[b.slice];
+  const keys = new Set(b.options.map((o) => stepKeyOf(o.id)));
+  const steps = (s.trace || []).filter((x) => keys.has(`${x.f}-${x.n}`));
+  if (!steps.length) return viewBiteFlat(key); // slices cut before the steps were written down: the plain list
+  const tasks = [b.anchor, ...b.others].filter(Boolean);
+  const [m, o, p] = countOpts(steps, biteOfOpt[s.nn], b);
+  $('#app').innerHTML = `<div class="page wide">${crumbs(sliceLabel(s), `Bite ${b.id}`)}
+  <h1>${b.id} · ${esc(b.title)}</h1>
+  <div class="chips"><span class="chip pr-${b.priority}" style="${b.priority === 'must-have' ? 'background:var(--ink);color:#fff' : ''}">${esc(b.priority === 'deferred' && b.reason ? `deferred: ${b.reason}` : b.priority)}</span>
+  ${b.stateInc ? incChip(b.stateInc) : `<span class="pill p-open">${t('notTaken')}</span>`}${chipF(b.feature)}<span class="chip">${t('stepsN', steps.length)}</span></div>
+  ${layerBar(true)}
+  <div class="bocata-wrap"><div class="bocata">
+    <div class="bread top"><div class="in">${b.value ? `<div class="ol">${t('top')}</div><p>${esc(b.value)}</p>` : ''}
+      ${b.dependsOn ? `<div class="ol">${t('dependsOn')}</div><p>${esc(b.dependsOn)}</p>` : ''}
+      <div class="ol">${t('userTasks')}</div><div class="chips">${tasks.map(chipUT).join('')}</div></div></div>
+    ${layers(s, steps, b)}
+    <div class="bread bot"><div class="in"><div class="ol">${t('bottom')}</div><p>${b.check ? esc(b.check) : t('skelCheck')}</p></div></div>
+  </div></div>
+  <div class="sumline">${t('layersSum', m, o, p)}</div>
+  ${src(b.source)}</div>`;
+  wireBar();
+}
+function utLayers(id) {
+  let live = 0, pruned = 0;
+  const parts = D.slices.map((s) => {
+    const steps = (s.trace || []).filter((x) => x.task === id);
+    if (!steps.length) return '';
+    const [m, o, p] = countOpts(steps, biteOfOpt[s.nn], null);
+    live += m + o; pruned += p;
+    return `${D.slices.length > 1 ? `<p class="muted" style="margin:14px 0 0">${sliceLabel(s)}</p>` : ''}<div class="bocata-wrap"><div class="bocata">${layers(s, steps, null)}</div></div>`;
+  }).join('');
+  if (!parts) return '';
+  return `<h2>${t('utLayersTitle')}</h2><p class="muted" style="margin:0">${t('utHint')}</p>${layerBar(false)}${parts}<div class="sumline">${t('utSum', live, pruned)}</div>`;
+}
+
+function viewBiteFlat(key) {
   const b = biteByKey[key]; if (!b) return notFound();
   const s = sliceByNn[b.slice];
   const tasks = [b.anchor, ...b.others].filter(Boolean);
@@ -389,12 +550,13 @@ function viewUT(id) {
     const opts = s.incs.reduce((a, i) => a + i.options.filter((o) => o.task === id).length, 0);
     return { s, bs, incs, opts };
   });
-  $('#app').innerHTML = `<div class="page">${crumbs(`<a href="#/feature/${f.code}">${f.code} ${esc(f.name)}</a>`, 'User Task')}
+  $('#app').innerHTML = `<div class="page wide">${crumbs(`<a href="#/feature/${f.code}">${f.code} ${esc(f.name)}</a>`, 'User Task')}
   <h1>${esc(x.name)}</h1><div class="chips">${chipF(f.code)}</div>
   ${x.desc ? `<p>${esc(x.desc)}</p>` : ''}
   <h2>${t('covered')}</h2>
   <table class="tbl"><tr><th>${t('thSlice')}</th><th>${t('thIncs')}</th><th>${t('thBites')}</th><th>${t('thOpts')}</th></tr>
   ${rows.map((r) => `<tr><td>${t('slice')} ${pad2(r.s.nn)}</td><td class="chips">${r.incs.map(incChip).join('') || '<span class="muted">—</span>'}</td><td>${r.bs.length ? `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr))">${r.bs.map(miniCard).join('')}</div>` : '<span class="muted">—</span>'}</td><td>${r.opts || '—'}</td></tr>`).join('')}</table>
+  ${utLayers(id)}
   ${src('features.md', t('desc'))}</div>`;
 }
 function viewFeature(code) {

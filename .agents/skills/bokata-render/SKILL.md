@@ -40,8 +40,16 @@ One file, no server: open it in a browser. Routes are in the URL hash.
   proposed, untaken).
 - **Increment** (`#/inc/<slice>-<n>`) — "when it is done" (the outcome), what becomes possible, bites,
   what is pending, the unknowns and, folded, the full detail of its `inc-<n>.md` (rules, Gherkin).
-- **Bite** (`#/bite/<slice>-<id>`), **User Task** (`#/ut/<id>`: where it is covered in every slice) and
-  **Feature** (`#/feature/<code>`).
+- **Bite** (`#/bite/<slice>-<id>`) — a bite is eaten across layers: each **Step it touches is a row**
+  (titled with its layer: Logic, UI, Integration, Data) and **every option of that Step is a card**, aligned
+  in columns by option number. Cards say which bite took the option (★ this bite; any other bite or increment
+  keeps its state colour and links to it), which were **pruned** (hatched, with the reason and its category),
+  and which is the Step's target (◎). Between two slices of bread: what the user gets and its dependencies
+  above, how it is checked below. Zoom L · M · S · XS sets the card width; "Hide pruned" hides the cut ones.
+  A slice cut before Steps were written down falls back to the plain list of options.
+- **User Task** (`#/ut/<id>`) — where it is covered in every slice, and **all the options of each of its
+  Steps together**, coloured by the bite that takes them (the place where bites will be chosen).
+- **Feature** (`#/feature/<code>`).
 
 ## What it reads
 
@@ -49,7 +57,8 @@ One file, no server: open it in a browser. Routes are in the URL hash.
 |---|---|
 | `features.md` | `#### Feature: <name>` (+ `<!-- ID: … -->`) → header; `##### User Task: <name>` (+ `<!-- Task ID: … -->`) → one column each; `##### System Task …` → listed on the Feature page |
 | `slices/<nn>-<name>.md` | the index: `- Status: open \| done`; `### Inc <n> — <name>` with `Outcome:` and `Bites:`; `## Backlog`: the bite lines and the `### Proposed increments` table |
-| `slices/<nn>-<name>/slicing/F<k>.md` | `### User Task: <name>` and option lines `- F1-1.1 <name> — …` → which User Task each option (and so each bite) belongs to |
+| `slices/<nn>-<name>/slicing/F<k>.md` | `### User Task: <name>`, Step lines `- **S1 <name>** · UI — …` and option lines `- F1-1.1 <name> — <what changes> · <strategy> · … [→ Inc n] [→ target]` → which User Task and Step each option (and so each bite) belongs to, and what it says |
+| `slices/<nn>-<name>/pruned.md` | `- F1-1.0 <name> — \`obsolete\`: <reason>` → the cut options, drawn in their Step on the bite page |
 | `slices/<nn>-<name>/inc-<n>.md` | `- State: sliced \| planned \| done`, `Unknowns:`, the `Scenario:` lines, the `## Pending` list and the whole body for the Inc page |
 | `plan.md` | `## Slice <nn>` → `### Inc <n>` and their `- [ ]` / `- [x]` boxes → *planned / building*, progress and the "Next" banner |
 

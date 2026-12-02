@@ -192,6 +192,33 @@ export function parseFeatures(file) {
 
 const sectionName = (heading) => heading.split(/[\s—:]/)[0].toLowerCase();
 
+// An option line of slicing/F<k>.md:
+//   - F1-1.2 <name> — <what changes> · <strategy> · [covers R1 …] · [skeleton | deferred (…) · F1-a] [→ Inc n] [→ target]
+// Read from the end: the trailing "meta" pieces first, then the strategy, and what is left is the description.
+// (Older slices wrote "paquete F6-e → objetivo" for "F6-e → target": both are accepted.)
+const META = /^(?:covers\b.*|cubre\b.*|skeleton|esqueleto|deferred\b.*|(?:(?:paquete|package|bite)\s+)?(?:F\d+-(?:[a-z]+|[dw]\d+))?(?:\s*→\s*(?:Inc\s*\d+|target|objetivo))*)$/;
+export function optionTail(raw, id) {
+  const text = raw.replace(/^\s*-\s+/, '').slice(id.length).trim();
+  const dash = text.indexOf(' — ');
+  // with no " — " the line is just the name and its trailing pieces
+  const parts = (dash < 0 ? text : text.slice(dash + 3)).split(' · ').map((s) => s.trim());
+  const name = dash < 0 ? parts.shift() : text.slice(0, dash);
+  const keep = dash < 0 ? 0 : 1; // the description is never a strategy or a meta piece
+  let target = false;
+  // "<strategy> → Inc 1": the arrows may be glued to the last piece with no " · " before them
+  const glued = parts.length > keep && !META.test(parts[parts.length - 1]) && parts[parts.length - 1].match(/(?:\s*→\s*(?:Inc\s*\d+|target|objetivo))+\s*$/);
+  if (glued) {
+    if (/target|objetivo/.test(glued[0])) target = true;
+    parts[parts.length - 1] = parts[parts.length - 1].slice(0, glued.index);
+  }
+  while (parts.length > keep && META.test(parts[parts.length - 1])) {
+    if (/→\s*(?:target|objetivo)/.test(parts[parts.length - 1])) target = true;
+    parts.pop();
+  }
+  const strategy = parts.length > keep ? parts.pop() : '';
+  return { name: plain(name), desc: plain(parts.join(' · ')), strategy: plain(strategy), target };
+}
+
 export function parseSlice(file) {
   const base = path.basename(file, '.md');
   const fm = base.match(/^(\d+)-(.+)$/);
@@ -283,23 +310,40 @@ export function parseSlice(file) {
       }
     });
 
-  // ---- slicing/F<k>.md: the options and the User Task each belongs to ----
+  // ---- slicing/F<k>.md: the Steps, the options (with what they say) and the User Task each belongs to ----
+  slice.steps = new Map(); // "F1-3" -> { f, n, name, kind, desc, note, ut }
   const sdir = path.join(dir, 'slicing');
   if (fs.existsSync(sdir)) {
     for (const f of fs.readdirSync(sdir).filter((x) => x.endsWith('.md')).sort()) {
       const sfile = path.join(sdir, f);
+      const code = f.match(/^(F\d+)/)?.[1] || null;
       let currentUT = null;
       read(sfile)
         .split('\n')
         .forEach((raw, i) => {
           let m;
           if ((m = raw.match(/^#{2,5}\s+User Task(?:\s+[\d.]+)?:\s*(.+?)\s*$/))) currentUT = plain(m[1]);
-          else if ((m = raw.match(/^\s*-\s+(F\d+-\d+\.\d+)\s+(.+?)(?:\s+—\s|$)/))) {
+          else if (code && (m = raw.match(/^\s*-\s+\*\*S(\d+)\s+(.+?)\*\*(?:\s+·\s+([A-Za-z]+))?(?:\s+—\s+(.*))?$/))) {
+            const [desc, note] = (m[4] || '').split(' · note: ');
+            slice.steps.set(`${code}-${m[1]}`, { f: code, n: parseInt(m[1], 10), name: plain(m[2]), kind: m[3] || '', desc: plain(desc), note: plain(note || ''), ut: currentUT });
+          } else if ((m = raw.match(/^\s*-\s+(F\d+-\d+\.\d+)\s+(.+?)(?:\s+—\s|$)/))) {
             if (!currentUT) throw new RenderError(sfile, i + 1, `option ${m[1]} is not under a "### User Task:" heading`);
-            slice.options.set(m[1], { id: m[1], name: plain(m[2]), ut: currentUT, file: sfile, line: i + 1 });
+            slice.options.set(m[1], { id: m[1], ut: currentUT, file: sfile, line: i + 1, ...optionTail(raw, m[1]) });
           }
         });
     }
+  }
+
+  // ---- pruned.md: the options cut with a reason (they are gone from slicing/) ----
+  slice.pruned = [];
+  const pfile = path.join(dir, 'pruned.md');
+  if (fs.existsSync(pfile)) {
+    read(pfile)
+      .split('\n')
+      .forEach((raw, i) => {
+        const m = raw.match(/^\s*-\s+(F\d+-\d+\.\d+)\s+(.+?)\s+—\s+`(\w+)`:\s*(.*)$/);
+        if (m) slice.pruned.push({ id: m[1], name: plain(m[2]), cat: m[3], reason: m[4].trim(), file: pfile, line: i + 1 });
+      });
   }
 
   // ---- inc-<n>.md: State, Unknowns, scenarios, Pending and the body of each increment ----
@@ -403,6 +447,35 @@ export function buildModel(dir) {
       opt.task = taskOf(opt.feature, opt.ut);
       if (!opt.task) throw new RenderError(opt.file, opt.line, `User Task "${opt.ut}" is not a User Task of ${opt.feature} in features.md`);
     }
+    // the trace of the slice: its Steps in order, each with its live options and the ones pruned from it
+    const stepOf = (id) => id.replace(/\.\d+$/, '');
+    const trace = new Map();
+    const stepRec = (key, ut) => {
+      if (!trace.has(key)) {
+        const [f, n] = key.split('-');
+        const base = slice.steps.get(key) || { f, n: parseInt(n, 10), name: `Step ${n}`, kind: '', desc: '', note: '', ut };
+        const task = taskOf(f, base.ut);
+        if (!task && slice.steps.has(key)) issues.push({ file: slice.file, line: 0, text: `${slice.base}/slicing/${f}.md: Step S${n} is under User Task "${base.ut}", which is not a User Task of ${f} in features.md` });
+        trace.set(key, { ...base, task, options: [] });
+      }
+      return trace.get(key);
+    };
+    for (const key of slice.steps.keys()) stepRec(key);
+    for (const o of slice.options.values()) {
+      stepRec(stepOf(o.id), o.ut).options.push({ id: o.id, name: o.name, desc: o.desc, strategy: o.strategy, target: o.target, state: 'live' });
+    }
+    for (const p of slice.pruned) {
+      const st = trace.get(stepOf(p.id));
+      if (!st) {
+        if (slice.steps.size) issues.push({ file: p.file, line: p.line, text: `pruned option ${p.id} has no Step in ${slice.base}/slicing/` });
+        continue;
+      }
+      st.options.push({ id: p.id, name: p.name, cat: p.cat, reason: p.reason, state: 'pruned' });
+    }
+    const num = (id) => parseInt(id.match(/\.(\d+)$/)[1], 10);
+    for (const st of trace.values()) st.options.sort((a, b) => num(a.id) - num(b.id));
+    slice.trace = [...trace.values()].sort((a, b) => a.f.localeCompare(b.f, undefined, { numeric: true }) || a.n - b.n);
+
     const byId = new Map(slice.bites.map((b) => [b.id, b]));
     const optionOwner = new Map();
     for (const bite of slice.bites) {
@@ -512,7 +585,15 @@ function dataOf(model, lang, date) {
   };
   for (const s of slices) {
     const k = (id) => `${s.nn}-${id}`;
-    const sl = { nn: s.nn, name: sliceName(s.base), base: s.base, status: s.status, incs: [], bites: [] };
+    const sl = {
+      nn: s.nn,
+      name: sliceName(s.base),
+      base: s.base,
+      status: s.status,
+      incs: [],
+      bites: [],
+      trace: s.trace.map((st) => ({ f: st.f, n: st.n, name: st.name, kind: st.kind, desc: st.desc, note: st.note, task: st.task ? st.task.id : null, options: st.options }))
+    };
     for (const b of s.bites) {
       sl.bites.push({
         key: k(b.id),
