@@ -97,6 +97,9 @@ Initiative (pitch.md)
                 user — an Inc takes some, --next picks from the rest, and they stay while the slice lives)
 ```
 
+New to slicing? [The method](#the-method-vertical-slicing-iterative-and-incremental) explains why
+the levels are these and how a slice grows.
+
 The index is short on purpose, and nothing is said twice: an Inc's outcome and bites live in the
 index, its state and decisions in its own file, so `--next`, the plan and the executor read a few
 KB instead of the whole history, and Incs built in parallel worktrees never edit the same file.
@@ -124,6 +127,109 @@ leave in the index only each Inc's outcome and bites plus the Backlog. Drop the 
 built Incs and keep whatever is not in the code as `## Pending`. (`closed` is still read as `done`.)
 
 **Upgrading from 3.0.0-beta.3 or earlier:** the story map is now drawn by a script, not by an agent. Re-run `npx bokata@latest install`: it removes the generated `story-map-renderer` agent and the `render` model from `.bokata.json`. The first skill that touches the initiative, or `npx bokata render <docs>/<slug>`, redraws the board; if a slice file breaks the format, the script says which `file:line`.
+
+## The method: vertical slicing, iterative and incremental
+
+This section is the "why" behind the [hierarchy](#hierarchy). You do not need it to run the
+skills, but it is the quickest way to learn the practice bokata automates.
+
+### Vertical, not horizontal
+
+A **horizontal** split cuts by technical layer: first the database, then the API, then the screens.
+Nothing works until the last layer lands, and you learn nothing until then. A **vertical** slice
+cuts through every layer for a thin piece of behaviour, so each slice works end to end and can be
+shown, tested and corrected. Jeff Patton calls the first one a *release slice* of the story map
+and Alistair Cockburn a *walking skeleton*: the thinnest thing that really runs from the user's
+action to the stored result.
+
+### Iterative and incremental are two different moves
+
+They are often used as one word. They are not (Cockburn, *Using Both Incremental and Iterative
+Development*; Larman and Basili, *Iterative and Incremental Development: A Brief History*):
+
+| | Incremental | Iterative |
+|---|---|---|
+| Strategy | **Staging**: grow the product piece by piece, each piece finished | **Rework**: come back to something already built and improve it |
+| Question | "What do we add next?" | "What did we learn that makes us revisit it?" |
+| Patton's picture | Paint the Mona Lisa one finished square at a time | Sketch the whole Mona Lisa, then refine it in passes |
+| In bokata | `bokata-slice <nn> --next` adds an increment | Reopening a slice, or a new increment that takes a better option of a Step already built |
+
+Bokata has **no "iteration" level** on purpose. An iteration is a unit of *time* (a Sprint, a Shape
+Up cycle, XP's weekly cycle) and bokata plans *scope*. A time box can finish half an increment or
+three; mixing the two makes the plan depend on the calendar. Iterating is something you *do* to
+a slice, not a layer it contains.
+
+### The levels
+
+| Level | It answers | It is | Close relatives |
+|---|---|---|---|
+| **Initiative** | Why are we doing this, and what is out? | `pitch.md`: the shaped problem, the chosen approach, rabbit holes and no-gos | Shape Up pitch, epic |
+| **Feature** | What can the user achieve? | A goal split into User Tasks, with functional ACs (`features.md`) | Story map backbone (Patton) |
+| **Slice** | Which part of the map do we make work, end to end? | A horizontal cut over 1–4 Features; open until *you* say it is enough | Release slice (Patton), walking skeleton (Cockburn) |
+| **Increment** | What does the user see or do that is new? | A step that thickens the slice: Inc 1 is the skeleton, the rest add to it | Scrum Increment, minimum marketable feature |
+| **Bite** | What is the smallest worthwhile thing to pick? | A group of options of one or several Steps that make sense together (INVEST) | User story (Wake's INVEST), Adzic's hamburger layer choices |
+
+Read it top to bottom as **why → what for → where → in what order → which pieces**.
+
+### How a slice lives
+
+1. **A slice is the minimum that works.** Its Inc 1 is the thinnest version that goes end to end
+   (the walking skeleton): fake or hardcoded where that is cheaper, but the whole path runs.
+2. **Increments thicken the slice.** Each one adds something the user can see or use, made of one
+   bite or several. If a group of bites cannot be used or shown on its own, it is part of an
+   increment, not one.
+3. **Enough is a valid ending.** You will often stop with increments and bites left in the
+   backlog because the initiative does not need them. That is the appetite of Shape Up and
+   Patton's "build less, learn more". Nothing is lost: the untaken bites stay in the slice's
+   backlog and on the story map as dashed cards. `bokata-slice <nn> --done` records the decision.
+4. **You can go back.** If what you learn says an earlier slice needs more, set its `Status: open`
+   again and add increments with `--next`. Never open a second slice for the same Feature.
+5. **Another slice, another cut.** When the first slice works, the next one takes other Features
+   (or other Steps) and again starts with its own thin skeleton.
+
+### From Feature to code: where options, bites and ACs fit
+
+```
+Feature ─ User Tasks               what the user wants     functional ACs (a few Requirements)
+   └ Step                          one responsibility, one layer
+      └ Options  F1-2.1 … F1-2.n   3+ ways to do that Step, cheapest first (the explored space)
+           │  prune (obsolete, dominated, filler, contradicts), a target per Step
+           └ Bites  F1-a …         the survivors grouped, titled for the user (the backlog)
+                └ Increment        the bites you pick to build now
+                     └ concrete ACs (Gherkin) — written only when the Inc is picked
+                          └ plan steps → TDD commits → State: done
+```
+
+- **Options** are the wide part. A Step is explored with several strategies (Richard Lawrence's
+  story-splitting patterns, Gojko Adzic's hamburger method: layers are Steps, the choices in each
+  layer are options of rising quality) so the cheap ways are not missed.
+- **Pruning** narrows it, and every drop gets a reason, so you read a handful of bites and not a
+  hundred option IDs.
+- **ACs come in two depths.** *Functional* ACs describe the rule per Feature, before any slicing,
+  and never depend on an increment. *Concrete* ACs (Given/When/Then, edge cases, errors) are
+  written for **one increment** and only for what its options promise: a fake option gets
+  scenarios for what the user sees, not for the real thing. Writing them any earlier is waste
+  (you may never build that increment).
+- **Plan and code** only exist while an increment is in flight: the checklist is deleted when it is
+  done, because the tests and the code are the record.
+
+### Rules of thumb
+
+- If you cannot demo it, it is not an increment.
+- A bite belongs to one User Task. If it touches several, it is too big or badly grouped: split it
+  per User Task.
+- Prefer the cheapest option that still makes the path run, then thicken. Replace "later" with the
+  name of the bite that will do it.
+- Do not size in days. "Simplest" means fewest dependencies, least infrastructure, most reversible.
+- Do not write ACs for increments you have not picked.
+- Treat `done` as "enough for now", not "everything built".
+
+**Further reading.** Jeff Patton, *User Story Mapping* · Alistair Cockburn, *Using Both Incremental
+and Iterative Development* · Craig Larman and Victor Basili, *Iterative and Incremental Development:
+A Brief History* · Kent Beck, *Extreme Programming Explained* (2nd ed., weekly and quarterly
+cycles, incremental design) · Gojko Adzic, *Fifty Quick Ideas to Improve Your User Stories* and
+"Splitting User Stories — the hamburger method" · Richard Lawrence, *Patterns for Splitting User
+Stories* · Ryan Singer, *Shape Up* · Bill Wake, *INVEST in Good Stories*.
 
 ## Running the harness
 
