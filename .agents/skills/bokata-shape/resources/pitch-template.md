@@ -22,6 +22,9 @@ flowchart LR
 
 ### Approaches considered
 
+<!-- One line per approach. If they need more (a breadboard each, a sketch), keep that in an annex
+     and link it here: [approaches](approaches.md). Otherwise delete approaches.md. -->
+
 - **A — <name>** ← chosen: <why>
 - **B — <name>**: <why not>
 

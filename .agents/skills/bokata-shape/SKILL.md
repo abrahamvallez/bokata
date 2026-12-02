@@ -64,7 +64,9 @@ Sketch two or three approaches at the right altitude: concrete enough to judge, 
 to leave room for design. Follow [resources/breadboarding.md](resources/breadboarding.md):
 
 - every approach gets a **Mermaid breadboard** (places, affordances, connections);
-- add a **low-fi fat-marker sketch** (HTML) only when spatial layout is part of the decision.
+- add a **low-fi fat-marker sketch** (HTML) only when spatial layout is part of the decision;
+- keep them in `<docs>/<slug>/approaches.md` while you work: the narrowed problem, then one section
+  per approach with its breadboard (and a link to its sketch). Step 4 decides what becomes of it.
 
 ## 3. Trio pass over the approaches
 
@@ -100,6 +102,14 @@ resolved (write the decision), cut (out of scope) or declared a no-go.
 Write `<docs>/<slug>/pitch.md` from the template. No time estimates or appetite numbers:
 instead write one **ambition** line (for example "minimum a coach can use in a real match"
 or "fully polished"). It is the tie-breaker when choosing between two solutions.
+
+**What becomes of `approaches.md`.** The pitch keeps one line per approach (`### Approaches
+considered`: the chosen one and why, the others and why not) and the breadboard of the chosen one.
+- If those lines say it all, **delete `approaches.md`**: the pitch and the Discovery Context of
+  `bokata-slice` carry the decision.
+- If the approaches need more than a line each — a breadboard per approach, a sketch, a comparison
+  someone will want to reread — **keep it as an annex** and link it from `### Approaches considered`.
+  It is a record of what was weighed: no other bokata skill reads it, so nothing downstream pays for it.
 
 Self-review before you show it: no placeholders, no contradictions, every rabbit hole has an
 outcome, every no-go is explicit.
