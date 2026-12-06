@@ -392,3 +392,55 @@ test('check: what a hand edit of the proposed slices can break is reported with 
   edit(SLICE(same), '| Slice 2 — Real clips |', '| Slice 1 — Real clips |');
   assert.match(text(same), /Slice 1 appears twice in ### Proposed slices/);
 });
+
+// ——— an appetite that adopts what a done one left: bites and options moved, no skeleton ———
+
+test('an appetite that adopts the leftover of a done one renders on its own: its Slice 1 is not a skeleton and `built (…)` dependencies are plain text', async () => {
+  const { render, check } = await load();
+  const dir = copyFixture();
+  fs.rmSync(path.join(dir, 'plan.md'));
+  const one = path.join(dir, 'appetites', '01-skeleton.md');
+  edit(one, '- Status: open', '- Status: done');
+  edit(one, '| Slice 3 — Many notes | F1-b | The coach pins several notes | Only needs Slice 1 |\n', '');
+  edit(one, '  - ~**F1-b · Ana pins several notes on one clip** (nice-to-have) — F1-2.2 · depends on: Slice 1 · value: the review is complete · check: three notes show on the timeline\n', '');
+  edit(path.join(dir, 'appetites', '01-skeleton', 'slicing', 'F1.md'), '  - F1-2.2 Pin many notes — any number of notes · Zero/One/Many · F1-b\n', '');
+
+  fs.mkdirSync(path.join(dir, 'appetites', '02-more-notes', 'slicing'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'appetites', '02-more-notes.md'), `# Appetite 02 — More notes
+
+- Initiative: [Clip Coach](../pitch.md) · Features: F1 Coach reviews a clip
+- Adopts: [01-skeleton](01-skeleton.md)
+- Appetite: the coach can pin as many notes as the review needs
+- Status: open
+
+## Slices
+
+## Backlog
+
+### Proposed slices
+
+| Slice | Bites | What the user gains | Why this order |
+|---|---|---|---|
+| Slice 1 — Many notes | F1-b | The coach pins several notes | builds on 01 · leaves open: can the timeline hold 50 notes? |
+
+### F1 — Coach reviews a clip
+
+- **[Mark a moment]**
+  - ~**F1-b · Ana pins several notes on one clip** (nice-to-have) — F1-2.2 · depends on: built (01-skeleton · Slice 1) · value: the review is complete · check: three notes show on the timeline
+
+## Files
+
+- Slicing: [F1](02-more-notes/slicing/F1.md)
+`);
+  fs.writeFileSync(path.join(dir, 'appetites', '02-more-notes', 'slicing', 'F1.md'), `### User Task: Mark a moment
+- **S2 Pin Note** · UI — a note on the timeline · note: built in 01-skeleton (F1-2.1 → Slice 1)
+  - F1-2.2 Pin many notes — any number of notes · Zero/One/Many · F1-b
+  - strategies: Zero/One/Many
+`);
+  assert.deepStrictEqual(check(dir).problems, []);
+  const d = dataOf(render(dir, { date: '2026-12-06' }).html);
+  assert.deepStrictEqual(d.appetites.map((s) => [s.nn, s.status]), [[1, 'done'], [2, 'open']]);
+  const second = d.appetites[1];
+  assert.deepStrictEqual(second.slices.map((i) => [i.n, i.state, i.proposed]), [[1, 'proposed', true]]);
+  assert.deepStrictEqual(second.bites.map((b) => b.id), ['F1-b']);
+});

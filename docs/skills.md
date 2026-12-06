@@ -193,19 +193,20 @@ Output: `features.md` (and the story map). Only for **L** initiatives.
 **Takes an appetite — a sentence about what you want for now, and the Features (usually 1–4) that deliver it — cuts it into the smallest end-to-end pieces
 and proposes the order to build them.** It **specifies nothing**. Output: the appetite index and its folder.
 
-**Calls:** `bokata-slice ["<appetite>"] [<features…>]` creates an appetite (with no argument it proposes two or three example appetites to pick from) · `bokata-slice <nn> --check` validates
+**Calls:** `bokata-slice ["<appetite>"] [<features…>]` creates an appetite (with no argument it proposes two or three example appetites to pick from) · `bokata-slice ["<appetite>"] --from <nn>` creates one that adopts the leftover of a done appetite · `bokata-slice <nn> --check` validates
 your hand edits · `bokata-slice <nn> --done` closes the appetite.
 
 **One run, one appetite.** `bokata-slice` never creates several appetites at once and you never create
 one by hand. Each run takes the appetite you state or pick, and the Features that deliver it (1–4 is a suggestion, not a limit), numbers
-the appetite after the existing ones (`01`, `02`…) and refuses a Feature that already has an appetite. To
-slice the rest of the initiative you run it again with other Features. In single mode (one pitch,
-one Feature) there is exactly one appetite, and it grows through slices.
+the appetite after the existing ones (`01`, `02`…) and refuses a Feature that has another *open* appetite. To
+slice the rest of the initiative you run it again with other Features, or with `--from <nn>` to
+continue what a done appetite left. In single mode (one pitch, one Feature) you work with one
+appetite at a time, and it grows through slices.
 
 **Two modes.** *Trio mode* (a `features.md` written by `bokata-feature-map`): the three Trio
 subagents review. *Single mode* (only a pitch, or `features.md` with `<!-- Mode: single -->`):
 the pitch is the one Feature, bokata proposes 3–6 User Tasks for you to confirm, and the Trio
-lenses run as separate passes in the main thread. A Feature belongs to exactly one appetite.
+lenses run as separate passes in the main thread. A Feature has at most one open appetite; a done one can be continued by adopting its leftover.
 
 ### How it works
 
@@ -308,8 +309,9 @@ skill reads a few KB instead of the whole history.
 Only when you ask: nothing closes an appetite by itself. First a **sweep** lists what is still open
 (a slice not done, unchecked plan steps, `Pending` items, proposed slices never
 specified) and asks whether to go on. Then it sets `Status: done`, records which bites stay in
-the backlog and updates `features.md`. The backlog and the proposals stay: reopening the appetite
-(`Status: open`) and running `bokata-spec` is the way to build more of the same Features.
+the backlog and updates `features.md`. The backlog and the proposals stay as what the appetite left. A done appetite is not reopened:
+to build more, `bokata-slice "<appetite>" --from <nn>` creates a **new** appetite that adopts the
+leftover (untaken bites, their trace, what was pruned); the bites you leave out stay in the old one.
 
 ---
 

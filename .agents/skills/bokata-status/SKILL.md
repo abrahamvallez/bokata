@@ -53,7 +53,7 @@ Rules:
   without an appetite → done. A `features.md` carrying `<!-- Mode: single -->` was written by
   `bokata-slice` in single mode, not by a feature map: it never makes the phase "mapped".
 - One block per appetite, open appetites first; done appetites get one line (`Appetite <nn> done —
-  <k> bites left`). **Backlog** is the appetite's `## Backlog` section: its bites that no `Slice` has taken
+  <k> bites left`, and `adopted by <mm>` once a later appetite took them). **Backlog** is the appetite's `## Backlog` section: its bites that no `Slice` has taken
   (`must-have` ones counted separately; `~nice-to-have` and deferred are the rest).
   Which Features have an appetite comes from their `**Appetite:**` lines in `features.md`. In single
   mode the `Features:` line is `Features: 1 (single mode)`.

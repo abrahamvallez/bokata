@@ -74,7 +74,9 @@ the constitution. **Do not read the Gherkin of the Slices already built.**
      set. Offer to add the missing bite, or to continue and flag it in `Unknowns`;
    - a `deferred` bite cannot be taken as it is: ask whether its reason still holds; if not,
      reclassify it (and split it if it is big) before taking it.
-2. **Slice 1 is the Walking Skeleton.** Its bites are the skeleton bites (`F<n>-w<k>`, `(skeleton)`).
+2. **Slice 1 is the Walking Skeleton**, unless the index has an `Adopts:` line: an appetite that
+   continues another has its skeleton already built, so its Slice 1 is just the next bites, and
+   `built (<nn> · …)` in a `depends on` counts as met. Its bites are the skeleton bites (`F<n>-w<k>`, `(skeleton)`).
    It should cover **every User Task of the appetite's Features** (a strong suggestion): if the table
    or your edits left one out, say so and check it is listed under `Left out of the skeleton:` with a
    reason; if it is not, ask for one. Every part must be functional on its own: an option with no visible effect alone
@@ -223,7 +225,7 @@ Once approved:
 ## Step 7: Verify & Summarize
 
 - [ ] The bites exist, are not taken by another Slice, and their dependencies are met or flagged
-- [ ] Slice 1 covers every User Task of the appetite's Features as skeleton bites, or each one left out has its reason
+- [ ] Slice 1 covers every User Task of the appetite's Features as skeleton bites, or each one left out has its reason (an adopting appetite has no skeleton)
 - [ ] The re-prune deleted only options no Slice took, each listed in `pruned.md` with its reason
 - [ ] Concrete ACs exist only for this slice, in full Gherkin with concrete data, and the owner approved them
 - [ ] `slice-<n>.md` says `State: specified`; the index lists the Slice, its bites say `→ Slice <n>`, and no

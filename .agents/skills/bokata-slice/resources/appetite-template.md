@@ -14,6 +14,7 @@
 # Appetite <nn> — <name>
 
 - Initiative: [<initiative>](../pitch.md) · Features: F1 <name>, F2 <name>
+- Adopts: [<nn>-<name>](<nn>-<name>.md)      <!-- only when this appetite continues the leftover of a done one (`bokata-slice --from <nn>`); delete otherwise -->
 - Appetite: <one or two sentences, in user language: what you want to have when this is enough — the end-to-end flow, and where you stop. `must-have` means the appetite is not satisfied without it; `--done` compares against this line>
 - Rabbit holes that touch it: <from the pitch, or "none">
 - Status: open | done                 <!-- set by the user: `bokata-slice <nn> --done`; a done appetite shows every Slice as done -->

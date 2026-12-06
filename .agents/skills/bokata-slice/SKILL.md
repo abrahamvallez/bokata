@@ -55,8 +55,8 @@ A new appetite has **no `slice-<n>.md` and an empty `## Slices`**: its slices ar
 - **The backlog is a plan, not an index.** Options are explored widely, then the slicer prunes
   what is obsolete, dominated or filler (each with a reason) and groups the rest into bites.
   Nobody reads loose option IDs.
-- **A Feature belongs to exactly one appetite.** If another appetite needs it, that appetite lists it as
-  a dependency.
+- **A Feature has at most one open appetite.** If another appetite needs it, that appetite lists it as a
+  dependency. When an appetite is `done`, a **new** appetite can adopt its leftover ([Adopt](#adopt---from-nn-continue-what-a-done-appetite-left)); a done appetite is never reopened.
 - **No specs here.** Concrete ACs are written just in time by `bokata-spec`, only for the slice
   it specifies. Functional ACs stay in `features.md`.
 - **No time estimates.** Never write a duration.
@@ -86,6 +86,7 @@ Read `.bokata.json` at the project root if it exists. Defaults:
 | Call | Does |
 |------|------|
 | `bokata-slice ["<appetite>"] [<features…>]` | **New appetite**: Steps 1–5 below. The appetite is a sentence (what you want to have for now); with none, it proposes some. It ends with a proposal; it specifies nothing |
+| `bokata-slice ["<appetite>"] --from <nn>` | **New appetite that adopts the leftover** of the done appetite `<nn>` — see [Adopt](#adopt---from-nn-continue-what-a-done-appetite-left) |
 | `bokata-slice <nn> --check` | Validate the appetite and the initiative's markdown (runs the render script's `--check`) |
 | `bokata-slice <nn> --done` | Mark the appetite **done** — see [Done](#done---done) |
 
@@ -132,8 +133,9 @@ order) and never change. Option IDs build on them: `F2-3.1` = Feature 2, Step 3,
    practice that is often what it takes for a flow that already gives value, and some Feature's
    thinnest path is not to do it, so leave it out. More than four is allowed; say that it is
    probably two appetites, and let the user decide. For the first appetite, recommend the group that
-   makes the journey usable end to end. A Feature that already has an appetite cannot be picked
-   again — offer `bokata-spec` on that appetite instead.
+   makes the journey usable end to end. A Feature with an **open** appetite cannot be picked
+   again — offer `bokata-spec` on that appetite instead. A Feature whose appetites are all `done` is
+   free: if one of them left bites, offer to adopt them (`--from`, see [Adopt](#adopt---from-nn-continue-what-a-done-appetite-left)) before slicing the Feature anew.
 4. Number the new appetite (`01`, `02`, … after the existing ones) and `mkdir -p
    <docs>/<initiative-slug>/appetites/<nn>-wip/work`. This **work folder** holds the discovery and the
    slicers' output while the appetite is being made; Step 4 turns it into the final layout and deletes it.
@@ -422,6 +424,54 @@ its rules, its concrete ACs and your approval. Then `bokata-plan`.
 
 ---
 
+## Adopt (`--from <nn>`): continue what a done appetite left
+
+A `done` appetite means *enough*, not *complete*: it usually leaves bites untaken. To go on, do **not**
+reopen it: make a **new appetite that adopts the leftover**. The built Slices stay as history; the new
+appetite has its own sentence, its own cut line and its own Slice numbers, starting at 1.
+
+**The leftover** of a `done` appetite is the bites of its `## Backlog` with no `→ Slice n` (`must-have`,
+`~nice-to-have` and `deferred`), the options of those bites in `slicing/F<k>.md`, and its `pruned.md`.
+
+`bokata-slice "<appetite>" --from <nn>` runs it. With no argument and no `--from`, if a done appetite
+has leftover, offer *"Continue <nn>-<name>: <k> bites left (<m> must-have): <first titles>"* among the
+example appetites of Step 1. Refuse an appetite that is still `open` (use `bokata-spec` on it, or
+`--done` first) and a Feature that has another open appetite.
+
+1. **Show the leftover**, grouped by Feature and User Task, `must-have` first, deferred last, with what
+   the done appetite built (its Slices' outcomes). Get the appetite sentence as in Step 1, now
+   *from the leftover*: "what do you want to have **now**?", with the cut line drawn over the bites.
+   Recommend the bites that serve the sentence; the user picks. **The bites not picked stay in the
+   source appetite's Backlog**, still adoptable later. A `deferred` bite: ask whether its reason
+   still holds, as `bokata-spec` does.
+2. **Number and name the new appetite** (as Step 1), `mkdir -p appetites/<mm>-wip/work`.
+3. **Move, do not copy** (an option or a bite lives in one place):
+   - the picked **bite lines** go to the new index's `## Backlog`, same IDs and same lines. A
+     `depends on` that named something the source built (`Slice 1`, a taken bite) becomes
+     `built (<nn> · Slice <n>)`; one that names a source bite not picked: ask to add it, or flag it;
+   - their **options** go to the new `slicing/F<k>.md`: the User Task headings and every Step line
+     of the source trace come along (Step, layer, target), but only the picked options. A Step whose
+     options were built gets `· note: built in <nn> (F1-2.1 → Slice 1)`. The moved options leave the
+     source's `slicing/F<k>.md`;
+   - the source's `pruned.md` lines for those Features are **copied** to the new `pruned.md` (the
+     pruned options are not live, and the Trio may restore one);
+   - `context.md`: a Discovery Context for the new appetite — the sentence, what was built,
+     `Adopted from <nn>-<name>` (a link to its index), plus anything the user adds — and a link to the
+     source's `context.md` for the layer and constraint decisions, which are not copied;
+   - in the **source** appetite's `context.md` `## Notes`: `Leftover adopted by <mm>-<name>: <bite IDs>`.
+4. **Review.** There is no slicer wave: the leftover is already sliced and pruned. Run **Wave 2 of Step 3c**
+   (the Trio, paths only) with one more line: *"This appetite adopts what <nn> left; what <nn> built is
+   in its `slice-<n>.md` files. Do the picked bites still make sense after what was built, and does
+   their order serve the `Appetite:` sentence?"* Then Step 3d. The gate of 3b is only mechanical here:
+   every picked option is in exactly one bite, every bite has its fields, no dependency cycle. A
+   missing option gets the next free ID **across both appetites' traces**.
+5. **Roadmap.** Write `### Proposed slices` from the picked bites as in 3e, but **with no skeleton
+   row**: the skeleton is already built, so `Slice 1` is simply the first bites to build now, and
+   "Why this order" says what it builds on and what it leaves open.
+6. Write the index (Step 4) with an `Adopts:` line in its header, set the `**Appetite:**` line of each
+   Feature (`→ <mm>-<name> · … · earlier: <nn>-<name> done`), run the `bokata-render` script, and
+   print the summary of Step 5 with `Adopts:` and the bites left in the source.
+
 ## Done (`--done`)
 
 Only when the user asks — nothing marks an appetite done by itself. First **sweep**: read every
@@ -435,8 +485,8 @@ the closing note. Ask whether to go on. Then set `Status: done` in the index hea
 add a closing line to the `## Notes` of `context.md` (what is built, which bites stay in the backlog),
 delete this appetite's section from `plan.md` if it still has one, update the `**Appetite:**` lines in
 `features.md` with `· done`, and run the `bokata-render` script. The backlog and the proposed
-slices stay in the index; to build more of these Features later, the user reopens this appetite
-(`Status: open`) and runs `bokata-spec` — never a new appetite for the same Feature. A done *appetite* is not
+slices stay in the index, as what the appetite left. To build more of these Features later, a **new**
+appetite adopts that leftover (`bokata-slice "<appetite>" --from <nn>`); a done appetite is not reopened. A done *appetite* is not
 a done *slice*: the `State: done` of a Slice is set by the executor, and a done appetite renders all
 its Slices as done.
 

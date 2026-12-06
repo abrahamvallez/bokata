@@ -112,7 +112,7 @@ bands, bites are the cards.
   Backlog   ──   [e]       [f]                             untaken bites: stopping here is fine
 ```
 
-A feature belongs to one appetite only, and `bokata-slice` creates **one appetite per run**: you
+A feature has one *open* appetite at a time, and `bokata-slice` creates **one appetite per run**: you
 say what you want for now (or let it propose some) and pick the Features that deliver it — usually 1–4 — and run it again for the next one. What grows
 inside an appetite are its *slices*, not more appetites. Nothing is built, and no detailed AC
 written, until you pick a slice.
@@ -193,8 +193,10 @@ not a layer it contains.
    is the spirit of Shape Up's appetite, without its clock, and of Patton's "minimize output,
    maximize outcome and impact". Nothing is lost: the untaken bites stay in the backlog and on
    the story map as dashed cards.
-4. **You can go back.** If what you learn says an appetite needs more, set it `Status: open`
-   again and specify more slices. Never open a second appetite for the same Feature.
+4. **You can go on, without going back.** If what you learn says you need more, a **new** appetite
+   adopts what the done one left (`bokata-slice "<appetite>" --from <nn>`): the untaken bites, their
+   trace and what was pruned. The built slices stay as history, and the new appetite has its own
+   sentence and its own cut line.
 5. **Another appetite, another cut.** When the first one works, the next one takes other Features
    and starts with its own thin skeleton.
 

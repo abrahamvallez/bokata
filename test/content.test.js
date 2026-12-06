@@ -295,3 +295,21 @@ test('an appetite is a sentence; 1–4 Features and full Slice 1 coverage are su
   const bites = fs.readFileSync(path.join(ROOT, '.agents', 'skills', 'bokata-feature-slicer', 'resources', 'phase-4-bites.md'), 'utf8');
   assert.match(bites, /not satisfied without it/);
 });
+
+test('a done appetite is not reopened: a new appetite adopts its leftover (--from), and a Feature has at most one open appetite', () => {
+  const slice = skillText('bokata-slice');
+  assert.match(slice, /--from <nn>/);
+  assert.match(slice, /## Adopt/);
+  assert.match(slice, /Move, do not copy/);
+  assert.match(slice, /at most one open appetite/);
+  assert.doesNotMatch(slice, /exactly one appetite/);
+  assert.doesNotMatch(slice, /never a new appetite for the same Feature/);
+  for (const f of ['README.md', 'docs/skills.md']) {
+    const text = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    assert.doesNotMatch(text, /Never open a second appetite for the same Feature|belongs to exactly one appetite/, f);
+    assert.match(text, /--from <nn>/, f);
+  }
+  assert.match(skillText('bokata-spec'), /`Adopts:` line/);
+  const template = fs.readFileSync(path.join(ROOT, '.agents', 'skills', 'bokata-slice', 'resources', 'appetite-template.md'), 'utf8');
+  assert.match(template, /Adopts:/);
+});
