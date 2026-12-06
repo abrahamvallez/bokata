@@ -439,7 +439,7 @@ example appetites of Step 1. Refuse an appetite that is still `open` (use `bokat
 `--done` first) and a Feature that has another open appetite.
 
 1. **Show the leftover**, grouped by Feature and User Task, `must-have` first, deferred last, with what
-   the done appetite built (its Slices' outcomes). Get the appetite sentence as in Step 1, now
+   the done appetite built (its Slices' outcomes) and what it learned (the `## Learned` entries of its `slice-<n>.md`, with the leftover bites they affect). Get the appetite sentence as in Step 1, now
    *from the leftover*: "what do you want to have **now**?", with the cut line drawn over the bites.
    Recommend the bites that serve the sentence; the user picks. **The bites not picked stay in the
    source appetite's Backlog**, still adoptable later. A `deferred` bite: ask whether its reason

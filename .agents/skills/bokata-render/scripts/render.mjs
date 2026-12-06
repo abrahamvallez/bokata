@@ -29,6 +29,9 @@ const OPTION_ID = /F\d+-\d+\.\d+/g;
 // Bite IDs: letters per Feature (F1-a, F1-ab), d<n> for deferred, w<n> for the skeleton bites of Slice 1.
 const BITE_ID = /\bF\d+-(?:[a-z]+|[dw]\d+)\b/g;
 const PRIORITIES = ['skeleton', 'must-have', 'nice-to-have', 'deferred'];
+// What a slice's optional `## Learned` entries may be tagged with, and the IDs their `Affects:` line may name.
+const LEARNED_KINDS = ['technical', 'user', 'business', 'uncertainty'];
+const BITE_ID_OR_OPTION = /\bF\d+-(?:[a-z]+|[dw]\d+|\d+\.\d+)\b/g;
 // An slice is proposed (a row of `### Proposed slices`, no file) until bokata-spec specifies it:
 // then its slice-<n>.md says specified, bokata-plan sets planned, the executor sets done. (Older appetites say
 // `sliced` for what is now `specified`.)
@@ -358,6 +361,7 @@ export function parseAppetite(file) {
     sliceRec.stateLine = 0;
     sliceRec.scenarios = [];
     sliceRec.pending = [];
+    sliceRec.learned = []; // { kind, text, affects: [ids] | null, line, file }
     sliceRec.unknowns = '';
     sliceRec.body = [];
     if (!sliceRec.detailFile) continue;
@@ -376,6 +380,15 @@ export function parseAppetite(file) {
       if (i < 12 && (m = raw.match(/^-\s*Unknowns:\s*(.*)$/))) sliceRec.unknowns = m[1].trim();
       if ((m = raw.match(/^\s*Scenario(?: Outline)?:\s*(.+?)\s*$/))) sliceRec.scenarios.push(m[1]);
       if (sec === 'pending' && !fenced && (m = raw.match(/^\s*-\s+(.*)$/))) sliceRec.pending.push(plain(m[1]));
+      // ## Learned: "- <technical|user|business|uncertainty>: <what>" then "Affects: <bite or option IDs | none>"
+      if (sec === 'learned' && !fenced) {
+        if ((m = raw.match(/^-\s+([A-Za-z]+)\s*:\s*(.*)$/))) sliceRec.learned.push({ kind: m[1].toLowerCase(), text: plain(m[2]), affects: null, line: i + 1, file: ifile });
+        else if ((m = raw.match(/^\s*(?:-\s+)?Affects:\s*(.*)$/i)) && sliceRec.learned.length) {
+          const last = sliceRec.learned[sliceRec.learned.length - 1];
+          last.affects = /^none\b/i.test(m[1].trim()) ? [] : m[1].match(BITE_ID_OR_OPTION) || [];
+          last.affectsLine = i + 1;
+        }
+      }
     });
   }
   return appetite;
@@ -578,6 +591,22 @@ export function buildModel(dir) {
       slice.taskIds = [...ids];
     }
   }
+  // ---- ## Learned: a known kind, an Affects: line, and Affects IDs that name something of the initiative ----
+  const known = new Set();
+  for (const a of appetites) {
+    for (const b of a.bites) known.add(b.id);
+    for (const id of a.options.keys()) known.add(id);
+    for (const p of a.pruned) known.add(p.id);
+  }
+  for (const a of appetites) {
+    for (const slice of a.slices) {
+      for (const l of slice.learned || []) {
+        if (!LEARNED_KINDS.includes(l.kind)) issues.push({ file: l.file, line: l.line, text: `Learned: "${l.kind}" is not one of ${LEARNED_KINDS.join(' | ')}` });
+        else if (!l.affects) issues.push({ file: l.file, line: l.line, text: 'Learned: this entry has no "Affects:" line (bite or option IDs, or none)' });
+        else for (const id of l.affects) if (!known.has(id)) issues.push({ file: l.file, line: l.affectsLine, text: `Learned: Affects names ${id}, which is no bite or option of this initiative` });
+      }
+    }
+  }
   return { initiative, features, tasks, appetites, plan, issues, planFile };
 }
 
@@ -645,6 +674,7 @@ function dataOf(model, lang, date) {
         tasks: i.taskIds,
         unknowns: i.unknowns,
         pending: i.pending,
+        learned: i.learned.map((l) => ({ kind: l.kind, text: l.text, affects: l.affects || [] })),
         body: markdown(i.body),
         source: i.detailFile ? `appetites/${s.base}/slice-${i.n}.md` : `appetites/${s.base}.md:${i.line}`,
         proposed: false

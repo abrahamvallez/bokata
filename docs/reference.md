@@ -51,7 +51,7 @@ Initiative (pitch.md)
        │                      slices to build, Slice 1 first; a proposal you edit by hand, no specs yet)
        └ Slice (appetites/<nn>-<name>/slice-<n>.md — one or more bites the user can see; Slice 1 = the
           │         skeleton bites; written by bokata-spec with concrete ACs you approve; proposed → State:
-          │         specified | planned | done; Unknowns ▲ / none ▼; Pending = what is not in the code)
+          │         specified | planned | done; Unknowns ▲ / none ▼; Pending = what is not in the code; Learned = optional notes on whether the path is right)
           └ Plan steps (in the initiative's plan.md while the Slice is in flight; checked off commit by
                         commit; deleted when the Slice is done)
 ```

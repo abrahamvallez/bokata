@@ -444,3 +444,26 @@ test('an appetite that adopts the leftover of a done one renders on its own: its
   assert.deepStrictEqual(second.slices.map((i) => [i.n, i.state, i.proposed]), [[1, 'proposed', true]]);
   assert.deepStrictEqual(second.bites.map((b) => b.id), ['F1-b']);
 });
+
+// ——— ## Learned: optional notes of a slice, each tagged and saying what it affects ———
+
+test('a slice\'s ## Learned entries are read, and --check reports a bad kind, a missing Affects: and an ID that names nothing', async () => {
+  const { render, check } = await load();
+  const dir = copyFixture();
+  assert.deepStrictEqual(check(dir).problems, []);
+  const d = dataOf(render(dir, { date: '2026-12-06' }).html);
+  const slice1 = d.appetites[0].slices.find((i) => i.n === 1);
+  assert.deepStrictEqual(slice1.learned.map((l) => [l.kind, l.affects]), [['user', ['F1-b', 'F1-2.2']], ['uncertainty', []]]);
+  assert.match(slice1.body, /Learned/, 'the slice page shows the section');
+
+  const file = path.join(dir, 'appetites', '01-skeleton', 'slice-1.md');
+  const said = () => check(dir).problems.map((p) => `${path.basename(p.file)}:${p.line}: ${p.text}`).join('\n');
+  edit(file, '  Affects: F1-b, F1-2.2', '  Affects: F1-b, F9-z');
+  assert.match(said(), /slice-1\.md:\d+: Learned: Affects names F9-z/);
+  edit(file, '  Affects: F1-b, F9-z', '  Affects: F1-b');
+  edit(file, '- user: the coach', '- mood: the coach');
+  assert.match(said(), /Learned: "mood" is not one of technical \| user \| business \| uncertainty/);
+  edit(file, '- mood: the coach', '- user: the coach');
+  edit(file, '  Affects: none\n', '');
+  assert.match(said(), /Learned: this entry has no "Affects:" line/);
+});

@@ -313,3 +313,15 @@ test('a done appetite is not reopened: a new appetite adopts its leftover (--fro
   const template = fs.readFileSync(path.join(ROOT, '.agents', 'skills', 'bokata-slice', 'resources', 'appetite-template.md'), 'utf8');
   assert.match(template, /Adopts:/);
 });
+
+test('a slice may carry a ## Learned note; the executor writes it, bokata-spec reads it and never changes a bite silently', () => {
+  const template = fs.readFileSync(path.join(ROOT, '.agents', 'skills', 'bokata-spec', 'resources', 'slice-template.md'), 'utf8');
+  assert.match(template, /## Learned/);
+  assert.match(template, /technical \| user \| business \| uncertainty/);
+  assert.match(template, /Affects:/);
+  const spec = skillText('bokata-spec');
+  assert.match(spec, /## Learned/);
+  assert.match(spec, /never change a bite because of a note without asking/);
+  assert.match(agentText('code-executor'), /## Learned/);
+  assert.doesNotMatch(template + spec, /\bQA lens\b/i, 'the QA lens is postponed');
+});

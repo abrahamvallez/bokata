@@ -61,7 +61,9 @@ Read the appetite **index** (`## Slices`, `## Backlog` — the bite lines and `#
 slices`), `context.md`, `pruned.md`, and the `slicing/F<k>.md` of the Features whose bites
 you may take; read an `slice-<n>.md` only for a Slice you must reason about (its `Pending` and
 decisions). Also the functional ACs of the touched Features from `features.md`, the glossary and
-the constitution. **Do not read the Gherkin of the Slices already built.**
+the constitution. **Do not read the Gherkin of the Slices already built**, but do read their `## Learned` entries
+(optional notes tagged `technical | user | business | uncertainty`, each with an `Affects:` line of
+bite or option IDs): they are what the built slices taught about whether the path is right.
 
 ## Step 2: Choose the bites (Interactive)
 
@@ -81,6 +83,12 @@ the constitution. **Do not read the Gherkin of the Slices already built.**
    or your edits left one out, say so and check it is listed under `Left out of the skeleton:` with a
    reason; if it is not, ask for one. Every part must be functional on its own: an option with no visible effect alone
    travels with the option that makes it visible.
+   **Learned notes.** For every `## Learned` entry of a built Slice (of this appetite, or of the
+   source appetite when this one has an `Adopts:` line) whose `Affects:` names a live bite or option,
+   say it in one line next to that bite ("F1-b: technical — the decoder drops frames above 30 s") and
+   offer the adjustment: reword it, reorder it, add an option, split it, or move it to `Later`. The
+   user decides; **never change a bite because of a note without asking**. A note that affects
+   nothing live is just context.
 3. **Ask once, with a recommendation** (worded so "yes" accepts it): "Take these bites as Slice <n> —
    <name>?" The user can swap, add or drop bites, rename the slice or write their own. **The
    user decides.** If you were called with bite IDs, or the row is untouched, this is the only
@@ -207,7 +215,7 @@ Once approved:
      bites of Slice 1 included: `(skeleton) → Slice 1`);
    - **redo `### Proposed slices`** with [proposed-slices.md](../bokata-slice/resources/proposed-slices.md):
      drop the row of this Slice, take its bites out of any other row, and reorder what is left if the
-     pruning or what was built changed it. Keep each row's reasons (what is real or faked, what it
+     pruning, what was built or what was learned changed it. Keep each row's reasons (what is real or faked, what it
      leaves open) and the `Left out of the skeleton:` line.
 3. **`slicing/F<k>.md`**: append `→ Slice <n>` to every option the Slice took (replacing the slicer's
    `skeleton` marker). A `skeleton` marker on an option no Slice took stays: it is only the slicer's

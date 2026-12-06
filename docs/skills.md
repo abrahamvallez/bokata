@@ -329,6 +329,13 @@ through it. Output: `appetites/<nn>-<name>/slice-<n>.md` with `State: specified`
 
 A slice already specified is not re-run (edit its file by hand).
 
+**What the built slices taught.** A slice may carry an optional `## Learned` section: one or two
+lines per entry, tagged `technical | user | business | uncertainty`, with an `Affects:` line naming
+the bites or options it touches. The executor can write it when it closes the slice; you can write
+it by hand at any time. `bokata-spec` reads it before the next slice and, for each entry that
+affects a live bite, says so and offers to reword, reorder, split or move it to `Later` — it never
+changes a bite on its own. An appetite that adopts another's leftover reads the source's notes too.
+
 ### How it works
 
 1. **Read** the appetite index, `context.md`, `pruned.md`, the traces of the Features involved and
@@ -441,7 +448,8 @@ merge.
   test and commit that prove it; record real gate output.
 - The executor checks off the plan step **in the same commit**, fills the slice's `Tests:`
   and keeps `Unknowns` honest. When the slice is done it sets `State: done`, moves what is
-  not in the code to `Pending` and deletes its plan section.
+  not in the code to `Pending`, optionally records what it learned under `## Learned`, and deletes
+  its plan section.
 - **Stop and ask** when a scenario, an ADR, an owner decision and the plan disagree; when a
   requirement has two readings; when a step needs an uncovered dependency or pattern; when
   behaviour changes outside the scenario; or when a failure is unexplained after an honest try.

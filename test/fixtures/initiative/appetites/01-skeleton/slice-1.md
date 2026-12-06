@@ -20,6 +20,13 @@ Scenario: Pin a note
 
 - Owner decision: the skeleton pins a single note.
 
+## Learned
+
+- user: the coach pins two notes in a row before saying anything else
+  Affects: F1-b, F1-2.2
+- uncertainty: can the player seek to any second?
+  Affects: none
+
 ## Pending
 
 - Walk through the player on a real phone

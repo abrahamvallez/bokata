@@ -353,6 +353,9 @@ built that way. (Each skill has an exhaustive page in [docs/skills.md](docs/skil
   scenarios for what the user sees, not for the real thing). Then the AC skill writes the
   scenarios with concrete data: happy path, edge cases, boundaries, errors, permissions. It
   writes a *draft* and waits for your approve / change / cancel.
+  It also reads the optional `## Learned` notes of the slices already built (tagged `technical`,
+  `user`, `business` or `uncertainty`, each saying which bites it affects) and offers to adjust
+  them; it never changes a bite silently.
 - **Why.** Specs go stale and you may never build that slice, so they are written *just in
   time*, only for what you are about to build. The approval gate is the last point where a wrong
   scenario is cheap.
@@ -483,8 +486,8 @@ Click any card, label or header to drill down; breadcrumbs bring you back. The p
 (`--lang en` or `es`), and the UI state (zoom, collapsed features, minimap) is kept in
 `sessionStorage` so it survives a reload.
 
-**The map.** Features as colour-coded columns, User Tasks underneath, a band per slice with
-its bites, and a Backlog of untaken ones:
+**The map.** Features as colour-coded columns, User Tasks underneath, and under each appetite a band
+per slice with its bites, then a Backlog of untaken ones:
 
 ![The story map — map view](docs/images/story-map/story-map-main.png)
 

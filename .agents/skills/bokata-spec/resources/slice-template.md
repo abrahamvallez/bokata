@@ -26,6 +26,19 @@ Scenario: <concrete name>
 
 - Owner decision: <…>
 
+## Learned
+
+<!-- OPTIONAL. What building or using this Slice taught you about whether you are on the right path.
+     Written by the executor when it closes the Slice, or by you by hand, at any time. One or two lines
+     per entry, tagged with the kind of feedback, plus the bites or options it touches. `bokata-spec`
+     reads it when it picks the next Slice and lets you adjust what is affected; nothing changes silently.
+     Omit the section when there is nothing to say. Kinds: technical | user | business | uncertainty -->
+
+- technical: <what the code or the platform showed, e.g. "the decoder drops frames above 30 s">
+  Affects: <bite or option IDs, e.g. F1-b, F1-2.2 — or none>
+- uncertainty: <a question this Slice answered, or opened>
+  Affects: none
+
 ## Pending
 
 <!-- Added by the executor when the Slice is closed: only what is NOT in the code — a manual or owner check

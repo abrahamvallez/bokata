@@ -52,7 +52,11 @@ contract below, whatever the method.
      scenarios stay in `slice-<n>.md`, and the `Tests:` mapping is dropped;
   3. **delete the Slice's whole section from `plan.md`** (and the `## Appetite` heading above it if that
      leaves it empty). `plan.md` is temporary; git keeps the history;
-  4. write the deviations and decisions of the build under `## Decisions and notes of this Slice`.
+  4. write the deviations and decisions of the build under `## Decisions and notes of this Slice`;
+  5. if building taught something about whether the path is right, add it under `## Learned`
+     (optional; skip it when there is nothing): one or two lines tagged `technical`, `user`,
+     `business` or `uncertainty`, and an `Affects:` line with the bite or option IDs it touches (or
+     `none`). Write what you saw, not what to do: `bokata-spec` reads it for the next Slice.
   Then report: commits, deviations, open `~` items and what is in `Pending`. Never mark the appetite done —
   the user does that with `bokata-slice <nn> --done`; the next slice comes from
   `bokata-spec`.
