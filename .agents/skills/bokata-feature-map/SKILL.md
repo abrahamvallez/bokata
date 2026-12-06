@@ -212,9 +212,9 @@ The paths and formats in `.bokata.json` win over the domain skill's own.
 
 ## Step 5: Write features.md & Render the Story Map
 
-One file holds the backbone and its functional ACs, so a slice can be chosen from a single place:
+One file holds the backbone and its functional ACs, so an appetite can be chosen from a single place:
 
-1. **Write** `<docs>/<initiative-slug>/features.md` from the features template: the final reconciled backbone, the functional ACs of each User Task placed **under that User Task** and re-levelled to the template's shape (each `### Requirement:` becomes `###### Requirement:`, each `#### Scenario:` + its WHEN/THEN bullets becomes one line `- **Scenario: <name>** — **WHEN** … **THEN** …`), a `**Slice:** not sliced yet` line per Feature (filled later by `bokata-slice`; the slicing itself lives in the slice files, never here), and `## Trio Reconciliation Notes`.
+1. **Write** `<docs>/<initiative-slug>/features.md` from the features template: the final reconciled backbone, the functional ACs of each User Task placed **under that User Task** and re-levelled to the template's shape (each `### Requirement:` becomes `###### Requirement:`, each `#### Scenario:` + its WHEN/THEN bullets becomes one line `- **Scenario: <name>** — **WHEN** … **THEN** …`), a `**Appetite:** not sliced yet` line per Feature (filled later by `bokata-slice`; the slicing itself lives in the appetite files, never here), and `## Trio Reconciliation Notes`.
 
 2. **Render the story map** (if `story_map` is true): once `features.md` is final, run the `bokata-render` script, in the foreground:
    ```bash
@@ -228,7 +228,7 @@ One file holds the backbone and its functional ACs, so a slice can be chosen fro
 
 This step is a **checklist verification** only — no rendering work happens here:
 
-- [ ] `<docs>/<initiative-slug>/features.md` exists and is final (backbone + functional ACs + a `**Slice:**` line per Feature)
+- [ ] `<docs>/<initiative-slug>/features.md` exists and is final (backbone + functional ACs + a `**Appetite:**` line per Feature)
 - [ ] The `bokata-render` script ran for `story-map.html` (if `story_map`)
 
 ---
@@ -251,7 +251,7 @@ Print to user:
 
 ---
 
-**Next step:** Run `bokata-slice {{INITIATIVE_SLUG}}` and pick 1–4 Features that make sense together. Suggested first slice: [the thinnest group of Features that makes the journey usable end to end].
+**Next step:** Run `bokata-slice {{INITIATIVE_SLUG}}` and pick 1–4 Features that make sense together. Suggested first appetite: [the thinnest group of Features that makes the journey usable end to end].
 ```
 
 ---

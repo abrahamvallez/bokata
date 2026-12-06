@@ -48,7 +48,7 @@ Bokata — skills and agents for shaping, slicing and building in small steps
 Usage:
   npx bokata@latest install [options]   install or update skills, agents and .bokata.json
   npx bokata@latest sync                regenerate agents from .bokata.json (no questions)
-  npx bokata@latest render <dir>        redraw <dir>/story-map.html from features.md, slices/ and plan.md
+  npx bokata@latest render <dir>        redraw <dir>/story-map.html from features.md, appetites/ and plan.md
                                         (--check validates the markdown and writes nothing)
 
 Options:

@@ -1,8 +1,8 @@
 # Plan — Clip Coach
 
-## Slice 01 — Skeleton
+## Appetite 01 — Skeleton
 
-### Inc 2 — Real clips
+### Slice 2 — Real clips
 
 Plan:
 - [x] Acceptance: "uploaded clips are listed" in `library.spec`

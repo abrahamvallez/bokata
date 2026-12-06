@@ -6,7 +6,7 @@
 
 ## Notes
 
-- Slice-wide note: clips are listed newest first.
+- Appetite-wide note: clips are listed newest first.
 
 ## Trio notes
 

@@ -32,7 +32,10 @@ If no linguistic patterns are found, use the **Automation Gradient** (Strategy 0
 
 ---
 
-## Strategy 0: Automation Gradient (default fallback)
+## Strategy 0: Automation Gradient (bokata's own, default fallback)
+
+This one is not from the authors bokata cites: it is bokata's own lens, kept as the fallback when no
+linguistic pattern shows an obvious split.
 
 When no linguistic pattern signals an obvious split, use this gradient as a starting lens to generate options across the automation spectrum:
 
@@ -113,10 +116,15 @@ Instead of splitting work based on technical inputs or workflows, focus on **del
 - Sacrifice usability initially, refine later
 - Example: "Command line interface" → "Basic web form" → "Rich UI with validation"
 
-## 16. SPIDR Pattern Analysis
-- **Spikes**: Separate technical exploration
-- **Paths**: Different user paths through story
-- **Interfaces**: Different UI approaches
-- **Data**: Different data types/sources
-- **Rules**: Different business rules
+## 16. SPIDR (Mike Cohn): a lookup index, not another strategy
 
+SPIDR is a well-known checklist that groups the splits above, so it is kept by name. Each letter
+points at the strategies that already cover it; use whichever name you remember:
+
+| SPIDR | Question | Already covered by |
+|---|---|---|
+| **S**pikes | Is there something to learn before building? | 14. Split Learning from Earning |
+| **P**aths | Are there different paths through the flow? | 2. Workflow Simplification · 7. Use Case Isolation |
+| **I**nterfaces | Can the interface or output start simpler? | 13. Simplify Outputs · 15. Extract Basic Utility |
+| **D**ata | Can it start with less variety or volume of data? | 5. Data Variation Reduction · 11. Split by Capacity |
+| **R**ules | Can a business rule start simpler? | 4. Business Rule Progression |

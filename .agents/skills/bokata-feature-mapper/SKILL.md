@@ -272,4 +272,4 @@ Quick scan — flag any task whose name contains:
 
 1. **Save output** where appropriate
 2. **Validate** - Check MIN 2 Features, 3+ Tasks per Feature
-3. **Run next phase:** `bokata-slice` slices the Features you pick, 1–4 at a time
+3. **Run next phase:** `bokata-slice` cuts the Features you pick (1–4 at a time) into an appetite

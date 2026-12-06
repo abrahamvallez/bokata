@@ -25,7 +25,7 @@ The coach pins a note on the timeline.
 **Trigger:** a clip is older than 90 days
 The system archives it.
 
-**Slice:** → 01-skeleton · next: F1-a Ana sees the clip title
+**Appetite:** → 01-skeleton · next: F1-a Ana sees the clip title
 
 #### Feature: Coach shares feedback
 <!-- ID: CC-FEAT-002 -->
@@ -35,4 +35,4 @@ The system archives it.
 <!-- Task ID: CC-TASK-003 -->
 The coach copies a link.
 
-**Slice:** not sliced yet
+**Appetite:** not sliced yet

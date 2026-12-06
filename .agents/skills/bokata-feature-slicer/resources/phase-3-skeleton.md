@@ -3,7 +3,7 @@
 Take the complete trace (User Tasks → Steps → Options), check it against the functional ACs, and
 propose the **Walking Skeleton**: one combination of options per User Task that makes the whole
 Feature work end to end with the least. The options the skeleton does not use stay in the trace
-for now: Phase 4 prunes them and groups what is left into the bites later increments are
+for now: Phase 4 prunes them and groups what is left into the bites later slices are
 composed from.
 
 **No durations.** "Simplest" = fewest dependencies, least infrastructure, most reversible. Never

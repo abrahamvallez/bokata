@@ -1,4 +1,4 @@
-# Inc 2 — Real clips
+# Slice 2 — Real clips
 
 - State: planned
 - Unknowns: none

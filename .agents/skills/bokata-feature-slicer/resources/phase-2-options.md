@@ -117,7 +117,7 @@ Validate each step's options:
 - [Self-check against quality criteria]
 
 #### ▶️ Execute:
-Generate markdown output via [Output Template](output-template-increments.md).
+Generate markdown output via [Output Template](output-template-options.md).
 
 Formatting requirements:
 1. One line per option, nested under its Step: `F1-N.M Name — description · strategy`

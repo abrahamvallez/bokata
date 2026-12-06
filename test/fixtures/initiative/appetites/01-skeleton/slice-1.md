@@ -1,4 +1,4 @@
-# Inc 1 — Walking skeleton
+# Slice 1 — Walking skeleton
 
 - State: done
 - Unknowns: none
@@ -16,7 +16,7 @@ Scenario: Pin a note
   Then the note shows at 00:12
 ```
 
-## Decisions and notes of this Inc
+## Decisions and notes of this Slice
 
 - Owner decision: the skeleton pins a single note.
 

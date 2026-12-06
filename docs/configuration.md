@@ -15,7 +15,7 @@ Everything is optional; these are the defaults.
     "adrs": "docs/adrs",
     "adr_template": null               // null = bokata's light MADR template
   },
-  "templates": { "pitch": null, "features": null, "slice": null },  // your own templates
+  "templates": { "pitch": null, "features": null, "appetite": null },  // your own templates
   "methods": {                         // swap a method skill (see Methods)
     "grill": "grill-with-docs",
     "domain": "domain-modeling",
@@ -36,7 +36,7 @@ Bokata decides **what** each phase produces and **where** it goes; a method skil
 | Slot | Default | Loaded by | The job |
 |---|---|---|---|
 | `grill` | `grill-with-docs` | `bokata-shape` | Interview the user until the problem is narrow |
-| `domain` | `domain-modeling` | `bokata-shape`, `bokata-feature-map`, `bokata-inc`; `bokata-plan` only for a concept the glossary lacks | Challenge terms against the glossary; write glossary terms and ADRs as they settle |
+| `domain` | `domain-modeling` | `bokata-shape`, `bokata-feature-map`, `bokata-spec`; `bokata-plan` only for a concept the glossary lacks | Challenge terms against the glossary; write glossary terms and ADRs as they settle |
 | `code` | `bokata-tdd` | `code-executor` | Turn plan steps into tested commits |
 | `refactor` | `bokata-refactor` | `bokata-tdd`, `design-reviewer` | Change structure without changing behaviour, and name what to change |
 

@@ -10,7 +10,7 @@ const SKILLS = [
   'bokata-shape',
   'bokata-feature-map',
   'bokata-slice',
-  'bokata-inc',
+  'bokata-spec',
   'bokata-plan',
   'bokata-tdd',
   'bokata-refactor',
@@ -243,9 +243,9 @@ function printSummary(config, activeKeys) {
   console.log('Skills (invoke them by name in any harness):');
   console.log('  bokata-shape         grill + shape an idea into a pitch');
   console.log('  bokata-feature-map   features + functional ACs (large initiatives)');
-  console.log('  bokata-slice         cut a vertical slice from 1-4 features; proposes the increments');
-  console.log('  bokata-inc           specify one increment: its bites and concrete ACs');
-  console.log('  bokata-plan          write the plan into the slice, inside your plan mode');
+  console.log('  bokata-slice         cut an appetite (1-4 features you want now) into slices and bites');
+  console.log('  bokata-spec          specify one slice: its bites and concrete ACs');
+  console.log('  bokata-plan          write the plan into the appetite, inside your plan mode');
   console.log('  bokata-status        where an initiative stands');
   console.log('');
   console.log('Methods (.bokata.json → methods; name another skill to swap one):');

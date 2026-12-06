@@ -23,8 +23,9 @@ Feature
 
 Bite   F1-a … (Phase 4 — options of one or several Steps that make sense together; INVEST)
 
-Increment = one or several bites (or the Walking Skeleton) that the user can see or use.
-Increments are proposed by bokata-slice and specified later, one at a time, by bokata-inc; this
+Slice = one or several bites (or the Walking Skeleton) that the user can see or use.
+Appetite = the 1–4 Features taken on now; the container of the slices (bokata-slice creates it).
+Slices are proposed by bokata-slice and specified later, one at a time, by bokata-spec; this
 skill proposes the first one, the Walking Skeleton, and the bites the later ones are picked from.
 ```
 
@@ -46,11 +47,11 @@ summary below only names:
 | Resource | Use it for |
 |----------|-----------|
 | [phase-1-steps.md](resources/phase-1-steps.md) | Step analysis, layers, good/bad Steps |
-| [phase-2-increments.md](resources/phase-2-increments.md) | Option generation, examples, common issues |
+| [phase-2-options.md](resources/phase-2-options.md) | Option generation, examples, common issues |
 | [breakdown-strategies.md](resources/breakdown-strategies.md) | The strategy toolkit and linguistic patterns |
 | [phase-3-skeleton.md](resources/phase-3-skeleton.md) | Walking Skeleton selection and validation |
 | [phase-4-bites.md](resources/phase-4-bites.md) | Pruning reasons, Step targets, INVEST bites, bite titles |
-| [output-template-steps.md](resources/output-template-steps.md), [output-template-increments.md](resources/output-template-increments.md), [output-template-bites.md](resources/output-template-bites.md) | The output format |
+| [output-template-steps.md](resources/output-template-steps.md), [output-template-options.md](resources/output-template-options.md), [output-template-bites.md](resources/output-template-bites.md) | The output format |
 
 ---
 
@@ -65,12 +66,12 @@ summary below only names:
 
 **Skip it** if a `## Discovery Context — Slicer` (or an orchestrator's equivalent) is in the
 input. Otherwise, scan the User Tasks for gaps whose answer would change a Step or an option
-(technical clarity, layer ambiguity, increment scope, dependencies, constraints). Ask them in one
+(technical clarity, layer ambiguity, slice scope, dependencies, constraints). Ask them in one
 round, numbered, each with your recommended answer, and **wait for the answers**. State the
 assumptions you make for everything you do not ask.
 
 A scope decision ("only preview, no horn") **defers** options; it never deletes them. Deferred
-options are still listed, marked `deferred`, so a later increment can pick them up.
+options are still listed, marked `deferred`, so a later slice can pick them up.
 
 ## Phase 1 — Steps
 
@@ -122,10 +123,10 @@ Run it on the whole trace, after the Walking Skeleton. Read [phase-4-bites.md](r
    gives more for a similar cost), `filler` (exists only for the quota), `contradicts` (against
    the PRD, an ADR, the constitution or the Discovery Context). **Delete it from the trace**; the
    output keeps only the `### Pruned` list with each reason. Never renumber IDs.
-2. **A target per Step**: the option the slice should reach in that Step. Mark it `→ target`.
+2. **A target per Step**: the option the appetite should reach in that Step. Mark it `→ target`.
 3. **INVEST bites per User Task.** Every live option that is not in the skeleton goes in
    **exactly one** bite, with: an ID (`F1-a`), a title **in user language with a subject**,
-   `must-have` or `~nice-to-have`, its options and Steps, what it depends on (a bite ID, `Inc 1`,
+   `must-have` or `~nice-to-have`, its options and Steps, what it depends on (a bite ID, `Slice 1`,
    `none`, or `F<n> (<what it needs>)` for another Feature: you cannot know their bite IDs), one
    line of value, and a one-sentence check. Write each bite as the canonical line of
    [output-template-bites.md](resources/output-template-bites.md). A bite over ~5 options is split. `deferred` options form their
@@ -135,7 +136,7 @@ Run it on the whole trace, after the Walking Skeleton. Read [phase-4-bites.md](r
 
 ## Output
 
-Write exactly this to the file the coordinator gave you (`bokata-slice` later splits it into the slice's `slicing/F<k>.md`, `pruned.md` and Backlog), and reply with a few lines — the path and the Self-check counts — never with the content:
+Write exactly this to the file the coordinator gave you (`bokata-slice` later splits it into the appetite's `slicing/F<k>.md`, `pruned.md` and Backlog), and reply with a few lines — the path and the Self-check counts — never with the content:
 
 ```markdown
 ## Slicing: <Feature name>
@@ -169,7 +170,7 @@ Write exactly this to the file the coordinator gave you (`bokata-slice` later sp
 
 ### Bites
 - **[<User Task name>]**
-  - **F1-a · <title in user language, with a subject>** (must-have) — F1-1.2, F1-3.3 · depends on: Inc 1 · value: <one line> · check: <one sentence>
+  - **F1-a · <title in user language, with a subject>** (must-have) — F1-1.2, F1-3.3 · depends on: Slice 1 · value: <one line> · check: <one sentence>
   - ~**F1-b · <title>** (nice-to-have) — F1-2.3 · depends on: F1-a · value: <…> · check: <…>
 - **Deferred**
   - **F1-d1 · <title>** (deferred: <reason>) — F1-1.4 · prune and split when recovered
