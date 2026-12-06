@@ -5,6 +5,8 @@ bokata in each harness.
 
 ## Skills
 
+One line each here; [skills.md](skills.md) explains every skill in depth.
+
 | Skill | What it does | Writes |
 |---|---|---|
 | `bokata-shape` | Grill (the configured method) + Shape Up shaping: narrow the problem, 2–3 approaches as Mermaid breadboards (low-fi HTML sketch when layout matters), one trio pass, rabbit holes and no-gos | `pitch.md` |

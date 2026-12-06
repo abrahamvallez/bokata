@@ -8,6 +8,8 @@ and learn that something was wrong only when the last layer lands. Bokata does t
 cuts the work into **thin vertical slices that run end to end**, grows them **one increment at a
 time**, and writes the detailed spec **only for the increment you are about to build**.
 
+Built on Teresa Torres' Product Trio, Ryan Singer's *Shape Up*, Gojko Adzic's the hamburger method and *Fifty Quick Ideas to Improve Your User Stories,* Jeff Patton's story mapping, Kent Beck's TDD and more: see [Sources](#sources).
+
 ```
 shape  →  feature map  →  slice       →  inc           →  plan       →  code (TDD)
 pitch     features        a proposal:    one increment:    checklist     commits
@@ -24,6 +26,202 @@ pitch     features        a proposal:    one increment:    checklist     commits
   in parallel; you coordinate and decide.
 - **Agnostic.** Output folder, templates and the method skills (grill, domain, code, refactor)
   are set in `.bokata.json`. Orchestration (Orca, tmux, plain terminals) stays yours.
+
+**Quick index**
+
+| I want to… | Go to |
+|---|---|
+| See what each skill does, how and why | [What happens at each step](#what-happens-at-each-step) |
+| Check what it reads, writes and costs before adopting it | [What it touches in your project](#what-it-touches-in-your-project-and-what-it-costs) |
+| Change a method, a template, a path or a model | [What you can configure](#what-you-can-configure) |
+| Install it | [Install](#install) |
+| Understand the levels (initiative, slice, increment, bite) | [The idea, with one example](#the-idea-with-one-example) |
+| See the visual board | [The story map](#the-story-map) |
+| Pick a path by size (S, M, L) and see the lifecycle | [How it flows](#how-it-flows) |
+| Learn the method (vertical slicing, iterative vs incremental) | [The method](#the-method-vertical-slicing-iterative-and-incremental) |
+| Know whose ideas it is built on | [Sources](#sources) |
+| Go deeper (per-skill pages, reference, config) | [Going deeper](#going-deeper) |
+
+## What happens at each step
+
+Every step is a skill you name in conversation. This is what each one does, how, and why it is
+built that way. (Terms such as *bite* or *walking skeleton* are explained in
+[The idea](#the-idea-with-one-example) below; each skill has an exhaustive page in
+[docs/skills.md](docs/skills.md).)
+
+### Three habits shared by every step
+
+- **A Product Trio reviews, you decide.** Where a decision is hard to reverse, three subagents
+  read the same material in parallel, each from one lens: the **Product Manager** (value and
+  viability), the **Designer** (UX/UI craft and states) and the **Engineer** (feasibility and
+  technical sustainability). The main thread acts as a *neutral coordinator*: it applies what
+  does not conflict, settles factual disagreements against the pitch, the code or the ADRs, and
+  brings you only the genuine trade-offs, **all at once**, as one numbered decision with each
+  lens's position and a recommended default.
+- **It asks in rounds, and only where it is blocked.** Questions come together, numbered, each
+  with a recommended answer worded so that "yes" accepts it. It reads the code before asking
+  what the code already says, and skips whatever your pitch or spec has already settled.
+  Facts come from the code; decisions are yours.
+- **Explore wide, commit late.** Options are generated generously, pruned with a stated reason
+  and specified only when picked. Subagents receive file paths, never pasted content, and the
+  visual story map is drawn by a script, not by a model.
+
+### 1. `bokata-shape` — decide what to build → `pitch.md`
+
+- **Based on.** Ryan Singer's *Shape Up* (pitch, breadboards, fat-marker sketches, rabbit holes,
+  no-gos) and Teresa Torres' Product Trio, which reviews the approaches.
+- **What.** Turns a raw idea into a *pitch*: the narrowed problem, the chosen approach, rabbit
+  holes, no-gos, a one-line ambition and a size (S, M or L).
+- **How.** A grill interview narrows the problem until two people would sketch the same
+  solution space, always returning to Shape Up's question, "what is the specific situation where
+  the current way fails?". Glossary terms and ADRs are written as they settle. Then it sketches
+  2–3 approaches as Mermaid *breadboards* (a rough low-fi HTML sketch only when layout is part
+  of the decision), runs one Trio pass over them, and lets you choose the approach, the cuts
+  and the no-gos.
+- **Why.** Shaping before slicing means the team solves the right, bounded problem. There are no
+  time estimates: the *ambition* line ("minimum a coach can use in a real match") is the
+  tie-breaker when two solutions compete.
+- **Configurable.** The grill method (`methods.grill`, default `grill-with-docs`) and the
+  domain method (`methods.domain`, default `domain-modeling`; `null` skips the domain passes) are
+  skills you can swap for your own. Also the pitch template (`templates.pitch`), where your
+  constitution, glossary and ADRs live (`memory.*`) and the trio's model.
+
+### 2. `bokata-feature-map` — map the whole journey (L only) → `features.md`
+
+- **What.** Breaks a large initiative into *Features* (`[Actor] [Verb] [Object]`) and *User Tasks*
+  (`[Verb] [Object]`), each with functional acceptance criteria.
+- **How.** It uses Jeff Patton's story-mapping backbone and asks only about the gaps your pitch
+  leaves. The Trio reviews the backbone; then each lens contributes *Rules* (not scenarios) and
+  an Example Mapping pass turns them into short WHEN/THEN scenarios. A domain pass checks every
+  word against your glossary. A *System Task* is kept only when it is an autonomous transition,
+  never as a reaction to something the user already does.
+- **Why.** "Mile wide, inch deep": see the whole scope before drilling into any part. Functional
+  ACs state each rule once, independent of how you later slice the work.
+- **Configurable.** The domain method, the `features` template, the trio's model and
+  `story_map` (`false` writes markdown only, with no HTML board).
+
+### 3. `bokata-slice` — cut thin, end to end → a proposal
+
+- **What.** Takes 1–4 Features and produces the *backlog of bites* plus a *proposed roadmap* of
+  increments, the walking skeleton first. It writes **no specs**: you review the roadmap and edit
+  it by hand.
+- **How.** One `feature-slicer` subagent per Feature, in parallel, works in four phases. It cuts
+  each User Task into **Steps** (one responsibility, one layer). It writes **3+ options per
+  Step**, cheapest first, using at least two of 16 splitting strategies drawn from Richard
+  Lawrence's story-splitting patterns, Gojko Adzic's hamburger method, Mike Cohn's SPIDR and
+  linguistic cues, and always including a cheap one (a manual crutch, fake data, zero/one/many).
+  It checks coverage against the functional ACs, picks the walking skeleton, then **prunes** each
+  discarded option with a reason (`obsolete`, `dominated`, `filler`, `contradicts`) and groups
+  the rest into INVEST bites (Bill Wake) titled in the user's language. A mechanical gate counts
+  everything before the Trio reviews the full traces and the bites; real trade-offs come to you.
+- **Why.** Exploring is wide so nothing cheap is missed, while the backlog stays narrow: you read
+  ten bites, not a hundred option IDs. The whole trace is written out, so every drop can be
+  audited and challenged.
+- **Configurable.** The `slice` template and the trio's model (the slicers use it too).
+  **One run creates one slice**: you pick the 1–4 Features still free, and run `bokata-slice`
+  again for the next slice (`01`, `02`, `03`…). You never create a slice by hand; what you edit
+  by hand is its roadmap of increments.
+
+### 4. `bokata-inc` — specify one increment → `inc-<n>.md`
+
+- **What.** Commits to one increment (the next, `bokata-inc 3`, or bites you name) and writes
+  its concrete acceptance criteria in Given/When/Then, which **you approve**.
+- **How.** It checks that the bites are free and their dependencies met, and that Inc 1 covers
+  every User Task. It re-prunes whatever the increment makes obsolete, but never an option an
+  increment has taken. The Trio contributes rules *respecting each option's shortcut* (a faked
+  option gets scenarios for what the user sees, not for the real thing). Then the AC skill
+  writes the scenarios with concrete data: happy path, edge cases, boundaries, errors,
+  permissions. It writes a *draft* and waits for your approve / change / cancel.
+- **Why.** Specs go stale and you may never build that increment, so they are written *just in
+  time*, only for what you are about to build. The approval gate is the last point where a wrong
+  scenario is cheap.
+- **Configurable.** The domain method and the trio's model.
+
+### 5. `bokata-plan` — turn it into a checklist → `plan.md`
+
+- **What.** A contract for your harness's own plan mode: it turns a *specified* increment into
+  a checklist. It refuses an increment that is not specified yet.
+- **How.** The first step is the increment's **acceptance test**, at the highest seam the unit
+  runner reaches cheaply. Every other step is one small, tested change that ends in a commit
+  and names the scenario it proves. Shortcuts are respected (a "hardcoded list" is built
+  hardcoded). Increments that touch disjoint files are marked `Parallel-safe`, and decisions
+  only you can make are asked in one round.
+- **Why.** The executor is often a different tool and model, so the plan fixes where it lands
+  and in what shape. It is temporary: deleted when the increment is done.
+- **Configurable.** Mostly nothing: it follows your harness's plan mode. The domain method is
+  loaded only when the plan needs a concept the glossary lacks.
+
+### 6. `code-executor` with `bokata-tdd` — build it → commits
+
+- **What.** Builds the planned increment in small committed steps and checks the plan off.
+- **How.** An acceptance test comes first, committed as an expected failure. Then each step is
+  strict TDD: one failing test, the minimum code, a separate refactor, a verification run and
+  one Conventional Commit. Evidence rules apply: prove the RED in the commit body, never commit
+  red, record real gate output. A `design-reviewer` subagent reviews each non-trivial diff with
+  `bokata-refactor` (Kent Beck's four rules of simple design, *Tidy First?* tidyings, Fowler's
+  code smells). The executor never pushes, and it stops and asks when a scenario, an ADR and
+  the plan disagree.
+- **Why.** Small, proven steps keep the code the source of truth and make an increment
+  reviewable commit by commit.
+- **Configurable.** The code method (`methods.code`, default `bokata-tdd`), the refactor method
+  (`methods.refactor`, default `bokata-refactor`), your own coding rules (`memory.standards`, which
+  always win over any method) and the executor and reviewer models.
+
+### Around the flow: `bokata-status` and `bokata-render`
+
+- **`bokata-status`** (read-only) tells you the phase, each increment's state, open unknowns and
+  the next step.
+- **`bokata-render`** (a script, no model) draws `story-map.html` from the markdown: instant,
+  deterministic and reproducible. See [The story map](#the-story-map).
+
+## What you can configure
+
+Everything is optional and lives in `.bokata.json` (defaults in
+[docs/configuration.md](docs/configuration.md)); `npx bokata sync` regenerates the agents after
+you edit it.
+
+| You can change | Key | Example |
+|---|---|---|
+| **The method behind a job** | `methods.grill`, `domain`, `code`, `refactor` | Your own interview style in `bokata-shape`, your own TDD flavour in the executor |
+| **Where your project memory lives** | `memory.constitution`, `glossary`, `standards`, `adrs`, `adr_template` | `docs/adr/` instead of `docs/adrs`; your own ADR template |
+| **The shape of the documents** | `templates.pitch`, `features`, `slice` | Point to your own pitch template |
+| **Where initiatives are written** | `docs` | `specs/` instead of `docs/initiatives/` |
+| **The story map** | `story_map`, `--lang en` or `es` | Turn the HTML board off; render it in Spanish |
+| **The model of each role, per harness** | `models.<harness>.trio`, `reviewer`, `executor` | A strong planner for the trio and reviewer, a cheaper coder for the executor; `null` = the harness default |
+| **Which harnesses are installed** | `npx bokata install --claude --opencode …` | Claude Code and OpenCode only |
+
+A swapped method only has to do its slot's job: bokata keeps the output contract, the paths and
+the formats, and your constitution and coding standards win over any method.
+
+## What it touches in your project, and what it costs
+
+Useful to know before you adopt it:
+
+- **The installer is local.** It copies skills to `.agents/skills/`, symlinks them into
+  `.claude/` and `.cursor/`, generates the agents of each harness and writes `.bokata.json`. It
+  writes nothing outside the project and makes no network calls.
+- **It reads your project's memory**, if the files exist: `CONSTITUTION.md`, `GLOSSARY.md`,
+  `CODING_STANDARDS.md`, `AGENTS.md`, your ADRs and, always, the code. A missing file is skipped,
+  never created empty.
+- **It grows a glossary and ADRs for you.** While you shape, map and specify, the *domain* method
+  challenges your words: a term your glossary lists under *Avoid* is replaced, two words for one
+  concept (or one for two) are put to you, and a new concept is named **with you** and added to
+  `GLOSSARY.md`, which is created the first time a term settles. Later skills then use those words
+  in names, scenarios and plan steps. An ADR is offered only when a decision is hard to reverse,
+  surprising without context and the result of a real trade-off.
+- **Its working documents live in one folder** per initiative (`docs/initiatives/<slug>/`:
+  `pitch.md`, `features.md`, `slices/`, `plan.md`, `story-map.html`). They are temporary: delete
+  them when the initiative ships and the tests and the ADRs remain.
+- **It does not touch git beyond the code.** `code-executor` makes one Conventional Commit per
+  step with explicit paths. It never pushes, stashes, amends or rebases.
+- **Cost scales with subagents.** Shape runs one Trio pass (3 subagents); feature-map two (6);
+  slice runs one slicer per Feature plus one Trio pass; inc one Trio pass (3); the executor adds
+  a reviewer on non-trivial steps. Rendering, validation and status cost nothing. If your harness
+  has no subagents, the lenses run one after another in the main thread.
+- **Honest limits.** "Read-only" agents have no edit tool, but they keep a shell; their
+  instructions forbid writing files and the harness does not enforce it. The default grill and
+  domain methods are third-party skills you install yourself (or replace). Cursor's agent format
+  is generated on a best-effort basis.
 
 ## Install
 
@@ -74,8 +272,10 @@ Initiative ─ pitch.md
                  └ plan checklist → TDD commits → done
 ```
 
-A feature belongs to one slice only. Nothing is built, and no detailed AC written, until you pick
-an increment.
+A feature belongs to one slice only, and `bokata-slice` creates **one slice per run**: you pick
+the 1–4 Features that make sense together, and run it again for the next group. What grows
+inside a slice are its *increments*, not more slices. Nothing is built, and no detailed AC written,
+until you pick an increment.
 
 ### What a roadmap looks like
 
@@ -152,16 +352,7 @@ place where bites are chosen:
 | **M** — one clear feature | `bokata-shape` → `bokata-slice` → `bokata-inc` → `bokata-plan` → `code-executor` |
 | **L** — several features | `bokata-shape` → `bokata-feature-map` → `bokata-slice` (1–4 features) → `bokata-inc` → `bokata-plan` → `code-executor` |
 
-| Skill | What it does | Writes |
-|---|---|---|
-| `bokata-shape` | Interview and shape the idea: narrow the problem, compare 2–3 approaches, set rabbit holes and no-gos | `pitch.md` |
-| `bokata-feature-map` | Break the initiative into Features, User Tasks and functional ACs (L only) | `features.md` |
-| `bokata-slice` | Cut 1–4 features into bites and **propose** a roadmap of increments. No specs yet: you review it and edit it by hand | `slices/<nn>-<name>.md` |
-| `bokata-inc` | **Specify one increment** (the next, `bokata-inc 3`, or `bokata-inc F1-b F2-c`): concrete ACs that you approve | `inc-<n>.md` |
-| `bokata-plan` | Turn a specified increment into a checklist that starts with its acceptance test | `plan.md` |
-| `bokata-tdd` / `code-executor` | Build the plan in strict small-step TDD, commit by commit | commits |
-| `bokata-status` | Read-only: where you are and what is next | — |
-| `bokata-render` | Draw `story-map.html`, the visual board of the initiative (a script, no model) | `story-map.html` |
+Each skill is described under [What happens at each step](#what-happens-at-each-step).
 
 Every increment, the walking skeleton included, goes through the same loop:
 
@@ -257,10 +448,29 @@ Incremental Development: A Brief History* · Gojko Adzic, "Splitting User Storie
 method" · Richard Lawrence, *Patterns for Splitting User Stories* · Ryan Singer, *Shape Up* ·
 Bill Wake, *INVEST in Good Stories*.
 
+## Sources
+
+Bokata packages other people's ideas; these are the ones it leans on.
+
+- **Teresa Torres**, the Product Trio (continuous discovery).
+- **Ryan Singer**, *Shape Up*: pitches, breadboards, fat-marker sketches, rabbit holes, no-gos,
+  appetite.
+- **Jeff Patton**, *User Story Mapping*: backbone, release slices.
+- **Alistair Cockburn**, walking skeleton; incremental and iterative development.
+- **Richard Lawrence**, *Patterns for Splitting User Stories*; **Gojko Adzic**, the hamburger
+  method and *Fifty Quick Ideas to Improve Your User Stories*; **Mike Cohn**, SPIDR.
+- **Bill Wake**, INVEST.
+- **Matt Wynne**, Example Mapping; **Dan North**, Given/When/Then, for the acceptance criteria.
+- **Kent Beck**, TDD, the four rules of simple design and *Tidy First?*; **Martin Fowler**,
+  *Refactoring* and code smells.
+- **Matt Pocock**, `grill-with-docs` and `domain-modeling`, the default grill and domain methods.
+
 ## Going deeper
 
-- [docs/reference.md](docs/reference.md): every skill in detail, agents, the files of an
-  initiative, increment states, how to run each harness and orchestrator.
+- [docs/skills.md](docs/skills.md): every skill in depth: how it works step by step, what it
+  reads and writes, the rules it enforces, why, and the sources behind it.
+- [docs/reference.md](docs/reference.md): the quick tables: agents, the files of an initiative,
+  increment states, how to run each harness and orchestrator.
 - [docs/configuration.md](docs/configuration.md): `.bokata.json`, swapping methods, default models.
 
 ## Development
