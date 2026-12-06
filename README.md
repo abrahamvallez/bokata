@@ -52,10 +52,7 @@ pitch     features        an appetite cut     one slice:        checklist     co
 
 ## The idea, with one example
 
-*The name is a play on* bocata, *Spanish for a sandwich, and a nod to Gojko Adzic's hamburger
-method: a user task is a burger with layers (the Steps), each layer has fillings to choose from
-(the options), you cut the burger vertically so that the cut goes through every layer (a slice),
-and you take a bite (a bite).*
+*The name is a nod to* bocata *(Spanish for a sandwich) and to Gojko Adzic's hamburger method, where the slices and the bites come from.*
 
 Say you have a video-analysis app where users draw annotations on moments of a clip. The
 initiative is **"download a clip with its annotations burned in"**: today "Download" returns the
