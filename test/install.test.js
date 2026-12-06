@@ -198,3 +198,17 @@ test('sync without .bokata.json fails with a hint', () => {
   const dir = project();
   assert.throws(() => execFileSync('node', [BIN, 'sync'], { cwd: dir, stdio: 'pipe' }), /install/);
 });
+
+test('removes the skills bokata retired (bokata-inc became bokata-spec), links included', () => {
+  const dir = project((d) => {
+    fs.mkdirSync(path.join(d, '.claude'));
+    for (const parts of [['.agents', 'skills', 'bokata-inc'], ['.claude', 'skills', 'bokata-inc']]) {
+      fs.mkdirSync(path.join(d, ...parts), { recursive: true });
+      fs.writeFileSync(path.join(d, ...parts, 'SKILL.md'), 'old');
+    }
+  });
+  bokata(dir, 'install', '--yes');
+  assert.ok(!fs.existsSync(path.join(dir, '.agents', 'skills', 'bokata-inc')));
+  assert.ok(!fs.existsSync(path.join(dir, '.claude', 'skills', 'bokata-inc')));
+  assert.ok(fs.existsSync(path.join(dir, '.agents', 'skills', 'bokata-spec', 'SKILL.md')));
+});

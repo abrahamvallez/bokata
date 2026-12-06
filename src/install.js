@@ -35,6 +35,9 @@ const ROLES = ['trio', 'executor', 'reviewer'];
 // Agents bokata used to install and no longer ships; install removes their generated files.
 const RETIRED_AGENTS = ['story-map-renderer'];
 
+// Skills bokata used to install and no longer ships; install removes them (and their links).
+const RETIRED_SKILLS = ['bokata-inc'];
+
 const HARNESS_KEYS = ['claude', 'cursor', 'opencode', 'codex'];
 
 // Every harness reads skills from .agents/skills except these, which get symlinks to it.
@@ -192,6 +195,10 @@ function removeLegacy(cwd) {
 }
 
 function installSkills(cwd, activeKeys) {
+  for (const skill of RETIRED_SKILLS) {
+    const dirs = [['.agents', 'skills'], ...Object.values(SKILL_LINK_DIRS)];
+    for (const parts of dirs) fs.rmSync(path.join(cwd, ...parts, skill), { recursive: true, force: true });
+  }
   for (const skill of SKILLS) {
     const dest = path.join(cwd, '.agents', 'skills', skill);
     fs.rmSync(dest, { recursive: true, force: true });
