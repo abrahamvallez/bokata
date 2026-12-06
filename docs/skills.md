@@ -87,7 +87,7 @@ What bokata reads, writes and guarantees, for anyone evaluating it:
 | **Working documents** | One folder per initiative under `docs`: `pitch.md`, `approaches.md` (optional), `features.md`, `appetites/`, `plan.md`, `story-map.html`. Designed to be deleted when the initiative ships. |
 | **Code and git** | Only `code-executor`. One Conventional Commit per step, explicit paths. Never pushes, stashes, amends or rebases. Before each slice's first step it commits an expected-failure acceptance test. |
 | **Precedence** | Constitution, `AGENTS.md` and coding standards beat any method; `.bokata.json` paths and formats beat a method's own defaults. |
-| **Cost** | Subagents: Shape 3 (one Trio pass) · feature-map 6 (review + rules) · appetite N slicers + 3 reviewers (+ up to two retries per failing trace) · spec 3 · executor 1 + a `design-reviewer` per non-trivial step. Render, `--check` and status use no model. |
+| **Cost** | Subagents: Shape 3 (one Trio pass) · feature-map 6 (review + rules) · appetite N slicers + 3 reviewers (+ up to two retries per failing trace; `--from` has no slicers) · spec 3 · executor 1 + a `design-reviewer` per non-trivial step. Render, `--check` and status use no model. |
 | **Limits** | "Read" agents have no edit tool but keep a shell; their prompt forbids writing, which the harness does not enforce. Without subagents the Trio lenses run sequentially. The default grill and domain methods are external skills. |
 
 ---
@@ -190,15 +190,19 @@ Output: `features.md` (and the story map). Only for **L** initiatives.
 
 ## bokata-slice
 
-**Takes an appetite — a sentence about what you want for now, and the Features (usually 1–4) that deliver it — cuts it into the smallest end-to-end pieces
-and proposes the order to build them.** It **specifies nothing**. Output: the appetite index and its folder.
+**Takes an appetite — a sentence about what you want for now, and the Features (usually 1–4) that
+deliver it — cuts it into the smallest end-to-end pieces and proposes the order to build them.**
+It **specifies nothing**. Output: the appetite index and its folder.
 
-**Calls:** `bokata-slice ["<appetite>"] [<features…>]` creates an appetite (with no argument it proposes two or three example appetites to pick from) · `bokata-slice ["<appetite>"] --from <nn>` creates one that adopts the leftover of a done appetite · `bokata-slice <nn> --check` validates
+**Calls:** `bokata-slice ["<appetite>"] [<features…>]` creates an appetite (with no argument it
+proposes two or three example appetites to pick from) · `bokata-slice ["<appetite>"] --from <nn>`
+creates one that adopts the leftover of a done appetite · `bokata-slice <nn> --check` validates
 your hand edits · `bokata-slice <nn> --done` closes the appetite.
 
 **One run, one appetite.** `bokata-slice` never creates several appetites at once and you never create
-one by hand. Each run takes the appetite you state or pick, and the Features that deliver it (1–4 is a suggestion, not a limit), numbers
-the appetite after the existing ones (`01`, `02`…) and refuses a Feature that has another *open* appetite. To
+one by hand. Each run takes the appetite you state or pick and the Features that deliver it (1–4 is a
+suggestion, not a limit), numbers the appetite after the existing ones (`01`, `02`…) and refuses a
+Feature that has another *open* appetite. To
 slice the rest of the initiative you run it again with other Features, or with `--from <nn>` to
 continue what a done appetite left. In single mode (one pitch, one Feature) you work with one
 appetite at a time, and it grows through slices.
@@ -206,7 +210,7 @@ appetite at a time, and it grows through slices.
 **Two modes.** *Trio mode* (a `features.md` written by `bokata-feature-map`): the three Trio
 subagents review. *Single mode* (only a pitch, or `features.md` with `<!-- Mode: single -->`):
 the pitch is the one Feature, bokata proposes 3–6 User Tasks for you to confirm, and the Trio
-lenses run as separate passes in the main thread. A Feature has at most one open appetite; a done one can be continued by adopting its leftover.
+lenses run as separate passes in the main thread.
 
 ### How it works
 
@@ -223,7 +227,7 @@ lenses run as separate passes in the main thread. A Feature has at most one open
    |---|---|
    | **1. Steps** | Cuts every User Task into **Steps**: one functional responsibility each (the *what*, never the *how*), named `[Action] [Object]` and placed in one layer: UI, Logic, Data or Integration. Aims for 4+ per task. |
    | **2. Options** | Writes **3+ options per Step**, cheapest first. At least two strategies from the toolkit below, and at least one from the *cheap family*. Each option says what changes for the user **and names its shortcut openly** ("the list is hardcoded"). No endpoint or field names. |
-   | **3. Coverage and skeleton** | Only now opens the functional ACs and marks which options cover each requirement (`total`, `partial` or `fake`); an uncovered requirement is a gap that needs a new option. Then picks, per User Task, the option per Step that makes the flow run end to end with the least: "if we had to ship tomorrow, which one?" It should feel uncomfortably minimal. |
+   | **3. Coverage and skeleton** | Only now opens the functional ACs and marks which options cover each requirement (`total`, `partial` or `fake`); an uncovered requirement is a gap that needs a new option. Then picks, per User Task, the option per Step that makes the flow run end to end with the least: "if we had to ship tomorrow, which one?" It should feel uncomfortably minimal. Covering every User Task is a strong suggestion (one skipped goes on a `Left out of the skeleton:` line, with its reason), and a `Seams:` line says what runs real and what is faked. |
    | **4. Bite-sizing** | Prunes, sets a target per Step and groups the rest into bites (below). |
 
    **The splitting toolkit** (`breakdown-strategies.md`): it starts by scanning the wording for
@@ -269,19 +273,22 @@ lenses run as separate passes in the main thread. A Feature has at most one open
    whether any pruning throws away value; the Designer whether the skeleton is one coherent
    experience; the Engineer whether each shortcut is reversible. Reconcile as above. Added
    options go into one bite; options are alternatives and are never deleted because a reviewer
-   prefers another.
+   prefers another. The Engineer also says which seams are real or faked and which uncertainty a
+   bite resolves or leaves open; the PM weighs that against value.
 7. **Propose Slice 1** as the union of the skeleton proposals, grouped into **skeleton bites**,
    one per User Task, so the owner can edit it like any other row. Name the appetite.
 8. **Write the appetite** (see below) and the **roadmap**: `### Proposed slices`, a table
    of the bites still free grouped into slices, ordered by dependency first and value
-   second, with a reason per row and the nice-to-have bites in a *Later* row. It is a proposal
-   you edit freely; `--check` validates the result.
+   second, with a reason per row (Slice 1 says which seams are real and which faked; a row can say
+   what it *leaves open*) and the nice-to-have bites in a *Later* row. Uncertainty can move a row
+   earlier, but it is a factor, not a rule: an early slice may give value without entering the
+   riskiest unknown. It is a proposal you edit freely; `--check` validates the result.
 
 ### What it writes
 
 ```
-appetites/<nn>-<name>.md              the index: header, Slices (empty at first), Backlog of bites,
-                                   Proposed slices, links
+appetites/<nn>-<name>.md              the index: header with the `Appetite:` sentence, Slices (empty at
+                                   first), Backlog of bites, Proposed slices, links
 appetites/<nn>-<name>/slicing/F<k>.md one Feature's trace: User Task → Step → options
 appetites/<nn>-<name>/pruned.md       every pruned option and its reason
 appetites/<nn>-<name>/context.md      Discovery Context, notes, Trio notes
@@ -308,10 +315,27 @@ skill reads a few KB instead of the whole history.
 
 Only when you ask: nothing closes an appetite by itself. First a **sweep** lists what is still open
 (a slice not done, unchecked plan steps, `Pending` items, proposed slices never
-specified) and asks whether to go on. Then it sets `Status: done`, records which bites stay in
-the backlog and updates `features.md`. The backlog and the proposals stay as what the appetite left. A done appetite is not reopened:
-to build more, `bokata-slice "<appetite>" --from <nn>` creates a **new** appetite that adopts the
-leftover (untaken bites, their trace, what was pruned); the bites you leave out stay in the old one.
+specified) and compares what is built with the `Appetite:` sentence: what the user can do now,
+what the sentence still asks for, which `must-have` bites are untaken. *Done* means *enough*, so
+you may close it with must-haves left; they go into the closing note. Then it asks whether to go
+on, sets `Status: done`, records which bites stay in the backlog and updates `features.md`. The
+backlog and the proposals stay as what the appetite left.
+
+### `--from <nn>`: continue what a done appetite left
+
+A done appetite is not reopened. To build more of the same Features, `bokata-slice "<appetite>"
+--from <nn>` creates a **new** appetite that adopts the leftover: the untaken bites (must-have,
+nice-to-have and deferred), their options and the pruned list. You state the new sentence and pick
+the bites that serve it; the others stay in the old appetite, adoptable later.
+
+- **Bites and options move, they are not copied** (one place for each). The Step structure comes
+  along, with a note on the Steps whose options the old appetite built; the pruned lines are copied.
+- **No skeleton and no slicers.** The skeleton is already built, so Slice 1 of the new appetite is
+  just the first bites to build, numbered from 1. A dependency on something already built reads
+  `built (<nn> · Slice <n>)`.
+- **Review** is one Trio pass over the adopted bites, with what the old appetite built as context.
+- The index carries an `Adopts:` line, and `bokata-spec` also reads the `## Learned` notes of the
+  source appetite.
 
 ---
 
@@ -343,7 +367,8 @@ changes a bite on its own. An appetite that adopts another's leftover reads the 
 2. **Choose the bites.** Resolve the call into a set of bites and check that each exists and is
    not taken, and that its dependencies are met (it offers to add the missing bite or to
    continue and flag an unknown). A deferred bite cannot be taken as-is: it asks whether its
-   reason still holds. Slice 1 must cover **every User Task** of the appetite's Features, and every
+   reason still holds. Slice 1 should cover **every User Task** of the appetite's Features (a
+   strong suggestion: a skipped one must say why; an adopting appetite has no skeleton), and every
    part must work on its own. A request that no bite has becomes a new option, in the trace
    and in a bite, before it is used. You answer a single question, "take these bites as
    Slice *n*?", with a recommendation; **you decide**.

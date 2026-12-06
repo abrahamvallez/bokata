@@ -63,7 +63,7 @@ pieces you actually build:
 |---|---|---|
 | **Initiative** | Why are we doing this, and what is out? | `pitch.md`: a user wants to take an annotated clip to a room with no internet, or into a video editor. Chosen approach: render in the browser, no new server. Out: sharing links, editing annotations from the export. |
 | **Feature** | What can the user achieve? | *Download an annotated video*, split into User Tasks: start the download, follow the progress, cancel it, receive the file, recover from a failure. |
-| **Appetite** | How much of these Features do we want now? | Appetite 01 takes that feature and aims to make the download usable. It stays open until **you** say it is enough. |
+| **Appetite** | How much of these Features do we want now? | Appetite 01 is one sentence, *"a user can download an annotated clip"*, plus the Feature that delivers it. It stays open until **you** say it is enough. |
 | **Slice** | What can the user see or do that is new? | **Slice 1**, the *walking skeleton*: press Download and get an MP4 with each annotation drawn and held for 5 seconds. **Slice 2**: a real progress percentage. **Slice 3**: recover from a failure. |
 | **Bite** | What is the smallest worthwhile piece to pick? | "Show the progress as a percentage", "Retry or download without annotations". A slice is made of one or more bites. |
 
@@ -109,10 +109,11 @@ bands, bites are the cards.
   Backlog   ──   [e]       [f]                             untaken bites: stopping here is fine
 ```
 
-A feature has one *open* appetite at a time, and `bokata-slice` creates **one appetite per run**: you
-say what you want for now (or let it propose some) and pick the Features that deliver it — usually 1–4 — and run it again for the next one. What grows
-inside an appetite are its *slices*, not more appetites. Nothing is built, and no detailed AC
-written, until you pick a slice.
+A Feature has one *open* appetite at a time, and `bokata-slice` creates **one appetite per run**:
+you say what you want for now (or let it propose some) and pick the Features that deliver it,
+usually 1–4, and run it again for the next one. What grows inside an appetite are its *slices*,
+not more appetites. When one is done and left bites behind, a new appetite can pick them up
+(`--from`, below). Nothing is built, and no detailed AC written, until you pick a slice.
 
 ### What a roadmap looks like
 
@@ -166,7 +167,7 @@ Development*; Larman and Basili, *Iterative and Incremental Development: A Brief
 | Strategy | **Staging**: grow the product piece by piece, each piece finished | **Rework**: come back to something already built and improve it |
 | Question | "What do we add next?" | "What did we learn that makes us revisit it?" |
 | Patton's picture | Paint the Mona Lisa one finished square at a time | Sketch the whole Mona Lisa, then refine it in passes |
-| In bokata | A new appetite: other Features, finished one group after another | Inside an appetite: Slice 1 sketches the whole flow with crutches, and each later slice replaces a cheap option of a Step already built with a better one |
+| In bokata | A new appetite: other Features, or the leftover of a done one, finished one group after another | Inside an appetite: Slice 1 sketches the whole flow with crutches, and each later slice replaces a cheap option of a Step already built with a better one |
 
 So bokata is mostly **iterative inside an appetite and incremental between appetites**. The ladder
 of options per Step is what makes the iterating cheap: the hardcoded list of Slice 1 is not a
@@ -195,7 +196,8 @@ not a layer it contains.
    trace and what was pruned. The built slices stay as history, and the new appetite has its own
    sentence and its own cut line.
 5. **Another appetite, another cut.** When the first one works, the next one takes other Features
-   and starts with its own thin skeleton.
+   and starts with its own thin skeleton; one that adopts a done appetite's leftover has no
+   skeleton to build, because it already exists.
 
 ### Two depths of acceptance criteria
 
@@ -257,7 +259,9 @@ proposed  →  specified  →  planned  →  building  →  done
               the ACs)
 ```
 
-When you decide the appetite is enough, run `bokata-slice <nn> --done`. The full command
+When you decide the appetite is enough, run `bokata-slice <nn> --done`: it compares what is built
+with the appetite sentence and tells you what is still missing, but *done* means *enough*, not
+*complete*. The full command
 reference, the agents, the files each skill writes and how to run each harness are in
 [docs/reference.md](docs/reference.md).
 
@@ -319,9 +323,12 @@ built that way. (Each skill has an exhaustive page in [docs/skills.md](docs/skil
 
 ### 3. `bokata-slice` — cut an appetite thin, end to end → a proposal
 
-- **What.** Takes your appetite for this round — one sentence, or none and it proposes two or three with their cut lines — and the Features that deliver it (usually 1–4, a suggestion rather than a limit), and produces the *backlog of bites*
-  plus a *proposed roadmap* of slices, the walking skeleton first. It writes **no specs**: you
-  review the roadmap and edit it by hand.
+- **What.** Takes your appetite for this round (one sentence; with none, it proposes two or three
+  with their cut lines) and the Features that deliver it (usually 1–4, a suggestion rather than a
+  limit), and produces the *backlog of bites* plus a *proposed roadmap* of slices, the walking
+  skeleton first. It writes **no specs**: you review the roadmap and edit it by hand. The sentence
+  goes into the index as `Appetite:`; a `must-have` bite is one the appetite is not satisfied
+  without, and `--done` is measured against it.
 - **How.** One `feature-slicer` subagent per Feature, in parallel, works in four phases. It cuts
   each User Task into **Steps** (one responsibility, one layer). It writes **3+ options per
   Step**, cheapest first, using at least two of 16 splitting strategies drawn from Richard
@@ -331,21 +338,29 @@ built that way. (Each skill has an exhaustive page in [docs/skills.md](docs/skil
   **prunes** each discarded option with a reason (`obsolete`, `dominated`, `filler`,
   `contradicts`) and groups the rest into INVEST bites (Bill Wake) titled in the user's language.
   A mechanical gate counts everything before the Trio reviews the full traces and the bites; real
-  trade-offs come to you.
+  trade-offs come to you. The skeleton covers every User Task as a strong suggestion (one left out
+  is declared with its reason), says which seams are real and which faked, and the roadmap says
+  what each row leaves open. Uncertainty orders the roadmap only as a factor, never as a rule:
+  the Engineer flags it, the PM weighs it against value.
 - **Why.** Exploring is wide so nothing cheap is missed, while the backlog stays narrow: you read
   ten bites, not a hundred option IDs. The whole trace is written out, so every drop can be
   audited and challenged.
+- **Continuing.** `bokata-slice "<appetite>" --from <nn>` creates a **new** appetite that adopts
+  the leftover of the done appetite `<nn>`: you pick the untaken bites that serve the new
+  sentence, and they move there with their options (the pruned lines are copied). The old one
+  keeps what it built and the bites you left out. There are no slicers, only a Trio pass over the
+  adopted bites, and no skeleton, since it is already built.
 - **Configurable.** The `appetite` template and the trio's model (the slicers use it too).
-  **One run creates one appetite**: you state the appetite and pick the Features still free, and run `bokata-slice`
-  again for the next appetite (`01`, `02`, `03`…). You never create an appetite by hand; what you
-  edit by hand is its roadmap of slices.
+  **One run creates one appetite**: you state the appetite and pick the Features that have no open
+  appetite, and run `bokata-slice` again for the next one (`01`, `02`, `03`…). You never create an
+  appetite by hand; what you edit by hand is its roadmap of slices.
 
 ### 4. `bokata-spec` — specify one slice → `slice-<n>.md`
 
 - **What.** Commits to one slice (the next, `bokata-spec 3`, or bites you name) and writes its
   concrete acceptance criteria in Given/When/Then, which **you approve**.
 - **How.** It checks that the bites are free and their dependencies met, and that Slice 1 covers
-  every User Task. It re-prunes whatever the slice makes obsolete, but never an option a slice
+  every User Task (a strong suggestion: one left out must say why). It re-prunes whatever the slice makes obsolete, but never an option a slice
   has taken. The Trio contributes rules *respecting each option's shortcut* (a faked option gets
   scenarios for what the user sees, not for the real thing). Then the AC skill writes the
   scenarios with concrete data: happy path, edge cases, boundaries, errors, permissions. It
@@ -418,7 +433,7 @@ Useful to know before you adopt it:
 - **It does not touch git beyond the code.** `code-executor` makes one Conventional Commit per
   step with explicit paths. It never pushes, stashes, amends or rebases.
 - **Cost scales with subagents.** Shape runs one Trio pass (3 subagents); feature-map two (6);
-  slice runs one slicer per Feature plus one Trio pass; spec one Trio pass (3); the executor adds
+  slice runs one slicer per Feature plus one Trio pass (with `--from`, only the Trio pass); spec one Trio pass (3); the executor adds
   a reviewer on non-trivial steps. Rendering, validation and status cost nothing. If your harness
   has no subagents, the lenses run one after another in the main thread.
 - **Honest limits.** The "Product Trio" here is three lenses played by subagents that read the
@@ -544,7 +559,7 @@ Example* for "the tests are the living documentation".
 ## Development
 
 ```bash
-npm test      # installer tests (node:test, no dependencies)
+npm test      # installer, content and story-map tests (node:test, no dependencies)
 ```
 
 ## License

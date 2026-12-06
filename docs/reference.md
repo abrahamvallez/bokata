@@ -11,7 +11,7 @@ One line each here; [skills.md](skills.md) explains every skill in depth.
 |---|---|---|
 | `bokata-shape` | Grill (the configured method) + Shape Up shaping: narrow the problem, 2–3 approaches as Mermaid breadboards (low-fi HTML sketch when layout matters), one trio pass, rabbit holes and no-gos | `pitch.md` |
 | `bokata-feature-map` | Features Backbone + functional ACs with the trio; asks only about gaps in its input | `features.md` + the initiative's `story-map.html` dashboard (drawn by the `bokata-render` script) |
-| `bokata-slice` | State an appetite and pick its features (usually 1–4) → one `feature-slicer` per feature writes Steps and 3+ options per Step, prunes them (each drop with a reason), and groups the rest into small INVEST bites per User Task → the trio reviews the full trace and the bites → it **proposes** the Walking Skeleton (as skeleton bites) and a roadmap of slices (`### Proposed slices`). **No specs yet**: you review the index and edit it by hand — move bites between slices, add or drop, reorder. `--check` validates it; `--done` marks the appetite done | `appetites/<nn>-<name>.md` (the index: the backlog of bites and the proposed slices) + `appetites/<nn>-<name>/` (`slicing/`, `context.md`, `pruned.md`); a one-line `**Appetite:**` summary per feature in `features.md`; the proposed slices and the backlog in `story-map.html` |
+| `bokata-slice` | State an appetite and pick its features (usually 1–4) → one `feature-slicer` per feature writes Steps and 3+ options per Step, prunes them (each drop with a reason), and groups the rest into small INVEST bites per User Task → the trio reviews the full trace and the bites → it **proposes** the Walking Skeleton (as skeleton bites) and a roadmap of slices (`### Proposed slices`). **No specs yet**: you review the index and edit it by hand — move bites between slices, add or drop, reorder. `--check` validates it; `--done` marks the appetite done (comparing it with the `Appetite:` sentence); `--from <nn>` creates a new appetite that adopts the leftover of a done one, with no skeleton | `appetites/<nn>-<name>.md` (the index: the backlog of bites and the proposed slices) + `appetites/<nn>-<name>/` (`slicing/`, `context.md`, `pruned.md`); a one-line `**Appetite:**` summary per feature in `features.md`; the proposed slices and the backlog in `story-map.html` |
 | `bokata-spec` | **Specifies one slice**, Slice 1 included: `bokata-spec` takes the next proposed one (the first row), `bokata-spec 3` the one labelled Slice 3, `bokata-spec F1-b F2-c` builds a new one out of those bites (`--appetite <nn>` when several appetites are open). It re-prunes what the slice makes obsolete, the trio contributes rules, concrete ACs (Gherkin) are written **only for it**, and **you approve them** before anything is planned | `appetites/<nn>-<name>/slice-<n>.md` (`State: specified`); the Slice in the index, its bites marked `→ Slice n`, the proposed slices redone |
 | `bokata-plan` | A contract for your harness's own plan mode: the plan of a *specified* slice becomes a checklist, starting with its acceptance test (a proposed slice is sent back to `bokata-spec`) | the initiative's `plan.md`; redraws `story-map.html` |
 | `bokata-tdd` | Default code method: an acceptance test per slice, then strict small-step TDD with evidence rules | commits |
@@ -25,7 +25,7 @@ One line each here; [skills.md](skills.md) explains every skill in depth.
 | Agent | Role | Access |
 |---|---|---|
 | `bokata-product-manager` / `-designer` / `-engineer` | Product Trio lens reviewers (`bokata-slice`) and rule contributors (`bokata-spec`) | read |
-| `code-executor` | Builds an appetite's planned slice with `methods.code`; checks off `plan.md` as it goes and, when the Slice is done, sets `State: done`, moves what is not in the code to `Pending` and deletes its plan section; never pushes | write |
+| `code-executor` | Builds an appetite's planned slice with `methods.code`; checks off `plan.md` as it goes and, when the Slice is done, sets `State: done`, moves what is not in the code to `Pending`, can record what it learned under `## Learned`, and deletes its plan section; never pushes | write |
 | `design-reviewer` | Reviews one step's diff with `methods.refactor` and the coding standards | read |
 | `feature-slicer` | Loads `bokata-feature-slicer` and slices one feature into Steps and options, writing its output to the one file it is given; `bokata-slice` dispatches one per feature, in parallel | write-own |
 
@@ -77,6 +77,10 @@ bites, whatever lets the user see or do something new. Options are pruned with a
 | **building** | some steps are checked | `code-executor`, commit by commit | derived from `plan.md`; nobody writes it |
 | **done** | built; what is not in the code is in `Pending` | `code-executor` | `State: done`; its section of `plan.md` is deleted |
 
+An **appetite** has its own, simpler status: `open` or `done`, set by you (`bokata-slice <nn> --done`).
+*Done* means *enough*, not *complete*. A done appetite is not reopened: the next one adopts what it left
+(`bokata-slice "<appetite>" --from <nn>`), and a Feature has at most one open appetite.
+
 ## Running it
 
 The flow is **skills you name in conversation**; agents are selected or dispatched depending on
@@ -87,6 +91,7 @@ the harness. Install first (`npx bokata@latest install`), then:
 | Shape | "Shape this idea: …" (loads `bokata-shape`) | `pitch.md` |
 | Feature map (L initiatives) | "bokata-feature-map <slug>" | `features.md`; the dashboard is drawn by the `bokata-render` script |
 | Appetite | "bokata-slice <slug> \"<appetite>\"" — say what you want, pick its features | `appetites/<nn>-<name>.md` (bites and proposed slices, no specs) + folder `<nn>-<name>/` |
+| Continue | "bokata-slice \"<appetite>\" --from <nn>" — adopt the leftover of a done appetite | a new appetite with the bites you picked, no skeleton; the old one keeps what it built |
 | *Review* | Edit the proposed slices in the index: move bites, add or drop, reorder rows; then `bokata-slice <nn> --check` | the roadmap you want |
 | Slice | "bokata-spec" (the next one), "bokata-spec 3" (Slice 3) or "bokata-spec F1-b F2-c" (a new one from those bites) — you approve its ACs | `appetites/<nn>-<name>/slice-<n>.md` with `State: specified`; the Slice in the index |
 | Plan | In your harness's plan agent: "bokata-plan docs/initiatives/<slug>/appetites/<nn>-<name>.md" | checklists in `plan.md`, `State: planned` in the Slice's file |
