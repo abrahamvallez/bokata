@@ -11,7 +11,7 @@ The **Acceptance Criteria Generator** transforms User Tasks and requirements int
 
 This skill is flexible and methodology-agnostic regarding timing. It can generate criteria from a Feature Backbone, detailed Step Analysis, or raw User Stories.
 
-> **Where it fits:** `bokata-feature-map` calls it with `--functional` (a few Requirements per User Task, written into `features.md`) and `bokata-inc` calls it with `--concrete` for **one increment** at a time. Standalone, use it whenever you need **thorough coverage**: full edge cases, permission scenarios, boundary conditions, error states and concurrency rules.
+> **Where it fits:** `bokata-feature-map` calls it with `--functional` (a few Requirements per User Task, written into `features.md`) and `bokata-spec` calls it with `--concrete` for **one slice** at a time. Standalone, use it whenever you need **thorough coverage**: full edge cases, permission scenarios, boundary conditions, error states and concurrency rules.
 
 ## Prerequisites
 
@@ -24,9 +24,9 @@ This skill is flexible and methodology-agnostic regarding timing. It can generat
 
 This skill supports two depth modes, selected via an argument flag:
 
-- **`--functional`** (used when generating ACs directly from a Features Backbone, before slicing exists): Produces **Requirement + Scenario** style output matching openspec spec conventions — a SHALL-statement Requirement per Rule, with one or more WHEN/THEN Scenarios covering the primary rule and its most important variant. Optimized for business-rule clarity and traceability, not exhaustive edge-case coverage. Never scoped to an increment (slicing has not happened yet at this stage). Use [Functional Output Template](resources/output-template-functional.md).
+- **`--functional`** (used when generating ACs directly from a Features Backbone, before slicing exists): Produces **Requirement + Scenario** style output matching openspec spec conventions — a SHALL-statement Requirement per Rule, with one or more WHEN/THEN Scenarios covering the primary rule and its most important variant. Optimized for business-rule clarity and traceability, not exhaustive edge-case coverage. Never scoped to a slice (slicing has not happened yet at this stage). Use [Functional Output Template](resources/output-template-functional.md).
 
-- **`--concrete`** (used by `bokata-inc`, after a Feature has been sliced, for one increment): Produces full Gherkin Given/When/Then coverage — happy path, edge cases, boundary conditions, error states, concurrency rules, and negative permission scenarios — for the increment named in the input (`bokata-inc` passes one: its option IDs, their descriptions and its User Task tags). Write scenarios only for what that increment's options promise: an option marked fake, hardcoded or manual gets scenarios for what the user sees, not for the real thing. Group scenarios by User Task. Use [Concrete Output Template](resources/output-template.md).
+- **`--concrete`** (used by `bokata-spec`, after a Feature has been sliced, for one slice): Produces full Gherkin Given/When/Then coverage — happy path, edge cases, boundary conditions, error states, concurrency rules, and negative permission scenarios — for the slice named in the input (`bokata-spec` passes one: its option IDs, their descriptions and its User Task tags). Write scenarios only for what that slice's options promise: an option marked fake, hardcoded or manual gets scenarios for what the user sees, not for the real thing. Group scenarios by User Task. Use [Concrete Output Template](resources/output-template.md).
 
 If no flag is provided, default to `--concrete` behavior (preserves current behavior for direct/standalone invocations).
 
@@ -187,12 +187,12 @@ For EACH User Task:
 - Is the data concrete and meaningful?
 - Did I avoid UI implementation details?
 - Are Feature and Task IDs cross-linked from the backbone?
-- **If `--concrete` with Walking Skeleton input**: Are scenarios grouped by skeleton item/increment, not just by User Task?
+- **If `--concrete` with Walking Skeleton input**: Are scenarios grouped by skeleton item/slice, not just by User Task?
 
 ### ▶️ Execute:
 Generate markdown output via:
 - **If `--functional`**: [Functional Output Template](resources/output-template-functional.md) (Requirement + WHEN/THEN Scenarios, whole-Feature scope)
-- **If `--concrete`**: [Concrete Output Template](resources/output-template.md) (full Gherkin, per-skeleton-item/increment grouping if applicable)
+- **If `--concrete`**: [Concrete Output Template](resources/output-template.md) (full Gherkin, per-skeleton-item/slice grouping if applicable)
 
 ---
 
@@ -231,4 +231,4 @@ Before finishing, verify your output:
 
 **Depth Mode Specific:**
 - [ ] **If `--functional`**: Output uses `### Requirement:` + `#### Scenario:` headers (not strict Given/When/Then); coverage is breadth (primary rule + key variants) not exhaustive edge cases
-- [ ] **If `--concrete`**: Output uses strict `Given/When/Then` Gherkin; coverage is exhaustive (edge cases, boundary, concurrency, permissions); if Walking Skeleton input is present, scenarios are grouped by skeleton item / increment ID
+- [ ] **If `--concrete`**: Output uses strict `Given/When/Then` Gherkin; coverage is exhaustive (edge cases, boundary, concurrency, permissions); if Walking Skeleton input is present, scenarios are grouped by skeleton item / slice ID

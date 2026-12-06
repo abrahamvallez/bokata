@@ -99,8 +99,8 @@ resolved (write the decision), cut (out of scope) or declared a no-go.
 
 ## 4. Write the pitch
 
-Write `<docs>/<slug>/pitch.md` from the template. No time estimates or appetite numbers:
-instead write one **ambition** line (for example "minimum a coach can use in a real match"
+Write `<docs>/<slug>/pitch.md` from the template. No time estimates or time-box numbers (Shape Up's appetite is time; in bokata the *appetite* is the
+scope you take on later, in `bokata-slice`): instead write one **ambition** line (for example "minimum a coach can use in a real match"
 or "fully polished"). It is the tie-breaker when choosing between two solutions.
 
 **What becomes of `approaches.md`.** The pitch keeps one line per approach (`### Approaches

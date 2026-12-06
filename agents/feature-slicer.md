@@ -16,7 +16,7 @@ files yourself. The functional ACs are for the coverage check only.
 
 Read `bokata-feature-slicer`'s `SKILL.md` and **every** file in its `resources/` folder — in a
 project that installed bokata, `.agents/skills/bokata-feature-slicer/resources/` (also reachable as
-`.claude/skills/…` or `.cursor/skills/…`): `phase-1-steps.md`, `phase-2-increments.md`,
+`.claude/skills/…` or `.cursor/skills/…`): `phase-1-steps.md`, `phase-2-options.md`,
 `phase-3-skeleton.md`, `phase-4-bites.md`,
 `breakdown-strategies.md` and the output templates. Do not start slicing until you have read them. The coordinator checks
 your trace mechanically and sends it back if a phase is missing.

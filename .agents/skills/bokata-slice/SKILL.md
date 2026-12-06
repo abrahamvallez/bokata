@@ -1,60 +1,63 @@
 ---
 name: bokata-slice
-description: Create a vertical slice of 1-4 Features — slice each Feature into Steps, options and INVEST bites (one feature-slicer subagent per Feature), have the Product Trio review the full trace and the bites, and leave the slice as a proposal: the bites, the Walking Skeleton as skeleton bites and a roadmap of proposed increments, with no specs yet. The owner reviews and edits it by hand; bokata-inc then specifies each increment. Also validates the slice (--check) and marks it done (--done). Use it after bokata-feature-map or a pitch, when the user wants to slice, cut the backlog of bites, or propose a walking skeleton.
+description: Cut an appetite — what you want to have for now, in one sentence, and the Features (usually 1–4) that deliver it — into Steps, options and INVEST bites (one feature-slicer subagent per Feature), have the Product Trio review the full trace and the bites, and leave the appetite as a proposal: the bites, the Walking Skeleton as skeleton bites and a roadmap of proposed slices, with no specs yet. The owner reviews and edits it by hand; bokata-spec then specifies each slice. Takes the appetite as an argument or, with none, proposes example appetites. Also validates the appetite (--check) and marks it done (--done). Use it after bokata-feature-map or a pitch, when the user wants to slice, cut the backlog of bites, or propose a walking skeleton.
 ---
 
-Create a **vertical slice**: a group of 1–4 Features that together give the user a usable flow.
-`bokata-slice` does the **cutting**: it slices each Feature, groups the options into bites and
-**proposes** the increments — the Walking Skeleton first — without writing a single acceptance
-criterion. The owner reviews the proposal and edits it by hand; `bokata-inc` then specifies one
-increment at a time (Inc 1 too), and the slice grows from there. The slice is a short **index**
-plus a folder of files, so that no operation has to read the whole history (see
-[The slice layout](#the-slice-layout)). You are the neutral coordinator; the slicing comes from
+Create an **appetite**: how much you want to have for now, said in one sentence ("a coach can share a
+reviewed clip with the team"), and the Features that deliver it — usually 1–4, because that is often
+what it takes for a usable flow. It stays open until you say it is enough. An appetite here is a
+budget of *scope*, not of time (Shape Up's appetite is time; bokata plans scope).
+`bokata-slice` does the **cutting**: it slices each Feature into Steps and options, groups the
+options into bites and **proposes** the slices — the Walking Skeleton first — without writing a single
+acceptance criterion. The owner reviews the proposal and edits it by hand; `bokata-spec` then
+specifies one slice at a time (Slice 1 too), and the appetite grows from there. The appetite is a
+short **index** plus a folder of files, so that no operation has to read the whole history (see
+[The appetite layout](#the-appetite-layout)). You are the neutral coordinator; the slicing comes from
 `feature-slicer` subagents, and the PM, Designer and Engineer review from their lenses.
 
 ```
-Slice          1–4 Features → a usable flow, end to end; open until the user marks it done
+Appetite          one sentence + its Features (usually 1–4) → a usable flow; open until the user says enough
  ├ Slicing        per Feature: User Task → Step → options (F1-2.3), pruned, with a target per Step
  ├ Bites          F1-a …: INVEST groups of options, per User Task, each titled for the user; the skeleton
- │                bites are F1-w1 …; an Inc takes some, the rest stay in the Backlog while the slice lives
- ├ Proposed       the roadmap: the bites left, grouped into the increments to build, Inc 1 first
- │  increments       — a proposal the owner edits, not a decision
- └ Increment      proposed → specified (bokata-inc: bites + concrete ACs) → planned → done
-    └ Plan steps     in the initiative's plan.md: written by bokata-plan, checked off by the executor,
-                     deleted when the Inc is done
+ │                bites are F1-w1 …; a Slice takes some, the rest stay in the Backlog while the appetite lives
+ ├ Proposed       the roadmap: the bites left, grouped into the slices to build, Slice 1 first
+ │  slices        — a proposal the owner edits, not a decision
+ └ Slice          proposed → specified (bokata-spec: bites + concrete ACs) → planned → done
+    └ Plan steps  in the initiative's plan.md: written by bokata-plan, checked off by the executor,
+                  deleted when the Slice is done
 ```
 
-### The slice layout
+### The appetite layout
 
 ```
-slices/<nn>-<name>.md                 INDEX: header, Increments (the specified ones: outcome + bites), Backlog (bite lines, proposed increments), links
-slices/<nn>-<name>/inc-<n>.md         one specified Increment: State, Unknowns, Gherkin, rules, its decisions, Pending (written by bokata-inc)
-slices/<nn>-<name>/slicing/F<k>.md    one Feature's trace (User Task → Step → options)
-slices/<nn>-<name>/context.md         the Discovery Context, then the slice-wide Notes and the Trio notes
-slices/<nn>-<name>/pruned.md          the Pruned list, one line per option with its reason
+appetites/<nn>-<name>.md                 INDEX: header, Slices (the specified ones: outcome + bites), Backlog (bite lines, proposed slices), links
+appetites/<nn>-<name>/slice-<n>.md       one specified Slice: State, Unknowns, Gherkin, rules, its decisions, Pending (written by bokata-spec)
+appetites/<nn>-<name>/slicing/F<k>.md    one Feature's trace (User Task → Step → options)
+appetites/<nn>-<name>/context.md         the Discovery Context, then the appetite-wide Notes and the Trio notes
+appetites/<nn>-<name>/pruned.md          the Pruned list, one line per option with its reason
 ```
 
-A new slice has **no `inc-<n>.md` and an empty `## Increments`**: its increments are all proposed.
+A new appetite has **no `slice-<n>.md` and an empty `## Slices`**: its slices are all proposed.
 
 - **Say it once.** An option, a bite, an outcome or a decision lives in one place. The index repeats
-  nothing of an Inc but its name, outcome and bite IDs; the Inc's options are the options of its bites.
-- **State lives only in `inc-<n>.md`** (`State: specified | planned | done`; `building` is derived from
-  the checked steps in `plan.md`; a proposed Inc has no file and no State). A `done` slice shows every Inc as done.
-- **A decision about one Inc goes in that Inc's file** (`## Decisions and notes of this Inc`);
-  `context.md` (its `## Notes`) holds only what concerns the whole slice. Slices cut earlier have `notes.md` and
+  nothing of a Slice but its name, outcome and bite IDs; the Slice's options are the options of its bites.
+- **State lives only in `slice-<n>.md`** (`State: specified | planned | done`; `building` is derived from
+  the checked steps in `plan.md`; a proposed Slice has no file and no State). A `done` appetite shows every Slice as done.
+- **A decision about one Slice goes in that Slice's file** (`## Decisions and notes of this Slice`);
+  `context.md` (its `## Notes`) holds only what concerns the whole appetite. Appetites cut earlier have `notes.md` and
   `discovery.md` side by side instead of `context.md`: read them the same way.
-- Templates: [slice-template.md](resources/slice-template.md) (the index) and
-  [inc-template.md](../bokata-inc/resources/inc-template.md) (written by `bokata-inc`).
+- Templates: [appetite-template.md](resources/appetite-template.md) (the index) and
+  [slice-template.md](../bokata-spec/resources/slice-template.md) (written by `bokata-spec`).
 
-- **Option ≠ bite ≠ increment.** An option is one way to do one Step. A bite groups the
-  options of one or several Steps that make sense together (small, INVEST). An increment is the
+- **Option ≠ bite ≠ slice.** An option is one way to do one Step. A bite groups the
+  options of one or several Steps that make sense together (small, INVEST). A slice is the
   Walking Skeleton or one or more bites — whatever lets the user see or do something new.
 - **The backlog is a plan, not an index.** Options are explored widely, then the slicer prunes
   what is obsolete, dominated or filler (each with a reason) and groups the rest into bites.
   Nobody reads loose option IDs.
-- **A Feature belongs to exactly one slice.** If another slice needs it, that slice lists it as
-  a dependency.
-- **No specs here.** Concrete ACs are written just in time by `bokata-inc`, only for the increment
+- **A Feature has at most one open appetite.** If another appetite needs it, that appetite lists it as a
+  dependency. When an appetite is `done`, a **new** appetite can adopt its leftover ([Adopt](#adopt---from-nn-continue-what-a-done-appetite-left)); a done appetite is never reopened.
+- **No specs here.** Concrete ACs are written just in time by `bokata-spec`, only for the slice
   it specifies. Functional ACs stay in `features.md`.
 - **No time estimates.** Never write a duration.
 
@@ -70,24 +73,25 @@ Read `.bokata.json` at the project root if it exists. Defaults:
 ```json
 { "docs": "docs/initiatives",
   "memory": { "constitution": "CONSTITUTION.md", "glossary": "GLOSSARY.md" },
-  "templates": { "slice": null },
+  "templates": { "appetite": null },
   "story_map": true }
 ```
 
-`<docs>` below is the `docs` value. `templates.slice: null` means
-[resources/slice-template.md](resources/slice-template.md). The story map is drawn by the
+`<docs>` below is the `docs` value. `templates.appetite: null` means
+[resources/appetite-template.md](resources/appetite-template.md). The story map is drawn by the
 `bokata-render` script from the markdown; this skill only runs it.
 
 ## Operations
 
 | Call | Does |
 |------|------|
-| `bokata-slice [<features…>]` | **New slice**: Steps 1–5 below. It ends with a proposal; it specifies nothing |
-| `bokata-slice <nn> --check` | Validate the slice and the initiative's markdown (runs the render script's `--check`) |
-| `bokata-slice <nn> --done` | Mark the slice **done** — see [Done](#done---done) |
+| `bokata-slice ["<appetite>"] [<features…>]` | **New appetite**: Steps 1–5 below. The appetite is a sentence (what you want to have for now); with none, it proposes some. It ends with a proposal; it specifies nothing |
+| `bokata-slice ["<appetite>"] --from <nn>` | **New appetite that adopts the leftover** of the done appetite `<nn>` — see [Adopt](#adopt---from-nn-continue-what-a-done-appetite-left) |
+| `bokata-slice <nn> --check` | Validate the appetite and the initiative's markdown (runs the render script's `--check`) |
+| `bokata-slice <nn> --done` | Mark the appetite **done** — see [Done](#done---done) |
 
-Specifying an increment — taking the next one, a numbered one or named bites, with its concrete
-ACs — is **`bokata-inc`**, not this skill.
+Specifying a slice — taking the next one, a numbered one or named bites, with its concrete
+ACs — is **`bokata-spec`**, not this skill.
 
 ## Mode
 
@@ -98,7 +102,7 @@ ACs — is **`bokata-inc`**, not this skill.
   one `feature-slicer` subagent; run every trio step yourself, one lens at a time. The first
   time, create `features.md` from the features template with **only** that Feature (name and
   `Purpose` from the pitch, its User Tasks from [Step 1b](#step-1b-single-mode-only-derive-the-user-tasks))
-  and its `**Slice:**` line, and put `<!-- Mode: single -->` under its header comment. There are
+  and its `**Appetite:**` line, and put `<!-- Mode: single -->` under its header comment. There are
   no functional ACs in single mode: the Coverage check is skipped (see the gate).
 
 The user can force either mode.
@@ -110,16 +114,31 @@ order) and never change. Option IDs build on them: `F2-3.1` = Feature 2, Step 3,
 
 ## Step 1: Resolve Features & Folders
 
-1. Read `features.md` and the pitch, the constitution, the glossary, and the existing slices in
-   `<docs>/<initiative-slug>/slices/` (their header and `Status` are enough).
-2. Show the Features: which already belong to a slice (from each Feature's `**Slice:**` line) and
-   which are free. Ask the user to pick **1–4 free Features that make sense together** if not
-   given. For the first slice, recommend the group that makes the journey usable end to end. A
-   Feature that already has a slice cannot be picked again — offer `bokata-inc` on that slice
-   instead.
-3. Number the new slice (`01`, `02`, … after the existing ones) and `mkdir -p
-   <docs>/<initiative-slug>/slices/<nn>-wip/work`. This **work folder** holds the discovery and the
-   slicers' output while the slice is being made; Step 4 turns it into the final layout and deletes it.
+1. Read `features.md` and the pitch, the constitution, the glossary, and the existing appetites in
+   `<docs>/<initiative-slug>/appetites/` (their header and `Status` are enough).
+2. **Get the appetite.** It is one sentence in user language: what you want to have when this is
+   enough, and where you stop. Four cases:
+   - **The user gave a sentence**: restate it as `Appetite: …`, tighten it if it is vague ("so a
+     coach can share a reviewed clip, with a link pasted by hand — no accounts") and show it with
+     the Features you think deliver it (point 3). "Yes" accepts it.
+   - **The user gave only Features**: propose the sentence those Features imply.
+   - **The user gave nothing**: read the pitch and `features.md` and propose **2–3 example appetites**,
+     each a sentence plus its Features and a **cut line** in the journey ("everything up to the coach
+     sharing, nothing about editing"): *only the skeleton* (the flow end to end, with crutches), *the
+     skeleton plus the must-haves of the core Features*, *everything these Features say*. Recommend
+     one. The user picks, edits or writes their own.
+   - **No `features.md` and no pitch**: say so and offer `bokata-shape`.
+3. **Pick the Features.** Show which Features already belong to an appetite (from each Feature's
+   `**Appetite:**` line) and which are free. **1–4 Features is a suggestion, not a limit**: in
+   practice that is often what it takes for a flow that already gives value, and some Feature's
+   thinnest path is not to do it, so leave it out. More than four is allowed; say that it is
+   probably two appetites, and let the user decide. For the first appetite, recommend the group that
+   makes the journey usable end to end. A Feature with an **open** appetite cannot be picked
+   again — offer `bokata-spec` on that appetite instead. A Feature whose appetites are all `done` is
+   free: if one of them left bites, offer to adopt them (`--from`, see [Adopt](#adopt---from-nn-continue-what-a-done-appetite-left)) before slicing the Feature anew.
+4. Number the new appetite (`01`, `02`, … after the existing ones) and `mkdir -p
+   <docs>/<initiative-slug>/appetites/<nn>-wip/work`. This **work folder** holds the discovery and the
+   slicers' output while the appetite is being made; Step 4 turns it into the final layout and deletes it.
    Every subagent below receives **paths into it, never pasted content**.
 
 ## Step 1b: Single mode only — derive the User Tasks
@@ -140,7 +159,7 @@ recommended answer and worded so "yes" accepts it; wait for the answers before t
 about the picked Features, only where the answer changes a Step or an option:
 - **Technical Clarity** — User Tasks too vague to decompose into Steps?
 - **Layer Ambiguity** — Steps unclear between UI, Logic and Data?
-- **Increment Scope** — User Tasks too large to slice without clarification?
+- **Appetite scope** — User Tasks too large to slice without clarification?
 - **Dependencies** — between User Tasks, or between the picked Features?
 - **Constraints** — architecture or performance limits on which options are viable?
 
@@ -152,8 +171,8 @@ If the input is already rich, say so and ask only about what is missing:
 > "You provided the features + functional ACs for [initiative], which resolves scope and rules. Asking only about [missing categories]."
 
 Produce one `## Discovery Context — Slicer: [Feature Names]` block: Technical Clarifications /
-Layer Decisions / Increment Boundaries / Deferred (scope cuts) / Dependencies Confirmed /
-Constraints Noted / Assumptions, and **write it to `slices/<nn>-wip/work/context.md`** (it is the first
+Layer Decisions / Appetite (the sentence, and where it stops) / Appetite Boundaries / Deferred (scope cuts) / Dependencies Confirmed /
+Constraints Noted / Assumptions, and **write it to `appetites/<nn>-wip/work/context.md`** (it is the first
 section of that file; the Notes and Trio notes are appended to it at the end). Every subagent below receives its path.
 
 ---
@@ -175,11 +194,11 @@ subagent_type: feature-slicer
 prompt: "Slice this Feature. Feature code: F<n>.
 - Feature: [name and ID] — its Purpose, User Tasks and System Tasks are in <docs>/<slug>/features.md
   (in single mode, the confirmed list of Step 1b was written there)
-- Discovery Context: <docs>/<slug>/slices/<nn>-wip/work/context.md
+- Discovery Context: <docs>/<slug>/appetites/<nn>-wip/work/context.md
 - Constitution / glossary paths: [from .bokata.json]
 - Functional ACs — open ONLY for the Phase 3 coverage check: this Feature's Requirements + Scenarios
   in features.md [in single mode: "none — skip the coverage check"]
-- Output file (the only file you may write): <docs>/<slug>/slices/<nn>-wip/work/F<n>.md
+- Output file (the only file you may write): <docs>/<slug>/appetites/<nn>-wip/work/F<n>.md
 Read the skill and all its resources first (they are in .agents/skills/bokata-feature-slicer/). Run all four phases, including Phase 4 (prune with a
 reason, a target per Step, INVEST bites). Write the full output (Slicing trace, Coverage,
 Walking Skeleton proposal, Pruned, Bites, Self-check, Assumptions) to the output file and reply in at most
@@ -199,7 +218,7 @@ Read each `work/F<n>.md` once and, for every trace, check mechanically (count, d
 - [ ] Every Requirement of the Feature appears in `### Coverage` (single mode has none:
       `### Coverage` says `none — no functional ACs`)
 - [ ] Every `Deferred` item from the Discovery Context appears as a `deferred` option
-- [ ] The Walking Skeleton proposal uses option IDs and covers every User Task
+- [ ] The Walking Skeleton proposal uses option IDs and covers every User Task, or lists under `Left out of the skeleton:` each User Task it skips with a reason
 - [ ] Every pruned option appears in `### Pruned` with one of the four reasons, is gone from the
       trace, and was not a skeleton or `deferred` option
 - [ ] Every Step has one `→ target`
@@ -221,7 +240,7 @@ Each slicer sees only its own Feature, so a bite that needs another Feature says
 `depends on: F7 (<what it needs>)`, never a bite ID of F7. Once every trace passes the gate, edit the
 work files to replace
 each such reference with the ID of the bite of that Feature that provides what is needed (or
-`Inc 1` if its skeleton does). If no bite does, note it under `## Trio notes` as a gap and ask the
+`Slice 1` if its skeleton does). If no bite does, note it under `## Trio notes` as a gap and ask the
 user in the decision point of 3d. Then check there is no dependency cycle across Features.
 
 ### 3c. Wave 2 — Trio review of the full traces (parallel)
@@ -237,10 +256,10 @@ subagent_type: bokata-product-manager
 prompt: "Review the slicing of [Features] from the value/viability lens. You have:
 - Full slicing traces (Steps, options, coverage, Walking Skeleton proposal, Pruned, Bites), one file per Feature: [the paths of every work/F<n>.md]
 - Backbone + functional ACs (single mode: the pitch and the confirmed User Tasks): <docs>/<slug>/features.md [and the pitch path]
-- Discovery Context: <docs>/<slug>/slices/<nn>-wip/work/context.md
+- Discovery Context: <docs>/<slug>/appetites/<nn>-wip/work/context.md
 Do NOT ask the user questions. Focus on: Is the skeleton the minimum that still gives observable
 value end to end? Is a cheaper option (fake data, manual crutch, one case only) missing for any
-Step — propose it with its Step ID. Which options unlock the most value next? Also review the
+Step — propose it with its Step ID. Which options unlock the most value next? Does the order of the bites serve the appetite sentence in the Discovery Context, and is an uncertainty the Engineer flags worth moving earlier — or does an earlier bite give value without entering it? Also review the
 Pruned list and the Bites. Is the must-have / nice-to-have split in value order, does any
 pruning throw away value (name the option ID), is any bite too big or two bites really one?
 Tag every finding with Severity (Critical|Suggested) and Type (factual/scope|trade-off). Return
@@ -253,7 +272,7 @@ subagent_type: bokata-product-designer
 prompt: "Review the slicing of [Features] from the UX/UI lens. You have:
 - Full slicing traces, one file per Feature: [the paths of every work/F<n>.md]
 - Backbone + functional ACs (single mode: the pitch and the confirmed User Tasks): <docs>/<slug>/features.md [and the pitch path]
-- Discovery Context: <docs>/<slug>/slices/<nn>-wip/work/context.md
+- Discovery Context: <docs>/<slug>/appetites/<nn>-wip/work/context.md
 Do NOT ask the user questions. Focus on: Does the skeleton combine into a coherent minimal
 experience across the Features? Which UI states are essential to the skeleton and which can wait?
 Is a cheaper UI option (static screen, one state only, existing component) missing for any Step —
@@ -270,11 +289,12 @@ subagent_type: bokata-product-engineer
 prompt: "Review the slicing of [Features] from the feasibility/technical-sustainability lens. You have:
 - Full slicing traces, one file per Feature: [the paths of every work/F<n>.md]
 - Backbone + functional ACs (single mode: the pitch and the confirmed User Tasks): <docs>/<slug>/features.md [and the pitch path]
-- Discovery Context: <docs>/<slug>/slices/<nn>-wip/work/context.md
+- Discovery Context: <docs>/<slug>/appetites/<nn>-wip/work/context.md
 Do NOT ask the user questions. Focus on: Are Steps and layers sound? Is each skeleton option
 reversible, and which shortcuts are safe to revisit vs dangerous? Is a cheaper technical option
 (in-memory, hardcoded, existing service, manual step) missing for any Step — propose it with its
-Step ID. Also review the Bites. Are the dependencies right and acyclic, is any bite too big
+Step ID. Say which seams of the skeleton are real and which are faked, and which open uncertainty
+or rabbit hole each bite resolves or leaves open. Also review the Bites. Are the dependencies right and acyclic, is any bite too big
 to size, and does any pruned option break a contract a later bite or Feature relies on (name
 the option ID)? Tag every finding with Severity (Critical|Suggested) and Type
 (factual/scope|trade-off). Return your review in the format specified in your agent file (Bites
@@ -310,61 +330,67 @@ Fast Feedback Principle.
 - **Non-interactive** (`--no-interactive`, or a headless run): apply the defaults and record each
   in `## Trio notes` with both positions, the applied default, and `⚠ flagged for human review`.
 
-### 3e. Propose Inc 1 — the Walking Skeleton, and name the slice
+### 3e. Propose Slice 1 — the Walking Skeleton, and name the appetite
 
 Nothing here is committed: the skeleton is a **proposal**, written as bites in the Backlog and as the
-first row of the roadmap. The owner reviews it in the index and decides at `bokata-inc 1`.
+first row of the roadmap. The owner reviews it in the index and decides at `bokata-spec 1`.
 
 1. Build the proposal as the union of the reconciled skeleton proposals: the option IDs per User
-   Task across the picked Features, so the flow works end to end. Every User Task is covered. Every
-   part must be functional on its own; if an option has no visible effect alone, it travels with the
-   option that makes it visible.
-2. **Group it into skeleton bites.** Every increment is made of bites, so that the story map draws it as
+   Task across the picked Features, so the flow works end to end. **Covering every User Task is a
+   strong suggestion**, not a law: a skeleton that skips one is rare but possible (a User Task the
+   appetite does not need yet). Each one left out goes in a line `Left out of the skeleton: <User Task> — <reason>` under the
+   roadmap table, with its reason. Every part must be functional on its own; if an option has no
+   visible effect alone, it travels with the option that makes it visible.
+2. **Group it into skeleton bites.** Every slice is made of bites, so that the story map draws it as
    cards, and so that the owner can edit the skeleton as any other row. Make one **skeleton bite per
    User Task** the skeleton covers: ID `F<n>-w<k>` (`F1-w1`, `F1-w2`, … — the `w` plus a digit never
    collides with a slicer's letter IDs), a title with a subject that says what the user does in that
    User Task *with the shortcut* ("Ana picks a hardcoded clip"), tagged `(skeleton)`, its options, no
-   `→ Inc` yet.
+   `→ Slice` yet.
 3. Options that go into a skeleton bite **leave their bite**; if that empties a bite, remove it; if
-   it breaks another bite's `depends on`, repoint it to `Inc 1`. The bites left stay the backlog.
-4. **Name the slice.** Propose a short name in kebab-case, with your recommendation ("yes" accepts it).
+   it breaks another bite's `depends on`, repoint it to `Slice 1`. The bites left stay the backlog.
+4. **Name the appetite.** Propose a short name in kebab-case, with your recommendation ("yes" accepts it).
    Ask it in the decision point of 3d if there is one, otherwise as one short question.
-5. Write the **roadmap** — [Proposed increments](resources/proposed-increments.md) — with Inc 1, the
-   Walking Skeleton, as its first row, then the bites that are left.
+5. Write the **roadmap** — [Proposed slices](resources/proposed-slices.md) — with Slice 1, the
+   Walking Skeleton, as its first row, then the bites that are left. In "Why this order", Slice 1
+   says which seams are **real** and which **faked**, and each row says what it **leaves open** when
+   that matters (an uncertainty or rabbit hole it does not touch). Risk is a conditioning factor, not
+   a rule: the Engineer flags it, the PM weighs it against value, and the first slice may give value
+   without going into the riskiest unknown.
 
 ---
 
-## Step 4: Write the Slice & the Summary
+## Step 4: Write the Appetite & the Summary
 
-1. Rename `slices/<nn>-wip` to `slices/<nn>-<name>`, `mkdir -p slices/<nn>-<name>/slicing`, and
-   **write** the files of [The slice layout](#the-slice-layout) from the (reconciled) files in
+1. Rename `appetites/<nn>-wip` to `appetites/<nn>-<name>`, `mkdir -p appetites/<nn>-<name>/slicing`, and
+   **write** the files of [The appetite layout](#the-appetite-layout) from the (reconciled) files in
    `work/`. **Copy, do not retype**: cut each section out of `work/F<k>.md` with the shell (`sed -n`,
    `awk`, `node -e`) or your editor instead of writing it out again — a trace is tens of KB.
-   - `slices/<nn>-<name>/slicing/F<k>.md` — one per Feature: the `## Slicing` … `### Coverage` part of
+   - `appetites/<nn>-<name>/slicing/F<k>.md` — one per Feature: the `## Slicing` … `### Coverage` part of
      `work/F<k>.md` (the Walking Skeleton proposal, Pruned, Bites and Self-check go elsewhere; the
      Assumptions to the `## Notes` of `context.md`): its reconciled trace (Steps, options,
      strategies, targets, bite of each live option, Coverage) exactly as the slicer wrote it plus the
      trio's added options. The slicer's `skeleton` marker stays on the options of the proposed
-     skeleton; `bokata-inc` replaces it with `→ Inc n` when an Inc takes them;
-   - `slices/<nn>-<name>/pruned.md` (the full `### Pruned` list, with its count by reason),
+     skeleton; `bokata-spec` replaces it with `→ Slice n` when a Slice takes them;
+   - `appetites/<nn>-<name>/pruned.md` (the full `### Pruned` list, with its count by reason),
      `context.md` (`work/context.md`, moved, with `## Notes` and `## Trio notes` appended after the Discovery Context);
-     then **delete `work/`**. **There is no `inc-<n>.md`**: nothing is specified yet;
-   - the index `slices/<nn>-<name>.md` from [slice-template.md](resources/slice-template.md):
-     header with `Status: open`; an **empty** `## Increments` (its comment only); `## Backlog` with
+     then **delete `work/`**. **There is no `slice-<n>.md`**: nothing is specified yet;
+   - the index `appetites/<nn>-<name>.md` from [appetite-template.md](resources/appetite-template.md):
+     header with the `Appetite:` sentence and `Status: open`; an **empty** `## Slices` (its comment only); `## Backlog` with
      **every bite**, grouped by Feature and User Task and ordered by value (must-have first,
      `~nice-to-have` after), each on one line **copied as the slicer returned it** (the canonical
      bite line of `output-template-bites.md`; never reformat it), the skeleton bites as
-     `(skeleton)` lines with no `→ Inc`; `deferred` bites (`F1-d1`, …) in their own group; never a flat
-     list of option IDs. Put **`### Proposed increments`** above the bites (3e); and `## Files` linking
+     `(skeleton)` lines with no `→ Slice`; `deferred` bites (`F1-d1`, …) in their own group; never a flat
+     list of option IDs. Put **`### Proposed slices`** above the bites (3e); and `## Files` linking
      everything above.
-2. In `features.md`, set each picked Feature's `**Slice:**` line:
-   `**Slice:** → <nn>-<name> · 0/<total> options · next: <bite ID> <bite title>` (the first bite of
+2. In `features.md`, set each picked Feature's `**Appetite:**` line:
+   `**Appetite:** → <nn>-<name> · 0/<total> options · next: <bite ID> <bite title>` (the first bite of
    the first proposed row). Nothing else about the slicing goes into `features.md`.
 3. **Refresh the story map** (if `story_map`): run the `bokata-render` script, in the foreground:
    ```bash
    node .agents/skills/bokata-render/scripts/render.mjs <docs>/<initiative-slug>
    ```
-   If it prints a `file:line: problem`, the slice or `features.md` broke the format: fix it and run it again.
+   If it prints a `file:line: problem`, the appetite or `features.md` broke the format: fix it and run it again.
 
 ---
 
@@ -373,53 +399,105 @@ first row of the roadmap. The owner reviews it in the index and decides at `boka
 - [ ] Every picked Feature was sliced by a `feature-slicer` subagent and passed the gate
 - [ ] The trio reviewed the full traces and the bites; their added options are in the Slicing
       and each in exactly one bite
-- [ ] The slice has its index (empty `## Increments`, Backlog of bites, `### Proposed increments`) and its
-      folder: `slicing/F<k>.md` per Feature, `context.md`, `pruned.md` — and **no** `inc-<n>.md`
-- [ ] `features.md` gained only a `**Slice:**` line per picked Feature
+- [ ] The appetite has its index (the `Appetite:` sentence, empty `## Slices`, Backlog of bites, `### Proposed slices`) and its
+      folder: `slicing/F<k>.md` per Feature, `context.md`, `pruned.md` — and **no** `slice-<n>.md`
+- [ ] `features.md` gained only a `**Appetite:**` line per picked Feature
 - [ ] The `bokata-render` script ran without errors (if `story_map`)
 
 Print:
 ```
-## ✓ Slice Ready — a proposal
+## ✓ Appetite Ready — a proposal
 
-**Slice:** <nn>-<name> — Features: {{FEATURES}} · open
-**Location:** <docs>/{{INITIATIVE_SLUG}}/slices/<nn>-<name>.md (+ the folder <nn>-<name>/)
+**Appetite:** <nn>-<name> — Features: {{FEATURES}} · open
+**Location:** <docs>/{{INITIATIVE_SLUG}}/appetites/<nn>-<name>.md (+ the folder <nn>-<name>/)
 
 **Slicing:** {{NUM_STEPS}} Steps · {{NUM_OPTIONS_TOTAL}} options ({{NUM_PRUNED}} pruned) · {{NUM_BITES}} bites ({{NUM_MUST}} must-have · {{NUM_NICE}} nice-to-have · {{NUM_DEFERRED}} deferred)
-**Trio notes:** {{N}} (see the slice)
+**Trio notes:** {{N}} (see the appetite)
 
-**Proposed increments:** Inc 1 {{INC_1_ONE_LINE}} · Inc 2 {{INC_2_ONE_LINE}} · Inc 3 {{INC_3_ONE_LINE}} …
+**Proposed slices:** Slice 1 {{SLICE_1_ONE_LINE}} · Slice 2 {{SLICE_2_ONE_LINE}} · Slice 3 {{SLICE_3_ONE_LINE}} …
 Nothing is specified yet. Review the index and edit the proposal by hand if you want: move bites between
-increments, add or drop bites, reorder the rows.
+slices, add or drop bites, reorder the rows.
 
-**Next step:** `bokata-inc` — specifies the first proposed increment (Inc 1, the Walking Skeleton):
+**Next step:** `bokata-spec` — specifies the first proposed slice (Slice 1, the Walking Skeleton):
 its rules, its concrete ACs and your approval. Then `bokata-plan`.
 ```
 
 ---
 
+## Adopt (`--from <nn>`): continue what a done appetite left
+
+A `done` appetite means *enough*, not *complete*: it usually leaves bites untaken. To go on, do **not**
+reopen it: make a **new appetite that adopts the leftover**. The built Slices stay as history; the new
+appetite has its own sentence, its own cut line and its own Slice numbers, starting at 1.
+
+**The leftover** of a `done` appetite is the bites of its `## Backlog` with no `→ Slice n` (`must-have`,
+`~nice-to-have` and `deferred`), the options of those bites in `slicing/F<k>.md`, and its `pruned.md`.
+
+`bokata-slice "<appetite>" --from <nn>` runs it. With no argument and no `--from`, if a done appetite
+has leftover, offer *"Continue <nn>-<name>: <k> bites left (<m> must-have): <first titles>"* among the
+example appetites of Step 1. Refuse an appetite that is still `open` (use `bokata-spec` on it, or
+`--done` first) and a Feature that has another open appetite.
+
+1. **Show the leftover**, grouped by Feature and User Task, `must-have` first, deferred last, with what
+   the done appetite built (its Slices' outcomes) and what it learned (the `## Learned` entries of its `slice-<n>.md`, with the leftover bites they affect). Get the appetite sentence as in Step 1, now
+   *from the leftover*: "what do you want to have **now**?", with the cut line drawn over the bites.
+   Recommend the bites that serve the sentence; the user picks. **The bites not picked stay in the
+   source appetite's Backlog**, still adoptable later. A `deferred` bite: ask whether its reason
+   still holds, as `bokata-spec` does.
+2. **Number and name the new appetite** (as Step 1), `mkdir -p appetites/<mm>-wip/work`.
+3. **Move, do not copy** (an option or a bite lives in one place):
+   - the picked **bite lines** go to the new index's `## Backlog`, same IDs and same lines. A
+     `depends on` that named something the source built (`Slice 1`, a taken bite) becomes
+     `built (<nn> · Slice <n>)`; one that names a source bite not picked: ask to add it, or flag it;
+   - their **options** go to the new `slicing/F<k>.md`: the User Task headings and every Step line
+     of the source trace come along (Step, layer, target), but only the picked options. A Step whose
+     options were built gets `· note: built in <nn> (F1-2.1 → Slice 1)`. The moved options leave the
+     source's `slicing/F<k>.md`;
+   - the source's `pruned.md` lines for those Features are **copied** to the new `pruned.md` (the
+     pruned options are not live, and the Trio may restore one);
+   - `context.md`: a Discovery Context for the new appetite — the sentence, what was built,
+     `Adopted from <nn>-<name>` (a link to its index), plus anything the user adds — and a link to the
+     source's `context.md` for the layer and constraint decisions, which are not copied;
+   - in the **source** appetite's `context.md` `## Notes`: `Leftover adopted by <mm>-<name>: <bite IDs>`.
+4. **Review.** There is no slicer wave: the leftover is already sliced and pruned. Run **Wave 2 of Step 3c**
+   (the Trio, paths only) with one more line: *"This appetite adopts what <nn> left; what <nn> built is
+   in its `slice-<n>.md` files. Do the picked bites still make sense after what was built, and does
+   their order serve the `Appetite:` sentence?"* Then Step 3d. The gate of 3b is only mechanical here:
+   every picked option is in exactly one bite, every bite has its fields, no dependency cycle. A
+   missing option gets the next free ID **across both appetites' traces**.
+5. **Roadmap.** Write `### Proposed slices` from the picked bites as in 3e, but **with no skeleton
+   row**: the skeleton is already built, so `Slice 1` is simply the first bites to build now, and
+   "Why this order" says what it builds on and what it leaves open.
+6. Write the index (Step 4) with an `Adopts:` line in its header, set the `**Appetite:**` line of each
+   Feature (`→ <mm>-<name> · … · earlier: <nn>-<name> done`), run the `bokata-render` script, and
+   print the summary of Step 5 with `Adopts:` and the bites left in the source.
+
 ## Done (`--done`)
 
-Only when the user asks — nothing marks a slice done by itself. First **sweep**: read every
-`inc-<n>.md` and `plan.md`'s section for this slice and **list what is still open** — an Inc whose
-`State` is not `done`, unchecked steps in `plan.md`, a `## Pending` item, a proposed increment that
-was never specified — and ask the user whether to go on. Then set `Status: done` in the index header,
+Only when the user asks — nothing marks an appetite done by itself. First **sweep**: read every
+`slice-<n>.md` and `plan.md`'s section for this appetite and **list what is still open** — a Slice whose
+`State` is not `done`, unchecked steps in `plan.md`, a `## Pending` item, a proposed slice that
+was never specified — and **compare what is built with the `Appetite:` sentence of the index**:
+say what the user can do now, what the sentence asks that is still missing, and which `must-have`
+bites are still in the backlog (a `must-have` is a bite the appetite is not satisfied without).
+*Done* means *enough*: the user may close an appetite with must-haves untaken; then list them in
+the closing note. Ask whether to go on. Then set `Status: done` in the index header,
 add a closing line to the `## Notes` of `context.md` (what is built, which bites stay in the backlog),
-delete this slice's section from `plan.md` if it still has one, update the `**Slice:**` lines in
+delete this appetite's section from `plan.md` if it still has one, update the `**Appetite:**` lines in
 `features.md` with `· done`, and run the `bokata-render` script. The backlog and the proposed
-increments stay in the index; to build more of these Features later, the user reopens this slice
-(`Status: open`) and runs `bokata-inc` — never a new slice for the same Feature. A done *slice* is not
-a done *increment*: the `State: done` of an Inc is set by the executor, and a done slice renders all
-its Incs as done.
+slices stay in the index, as what the appetite left. To build more of these Features later, a **new**
+appetite adopts that leftover (`bokata-slice "<appetite>" --from <nn>`); a done appetite is not reopened. A done *appetite* is not
+a done *slice*: the `State: done` of a Slice is set by the executor, and a done appetite renders all
+its Slices as done.
 
 ## Check (`--check`)
 
 Run `node .agents/skills/bokata-render/scripts/render.mjs <docs>/<initiative-slug> --check`: it parses
-`features.md`, the slices and `plan.md` with the same parser the story map uses and prints every
-`file:line: problem` (an Inc naming a bite that has no line, a bite whose option is not in the
-Slicing, an Inc with no `inc-<n>.md`, an unknown `State`, a proposed row that names an unknown bite or
-a bite an Inc already took, a bite in two rows, …) without writing anything. Report them; fix the
-markdown, never the parser. It is what to run after editing the proposed increments by hand.
+`features.md`, the appetites and `plan.md` with the same parser the story map uses and prints every
+`file:line: problem` (a Slice naming a bite that has no line, a bite whose option is not in the
+Slicing, a Slice with no `slice-<n>.md`, an unknown `State`, a proposed row that names an unknown bite or
+a bite a Slice already took, a bite in two rows, …) without writing anything. Report them; fix the
+markdown, never the parser. It is what to run after editing the proposed slices by hand.
 
 ---
 
@@ -432,12 +510,12 @@ markdown, never the parser. It is what to run after editing the proposed increme
 - [ ] Cross-Feature `depends on: F<n> (…)` references were resolved to bite IDs, with no cycle
 - [ ] Wave 2 (trio) saw the full traces and the bites and completed before reconciliation
 - [ ] The Backlog lists bites with user-language titles, never loose option IDs
-- [ ] `### Proposed increments` exists: Inc 1 (the skeleton bites, one per User Task) first, every must-have bite
+- [ ] `### Proposed slices` exists: Slice 1 (the skeleton bites, one per User Task) first, every must-have bite
       in exactly one row, dependencies respected, a reason per row
-- [ ] The skeleton covers every User Task of the picked Features, as skeleton bites with no `→ Inc`
-- [ ] **No concrete ACs and no `inc-<n>.md`**: specifying is `bokata-inc`'s job
+- [ ] The skeleton covers every User Task of the picked Features as skeleton bites with no `→ Slice`, or says under `Left out of the skeleton:` which it skips and why
+- [ ] **No concrete ACs and no `slice-<n>.md`**: specifying is `bokata-spec`'s job
 - [ ] No duration written anywhere
-- [ ] `features.md` holds only the summary `**Slice:**` line per Feature
+- [ ] `features.md` holds only the summary `**Appetite:**` line per Feature
 - [ ] No subagent prompt contains a pasted trace, report or Discovery Context: only paths
-- [ ] The `work/` folder is gone and `slices/<nn>-wip` was renamed
-- [ ] The `bokata-render` script ran right after the slice was final
+- [ ] The `work/` folder is gone and `appetites/<nn>-wip` was renamed
+- [ ] The `bokata-render` script ran right after the appetite was final

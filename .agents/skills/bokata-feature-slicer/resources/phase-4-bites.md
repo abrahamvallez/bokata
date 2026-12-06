@@ -25,8 +25,8 @@ reasons, and write the reason:
 | `contradicts` | Goes against the PRD, an ADR, the constitution or the Discovery Context | An option that needs sign-up when the Discovery Context says no accounts |
 
 Rules:
-- **Never discard** an option of the skeleton, one marked `deferred`, or one an Inc has already
-  taken (`→ Inc n`, when `bokata-inc` re-prunes): the story map resolves each Inc's options (those of its
+- **Never discard** an option of the skeleton, one marked `deferred`, or one a Slice has already
+  taken (`→ Slice n`, when `bokata-spec` re-prunes): the story map resolves each Slice's options (those of its
   bites) through the trace.
 - A discard needs one of the four reasons. "I prefer the other one" is not a reason; when two
   options are genuine alternatives, keep both and let a bite choose.
@@ -40,7 +40,7 @@ Rules:
 
 ## Step 2: Target per Step
 
-For every Step, mark the option the slice **should reach when it closes** — the best option for
+For every Step, mark the option the appetite **should reach when it closes** — the best option for
 that Step given what the Feature promises. Write `→ target` on that option.
 
 - The target can be the skeleton's own pick (nothing more is needed in that Step).
@@ -74,9 +74,9 @@ Each bite carries:
 |---|---|
 | ID | Stable, per Feature: `F1-a`, `F1-b`, … (letters, then `aa`, `ab`, … after `z`); deferred bites use `F1-d1`, `F1-d2`, …. They never change once written |
 | Title | **A sentence in user language, with a subject**, readable with no context: "Ana sees which defender cuts her pass", not "F5-6.3 Mark the cut cell" |
-| Priority | `must-have` or `~nice-to-have`. Must-have = the slice is not finished without it |
+| Priority | `must-have` or `~nice-to-have`. Must-have = the appetite is not satisfied without it (measured against its `Appetite:` sentence) |
 | Options | The option IDs, with the Steps they come from |
-| Depends on | Another bite ID, `Inc 1`, or `none`. Bite dependencies must not form a cycle |
+| Depends on | Another bite ID, `Slice 1`, or `none`. Bite dependencies must not form a cycle |
 | Value | One line: what the user gets that they did not have |
 | Check | One sentence: how to tell it works, concrete enough to turn into a scenario later |
 
@@ -128,8 +128,8 @@ carries its bite and each Step its target:
 
 ### Bites
 - **[Pass the ball]**
-  - **F5-a · Ana sees which defender cuts her pass and where** (must-have) — F5-6.3, F5-8.3 · depends on: Inc 1 · value: she knows the risk before confirming · check: with the fixture defence, the line to C is marked on (8,9), PG's cell
-  - ~**F5-b · Ana sees the ball travel to the receiver** (nice-to-have) — F5-10.3 · depends on: Inc 1 · value: the pass feels real · check: the ball runs (8,10) → (12,8) before "Pass completed"
+  - **F5-a · Ana sees which defender cuts her pass and where** (must-have) — F5-6.3, F5-8.3 · depends on: Slice 1 · value: she knows the risk before confirming · check: with the fixture defence, the line to C is marked on (8,9), PG's cell
+  - ~**F5-b · Ana sees the ball travel to the receiver** (nice-to-have) — F5-10.3 · depends on: Slice 1 · value: the pass feels real · check: the ball runs (8,10) → (12,8) before "Pass completed"
 - **Deferred**
   - **F5-d1 · The buzzer** (deferred: needs F9) — F5-3.3, F5-16.1 · prune and split when recovered
 ```

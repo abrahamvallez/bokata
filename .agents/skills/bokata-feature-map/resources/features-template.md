@@ -4,10 +4,10 @@
 
 <!-- The backbone uses bokata-feature-mapper's output format unchanged; each User Task carries
      its functional ACs (bokata-acceptance-criteria --functional) right below it, and each
-     Feature ends with a one-line `**Slice:**` summary that bokata-slice fills (and bokata-inc keeps current). This file is the
-     summary: the slicing (Steps, options, increments, backlog) lives in slices/<nn>-<name>.md.
+     Feature ends with a one-line `**Appetite:**` summary that bokata-slice fills (and bokata-spec keeps current). This file is the
+     summary: the slicing (Steps, options, slices, backlog) lives in appetites/<nn>-<name>.md.
      Single mode (bokata-slice from a pitch) writes `<!-- Mode: single -->` and keeps only the
-     one Feature's header, Purpose, User Task names and Slice line. -->
+     one Feature's header, Purpose, User Task names and Appetite line. -->
 
 ## Features Backbone
 
@@ -51,8 +51,8 @@ The system [description of what it executes and what it produces].
 - [State name]: [Description]
 - [State name]: [Description]
 
-**Slice:** not sliced yet
-<!-- Set by bokata-slice, kept current by bokata-inc: → {nn-name} · {taken}/{total} options · next: {bite ID} {bite title} [· done] -->
+**Appetite:** not sliced yet
+<!-- Set by bokata-slice, kept current by bokata-spec: → {nn-name} · {taken}/{total} options · next: {bite ID} {bite title} [· done] -->
 
 ---
 

@@ -10,7 +10,7 @@ const SKILLS = [
   'bokata-shape',
   'bokata-feature-map',
   'bokata-slice',
-  'bokata-inc',
+  'bokata-spec',
   'bokata-plan',
   'bokata-tdd',
   'bokata-refactor',
@@ -34,6 +34,9 @@ const ROLES = ['trio', 'executor', 'reviewer'];
 
 // Agents bokata used to install and no longer ships; install removes their generated files.
 const RETIRED_AGENTS = ['story-map-renderer'];
+
+// Skills bokata used to install and no longer ships; install removes them (and their links).
+const RETIRED_SKILLS = ['bokata-inc'];
 
 const HARNESS_KEYS = ['claude', 'cursor', 'opencode', 'codex'];
 
@@ -192,6 +195,10 @@ function removeLegacy(cwd) {
 }
 
 function installSkills(cwd, activeKeys) {
+  for (const skill of RETIRED_SKILLS) {
+    const dirs = [['.agents', 'skills'], ...Object.values(SKILL_LINK_DIRS)];
+    for (const parts of dirs) fs.rmSync(path.join(cwd, ...parts, skill), { recursive: true, force: true });
+  }
   for (const skill of SKILLS) {
     const dest = path.join(cwd, '.agents', 'skills', skill);
     fs.rmSync(dest, { recursive: true, force: true });
@@ -243,9 +250,9 @@ function printSummary(config, activeKeys) {
   console.log('Skills (invoke them by name in any harness):');
   console.log('  bokata-shape         grill + shape an idea into a pitch');
   console.log('  bokata-feature-map   features + functional ACs (large initiatives)');
-  console.log('  bokata-slice         cut a vertical slice from 1-4 features; proposes the increments');
-  console.log('  bokata-inc           specify one increment: its bites and concrete ACs');
-  console.log('  bokata-plan          write the plan into the slice, inside your plan mode');
+  console.log('  bokata-slice         cut an appetite (what you want for now) into slices and bites');
+  console.log('  bokata-spec          specify one slice: its bites and concrete ACs');
+  console.log('  bokata-plan          write the plan into the appetite, inside your plan mode');
   console.log('  bokata-status        where an initiative stands');
   console.log('');
   console.log('Methods (.bokata.json → methods; name another skill to swap one):');

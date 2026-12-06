@@ -3,7 +3,7 @@
 Take the complete trace (User Tasks → Steps → Options), check it against the functional ACs, and
 propose the **Walking Skeleton**: one combination of options per User Task that makes the whole
 Feature work end to end with the least. The options the skeleton does not use stay in the trace
-for now: Phase 4 prunes them and groups what is left into the bites later increments are
+for now: Phase 4 prunes them and groups what is left into the bites later slices are
 composed from.
 
 **No durations.** "Simplest" = fewest dependencies, least infrastructure, most reversible. Never
@@ -57,8 +57,8 @@ For each User Task, for each Step:
 
 #### ▶️ Execute:
 1. Choose one option per Step that the User Task needs; skip Steps that are optional for the flow.
-2. Every User Task must be represented. System Tasks that User Tasks depend on come first.
-3. Write the skeleton as **option IDs per User Task**, plus one line of what the user can do.
+2. **Cover every User Task** — a strong suggestion, since a Feature's thinnest path usually still has a fake or manual option per User Task. If one is not needed yet, leave it out on purpose and say why on a `Left out of the skeleton:` line. System Tasks that User Tasks depend on come first.
+3. Write the skeleton as **option IDs per User Task**, plus one line of what the user can do, and a `Seams:` line: which parts run **real** and which are **faked** (the crutches). The next slices replace the faked ones.
 4. Add a `Why:` line for every pick that is not the lowest-numbered option, or that trades
    simplicity for reversibility.
 
@@ -72,7 +72,7 @@ Selection rules:
 
 ## Step 4: Validate
 
-1. Every User Task is in the skeleton (no gaps).
+1. Every User Task is in the skeleton, or listed under `Left out of the skeleton:` with a reason.
 2. The combination works end to end; the user could try it tomorrow.
 3. It is the MINIMUM, not just "simple".
 4. Descriptions say what the user can do or see — technology names OK; endpoints, field schemas,
@@ -96,6 +96,7 @@ The skeleton and coverage blocks of the skill's output (see SKILL.md → Output)
 - **[Picks a clip]** F1-1.1 + F1-2.1 — coach picks from a hardcoded list of 3 clips; the pick lives in memory
 - **[Shares the clip]** F1-3.2 + F1-4.1 — coach copies a link and pastes it into the team chat by hand
 - Why: F1-3.2 over F1-3.1 — a link needs no player accounts; F1-3.1 would force sign-up first
+- Seams: real the link and the paste · faked the clip list (hardcoded) and the pick (in memory)
 ```
 
 ---
@@ -140,8 +141,8 @@ Generic infrastructure tasks, not option IDs; no User Task tags; no end-to-end u
 **"Walking Skeleton too complex"** → Compare every option per Step; pick the one with the fewest
 dependencies. Do not default to `.1`.
 
-**"Not all User Tasks in the skeleton"** → Every User Task must be represented, even if minimal
-(a fake or manual option is fine).
+**"Not all User Tasks in the skeleton"** → Represent each one, even if minimal (a fake or manual
+option is fine). Leave one out only on purpose, with its reason on a `Left out of the skeleton:` line.
 
 **"Every option in the skeleton covers its requirement totally"** → You mirrored the ACs. Look
 for the `fake` / `partial` option of each Step; if none exists, Phase 2 is missing the cheap family.

@@ -13,7 +13,7 @@ const DEFAULTS = {
     adrs: 'docs/adrs',
     adr_template: null
   },
-  templates: { pitch: null, features: null, slice: null },
+  templates: { pitch: null, features: null, appetite: null },
   // Method slots: each names the skill that does that job. Swap one by naming another skill.
   methods: {
     grill: 'grill-with-docs',

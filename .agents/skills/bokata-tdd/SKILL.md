@@ -1,6 +1,6 @@
 ---
 name: bokata-tdd
-description: Strict small-step TDD with an acceptance test per increment and evidence rules for every commit — the scenario as a failing acceptance test, then one failing test, the minimum code, a separate refactor, one commit per step. Use it to implement a planned step, a bokata slice, or a bug fix test-first; when the user says TDD, ATDD, red-green-refactor or baby steps; or when an executor agent loads it as its method.
+description: Strict small-step TDD with an acceptance test per slice and evidence rules for every commit — the scenario as a failing acceptance test, then one failing test, the minimum code, a separate refactor, one commit per step. Use it to implement a planned step, a bokata appetite, or a bug fix test-first; when the user says TDD, ATDD, red-green-refactor or baby steps; or when an executor agent loads it as its method.
 ---
 
 # bokata-tdd
@@ -13,7 +13,7 @@ before the next one starts.
 1. Read `AGENTS.md`, the constitution, and the project's coding standards if they exist
    (paths in `.bokata.json` → `memory`; defaults `CONSTITUTION.md`, `CODING_STANDARDS.md`).
    They are binding and win over this skill.
-2. Read the plan or slice you were given in full, especially owner decisions and the
+2. Read the plan or appetite you were given in full, especially owner decisions and the
    scenarios your steps prove. Owner decisions override older text.
 3. Read the code the first step touches. Never assume an API exists: search for it or read
    the installed package's types.
@@ -22,12 +22,12 @@ before the next one starts.
 5. Load the refactor method: the skill named in `.bokata.json` → `methods.refactor` (default
    `bokata-refactor`). Steps 0 and 3 of the loop follow it.
 
-## Acceptance test first, once per increment
+## Acceptance test first, once per slice
 
-An increment is done when its scenario passes, not when its last step is committed. Before the
-first step of an increment (acceptance-test-driven development, the outer loop):
+A slice is done when its scenario passes, not when its last step is committed. Before the
+first step of a slice (acceptance-test-driven development, the outer loop):
 
-1. Write the increment's scenario as **one** test at the highest seam the project's unit test
+1. Write the slice's scenario as **one** test at the highest seam the project's unit test
    runner reaches cheaply — usually the view model or the component, not an end-to-end spec
    unless the project asks for one on this flow. Same Given/When/Then, same domain words.
 2. Run it and check it fails for the right reason.
@@ -35,10 +35,10 @@ first step of an increment (acceptance-test-driven development, the outer loop):
    Jest `test.failing`, pytest `xfail(strict=True)` — and commit it on its own as `test(...)`,
    with the failure line in the body. If the runner has no such marker, skip it instead and
    say so.
-4. Build the increment with the inner loop below, in the project's build order. The step that
+4. Build the slice with the inner loop below, in the project's build order. The step that
    makes the scenario pass removes the marker **in the same commit**.
 
-A plan written with `bokata-plan` lists this as the increment's first step and names the seam;
+A plan written with `bokata-plan` lists this as the slice's first step and names the seam;
 use that seam. If the first step's test already *is* the scenario (a pure domain rule, say),
 the two loops are one: skip this.
 
@@ -84,11 +84,11 @@ Every claim needs proof — see [resources/evidence-rules.md](resources/evidence
 The short version: prove RED in the commit body, never commit red, never claim "already
 implemented" without the test and commit that prove it, and record the real gate output.
 
-## Working from a bokata slice
+## Working from a bokata appetite
 
-If your input is `slices/<nn>-<name>.md` (its plan is in the initiative's `plan.md`): check off each
-plan step there **in the same commit** as the step, fill the increment's `Tests:` lines in `plan.md`
-(scenario → its acceptance test), and keep the increment's `Unknowns` current in the slice. Tests are named by behaviour in the domain's words — never by an
+If your input is `appetites/<nn>-<name>.md` (its plan is in the initiative's `plan.md`): check off each
+plan step there **in the same commit** as the step, fill the slice's `Tests:` lines in `plan.md`
+(scenario → its acceptance test), and keep the slice's `Unknowns` current in the appetite. Tests are named by behaviour in the domain's words — never by an
 acceptance-criterion ID.
 
 ## Stop and ask

@@ -7,7 +7,7 @@ how to run each harness) see [reference.md](reference.md).
 
 **Contents:** [Mechanics shared by every skill](#mechanics-shared-by-every-skill) ·
 [bokata-shape](#bokata-shape) · [bokata-feature-map](#bokata-feature-map) ·
-[bokata-slice](#bokata-slice) · [bokata-inc](#bokata-inc) · [bokata-plan](#bokata-plan) ·
+[bokata-slice](#bokata-slice) · [bokata-spec](#bokata-spec) · [bokata-plan](#bokata-plan) ·
 [bokata-tdd and code-executor](#bokata-tdd-and-code-executor) ·
 [bokata-refactor and design-reviewer](#bokata-refactor-and-design-reviewer) ·
 [bokata-status](#bokata-status) · [bokata-render](#bokata-render) · [Sources](#sources)
@@ -18,8 +18,9 @@ how to run each harness) see [reference.md](reference.md).
 
 ### The Product Trio and the neutral coordinator
 
-Teresa Torres' *Product Trio* (product manager, designer, engineer) is built as three read-only
-subagents, each with its own lens:
+Teresa Torres' *Product Trio* (product manager, designer, engineer) inspires three read-only
+subagents, each with its own lens. They are lenses on the same documents, not three people
+in contact with customers, and there is no tester lens:
 
 | Agent | Lens | Looks for |
 |---|---|---|
@@ -60,7 +61,7 @@ human only has to rule on the disagreements that really need judgment.
 ### Scope decisions defer, they do not delete
 
 When you cut something ("preview only, no sound for now") the cut becomes a **deferred** option:
-still listed, still in the backlog, in a bite of its own, so a later increment can pick it up.
+still listed, still in the backlog, in a bite of its own, so a later slice can pick it up.
 
 ### Subagents get paths, never pasted content
 
@@ -81,12 +82,12 @@ What bokata reads, writes and guarantees, for anyone evaluating it:
 |---|---|
 | **Installer** | Project-local only: copies skills to `.agents/skills/`, symlinks them to `.claude/skills/` and `.cursor/skills/`, generates agents per harness from one neutral source, writes `.bokata.json`. No network calls, nothing outside the project. Re-running it is safe and removes what a version retired. |
 | **Reads** | The constitution, glossary, coding standards, ADRs and `AGENTS.md` (paths in `memory`), plus the code. A file that does not exist is skipped, never created empty. |
-| **Creates a glossary** | When a term settles during `bokata-shape`, `bokata-feature-map` or `bokata-inc`, the `domain` method adds it to `memory.glossary`, which is created the first time. Only terms, never implementation detail. Its *Avoid* list is applied to every later artifact. |
+| **Creates a glossary** | When a term settles during `bokata-shape`, `bokata-feature-map` or `bokata-spec`, the `domain` method adds it to `memory.glossary`, which is created the first time. Only terms, never implementation detail. Its *Avoid* list is applied to every later artifact. |
 | **Creates ADRs** | Only when a decision is hard to reverse, surprising without context and the result of a real trade-off, at `memory.adrs` with `memory.adr_template` (a light MADR template by default). |
-| **Working documents** | One folder per initiative under `docs`: `pitch.md`, `approaches.md` (optional), `features.md`, `slices/`, `plan.md`, `story-map.html`. Designed to be deleted when the initiative ships. |
-| **Code and git** | Only `code-executor`. One Conventional Commit per step, explicit paths. Never pushes, stashes, amends or rebases. Before each increment's first step it commits an expected-failure acceptance test. |
+| **Working documents** | One folder per initiative under `docs`: `pitch.md`, `approaches.md` (optional), `features.md`, `appetites/`, `plan.md`, `story-map.html`. Designed to be deleted when the initiative ships. |
+| **Code and git** | Only `code-executor`. One Conventional Commit per step, explicit paths. Never pushes, stashes, amends or rebases. Before each slice's first step it commits an expected-failure acceptance test. |
 | **Precedence** | Constitution, `AGENTS.md` and coding standards beat any method; `.bokata.json` paths and formats beat a method's own defaults. |
-| **Cost** | Subagents: Shape 3 (one Trio pass) · feature-map 6 (review + rules) · slice N slicers + 3 reviewers (+ up to two retries per failing trace) · inc 3 · executor 1 + a `design-reviewer` per non-trivial step. Render, `--check` and status use no model. |
+| **Cost** | Subagents: Shape 3 (one Trio pass) · feature-map 6 (review + rules) · appetite N slicers + 3 reviewers (+ up to two retries per failing trace) · spec 3 · executor 1 + a `design-reviewer` per non-trivial step. Render, `--check` and status use no model. |
 | **Limits** | "Read" agents have no edit tool but keep a shell; their prompt forbids writing, which the harness does not enforce. Without subagents the Trio lenses run sequentially. The default grill and domain methods are external skills. |
 
 ---
@@ -175,42 +176,45 @@ Output: `features.md` (and the story map). Only for **L** initiatives.
 7. **Domain pass.** Every term is checked against the glossary: a term listed under *Avoid* is
    replaced, two words for one concept (or one word for two) are put to you, and a new concept
    is named with you and added to the glossary.
-8. **Write `features.md`** (backbone, ACs under each User Task, a `**Slice:** not sliced yet`
+8. **Write `features.md`** (backbone, ACs under each User Task, a `**Appetite:** not sliced yet`
    line per Feature, the reconciliation notes) and run `bokata-render`.
 
 ### Why it works this way
 
 - *Mile wide, inch deep* (Patton): map the whole journey before drilling into any part, so a
-  slice can be chosen from one place.
-- Functional ACs state each rule **once, per Feature, independently of any increment**. The
-  detailed scenarios are deferred to `bokata-inc`, where they are scoped to what is built.
+  appetite can be chosen from one place.
+- Functional ACs state each rule **once, per Feature, independently of any slice**. The
+  detailed scenarios are deferred to `bokata-spec`, where they are scoped to what is built.
 
 ---
 
 ## bokata-slice
 
-**Cuts 1–4 Features into the smallest end-to-end pieces and proposes the order to build them.**
-It **specifies nothing**. Output: the slice index and its folder.
+**Takes an appetite — a sentence about what you want for now, and the Features (usually 1–4) that deliver it — cuts it into the smallest end-to-end pieces
+and proposes the order to build them.** It **specifies nothing**. Output: the appetite index and its folder.
 
-**Calls:** `bokata-slice [<features…>]` creates a slice · `bokata-slice <nn> --check` validates
-your hand edits · `bokata-slice <nn> --done` closes the slice.
+**Calls:** `bokata-slice ["<appetite>"] [<features…>]` creates an appetite (with no argument it proposes two or three example appetites to pick from) · `bokata-slice ["<appetite>"] --from <nn>` creates one that adopts the leftover of a done appetite · `bokata-slice <nn> --check` validates
+your hand edits · `bokata-slice <nn> --done` closes the appetite.
 
-**One run, one slice.** `bokata-slice` never creates several slices at once and you never create
-one by hand. Each run takes the 1–4 Features you pick (or accept from its recommendation), numbers
-the slice after the existing ones (`01`, `02`…) and refuses a Feature that already has a slice. To
-slice the rest of the initiative you run it again with other Features. In single mode (one pitch,
-one Feature) there is exactly one slice, and it grows through increments.
+**One run, one appetite.** `bokata-slice` never creates several appetites at once and you never create
+one by hand. Each run takes the appetite you state or pick, and the Features that deliver it (1–4 is a suggestion, not a limit), numbers
+the appetite after the existing ones (`01`, `02`…) and refuses a Feature that has another *open* appetite. To
+slice the rest of the initiative you run it again with other Features, or with `--from <nn>` to
+continue what a done appetite left. In single mode (one pitch, one Feature) you work with one
+appetite at a time, and it grows through slices.
 
 **Two modes.** *Trio mode* (a `features.md` written by `bokata-feature-map`): the three Trio
 subagents review. *Single mode* (only a pitch, or `features.md` with `<!-- Mode: single -->`):
 the pitch is the one Feature, bokata proposes 3–6 User Tasks for you to confirm, and the Trio
-lenses run as separate passes in the main thread. A Feature belongs to exactly one slice.
+lenses run as separate passes in the main thread. A Feature has at most one open appetite; a done one can be continued by adopting its leftover.
 
 ### How it works
 
-1. **Pick the Features**, 1–4 that together make a usable flow (the first slice: the group that
-   makes the journey usable end to end).
-2. **Discovery.** Rounds of questions on technical clarity, layer ambiguity, increment scope,
+1. **State the appetite and pick the Features.** The appetite is one sentence: what you want to have
+   when this is enough. Without one, bokata proposes two or three (only the skeleton · plus the
+   must-haves · everything), each with its cut line. The Features are usually 1–4, because that is
+   often what a flow that already gives value takes; some Feature's thinnest path is not to do it.
+2. **Discovery.** Rounds of questions on technical clarity, layer ambiguity, appetite scope,
    dependencies and constraints, only where the answer changes a Step or an option.
 3. **Wave 1: one `feature-slicer` per Feature, in parallel.** Each runs the
    `bokata-feature-slicer` method in four phases:
@@ -224,14 +228,14 @@ lenses run as separate passes in the main thread. A Feature belongs to exactly o
 
    **The splitting toolkit** (`breakdown-strategies.md`): it starts by scanning the wording for
    *linguistic signals* (a conjunction, a vague verb like "manage", a sequence word, an
-   either/or) that reveal bundled work, and falls back to the **Automation Gradient** (manual →
+   either/or) that reveal bundled work, and falls back to the **Automation Gradient**, bokata's own lens (manual →
    hardcoded → semi-automated → automated → scalable). The 16 strategies include: start with
    the outputs, workflow simplification, zero/one/many, business-rule progression, data
    variation reduction, user-segment narrowing, use-case isolation, *walking skeleton on
    crutches*, split by capacity, *dummy to dynamic*, simplify outputs, split learning from
-   earning, extract basic utility, and SPIDR (Spikes, Paths, Interfaces, Data, Rules). They draw
-   on Richard Lawrence's story-splitting patterns, Gojko Adzic's hamburger method and Mike
-   Cohn's SPIDR.
+   earning, extract basic utility, and SPIDR (Spikes, Paths, Interfaces, Data, Rules), which the
+   toolkit keeps as a lookup index to the others. They draw on Richard Lawrence's story-splitting
+   patterns, Gojko Adzic and David Evans' *Fifty Quick Ideas* and Mike Cohn's SPIDR.
 
    **Pruning.** Every discarded option gets one of four reasons, and "I prefer the other one" is
    not among them:
@@ -243,7 +247,7 @@ lenses run as separate passes in the main thread. A Feature belongs to exactly o
    | `filler` | Exists only to meet the three-option quota |
    | `contradicts` | Goes against the PRD, an ADR, the constitution or the Discovery Context |
 
-   Skeleton options, deferred options and options an increment has taken are never pruned.
+   Skeleton options, deferred options and options a slice has taken are never pruned.
    Pruned options leave the trace and live in `pruned.md`, so a reviewer can object.
 
    **Bites** (Bill Wake's INVEST): every live option not in the skeleton goes into **exactly
@@ -266,24 +270,24 @@ lenses run as separate passes in the main thread. A Feature belongs to exactly o
    experience; the Engineer whether each shortcut is reversible. Reconcile as above. Added
    options go into one bite; options are alternatives and are never deleted because a reviewer
    prefers another.
-7. **Propose Inc 1** as the union of the skeleton proposals, grouped into **skeleton bites**,
-   one per User Task, so the owner can edit it like any other row. Name the slice.
-8. **Write the slice** (see below) and the **roadmap**: `### Proposed increments`, a table
-   of the bites still free grouped into increments, ordered by dependency first and value
+7. **Propose Slice 1** as the union of the skeleton proposals, grouped into **skeleton bites**,
+   one per User Task, so the owner can edit it like any other row. Name the appetite.
+8. **Write the appetite** (see below) and the **roadmap**: `### Proposed slices`, a table
+   of the bites still free grouped into slices, ordered by dependency first and value
    second, with a reason per row and the nice-to-have bites in a *Later* row. It is a proposal
    you edit freely; `--check` validates the result.
 
 ### What it writes
 
 ```
-slices/<nn>-<name>.md              the index: header, Increments (empty at first), Backlog of bites,
-                                   Proposed increments, links
-slices/<nn>-<name>/slicing/F<k>.md one Feature's trace: User Task → Step → options
-slices/<nn>-<name>/pruned.md       every pruned option and its reason
-slices/<nn>-<name>/context.md      Discovery Context, notes, Trio notes
+appetites/<nn>-<name>.md              the index: header, Slices (empty at first), Backlog of bites,
+                                   Proposed slices, links
+appetites/<nn>-<name>/slicing/F<k>.md one Feature's trace: User Task → Step → options
+appetites/<nn>-<name>/pruned.md       every pruned option and its reason
+appetites/<nn>-<name>/context.md      Discovery Context, notes, Trio notes
 ```
 
-There is **no `inc-<n>.md` and no concrete AC**: the slice index is kept short so every later
+There is **no `slice-<n>.md` and no concrete AC**: the appetite index is kept short so every later
 skill reads a few KB instead of the whole history.
 
 ### Why it works this way
@@ -302,44 +306,52 @@ skill reads a few KB instead of the whole history.
 
 ### `--done`
 
-Only when you ask: nothing closes a slice by itself. First a **sweep** lists what is still open
-(an increment not done, unchecked plan steps, `Pending` items, proposed increments never
+Only when you ask: nothing closes an appetite by itself. First a **sweep** lists what is still open
+(a slice not done, unchecked plan steps, `Pending` items, proposed slices never
 specified) and asks whether to go on. Then it sets `Status: done`, records which bites stay in
-the backlog and updates `features.md`. The backlog and the proposals stay: reopening the slice
-(`Status: open`) and running `bokata-inc` is the way to build more of the same Features.
+the backlog and updates `features.md`. The backlog and the proposals stay as what the appetite left. A done appetite is not reopened:
+to build more, `bokata-slice "<appetite>" --from <nn>` creates a **new** appetite that adopts the
+leftover (untaken bites, their trace, what was pruned); the bites you leave out stay in the old one.
 
 ---
 
-## bokata-inc
+## bokata-spec
 
-**Specifies exactly one increment.** The walking skeleton (Inc 1) and every later increment go
-through it. Output: `slices/<nn>-<name>/inc-<n>.md` with `State: specified`.
+**Specifies exactly one slice.** The walking skeleton (Slice 1) and every later slice go
+through it. Output: `appetites/<nn>-<name>/slice-<n>.md` with `State: specified`.
 
 | Call | Takes |
 |---|---|
-| `bokata-inc` | the next proposed increment (first row of the roadmap) |
-| `bokata-inc 3` | the row labelled Inc 3, with your hand edits |
-| `bokata-inc F1-b F2-c` | a new increment made of exactly those bites |
-| `… --slice <nn>` | picks the slice when several are open |
+| `bokata-spec` | the next proposed slice (first row of the roadmap) |
+| `bokata-spec 3` | the row labelled Slice 3, with your hand edits |
+| `bokata-spec F1-b F2-c` | a new slice made of exactly those bites |
+| `… --appetite <nn>` | picks the appetite when several are open |
 
-An increment already specified is not re-run (edit its file by hand).
+A slice already specified is not re-run (edit its file by hand).
+
+**What the built slices taught.** A slice may carry an optional `## Learned` section: one or two
+lines per entry, tagged `technical | user | business | uncertainty`, with an `Affects:` line naming
+the bites or options it touches. The executor can write it when it closes the slice; you can write
+it by hand at any time. `bokata-spec` reads it before the next slice and, for each entry that
+affects a live bite, says so and offers to reword, reorder, split or move it to `Later` — it never
+changes a bite on its own. An appetite that adopts another's leftover reads the source's notes too.
 
 ### How it works
 
-1. **Read** the slice index, `context.md`, `pruned.md`, the traces of the Features involved and
-   the functional ACs. It does **not** read the Gherkin of increments already built.
+1. **Read** the appetite index, `context.md`, `pruned.md`, the traces of the Features involved and
+   the functional ACs. It does **not** read the Gherkin of slices already built.
 2. **Choose the bites.** Resolve the call into a set of bites and check that each exists and is
    not taken, and that its dependencies are met (it offers to add the missing bite or to
    continue and flag an unknown). A deferred bite cannot be taken as-is: it asks whether its
-   reason still holds. Inc 1 must cover **every User Task** of the slice's Features, and every
+   reason still holds. Slice 1 must cover **every User Task** of the appetite's Features, and every
    part must work on its own. A request that no bite has becomes a new option, in the trace
    and in a bite, before it is used. You answer a single question, "take these bites as
-   Inc *n*?", with a recommendation; **you decide**.
-3. **Re-prune.** Choosing an increment raises the floor of its Steps: a live option now below
+   Slice *n*?", with a recommendation; **you decide**.
+3. **Re-prune.** Choosing a slice raises the floor of its Steps: a live option now below
    what it builds is `obsolete` and moves to `pruned.md`. It never prunes an option an
-   increment has taken. A removal that would cost a bite its value comes to you as one decision.
-4. **Concrete ACs, for this increment only.**
-   - The Trio contributes **Rules** in parallel, *respecting the increment's shortcuts*: an
+   slice has taken. A removal that would cost a bite its value comes to you as one decision.
+4. **Concrete ACs, for this slice only.**
+   - The Trio contributes **Rules** in parallel, *respecting the slice's shortcuts*: an
      option marked fake, hardcoded or manual gets rules for what the user sees, not for the
      real thing.
    - `bokata-acceptance-criteria --concrete` writes full Given/When/Then with concrete example
@@ -349,14 +361,14 @@ An increment already specified is not re-run (edit its file by hand).
    titles per User Task, what was pruned and the unknowns. You answer **approve**, **change** or
    **cancel** (cancel deletes the draft and touches nothing else). Nothing proceeds until you
    approve; until then the proposed rows are untouched.
-6. **Write.** `State: specified`; the Inc is added to the index and its bites are marked
-   `→ Inc n`; the options in the trace are marked; `### Proposed increments` is redone without
+6. **Write.** `State: specified`; the Slice is added to the index and its bites are marked
+   `→ Slice n`; the options in the trace are marked; `### Proposed slices` is redone without
    it; `features.md` and the story map are refreshed and validated.
 
 ### Why it works this way
 
 - **Just-in-time specs.** Concrete scenarios are expensive and perishable. Written only for the
-  increment you are about to build, none are wasted on one you never build.
+  slice you are about to build, none are wasted on one you never build.
 - **One decision point.** The approval gate is the last place where a wrong scenario is cheap.
 - **Shortcuts are honoured.** A skeleton that fakes a database is specified as a skeleton, not
   as the real thing.
@@ -366,19 +378,19 @@ An increment already specified is not re-run (edit its file by hand).
 ## bokata-plan
 
 **Writes the checklist an executor will follow.** It is a *contract* for your harness's own plan
-mode, not a replacement for it. Output: a section of `<docs>/<slug>/plan.md` per increment.
+mode, not a replacement for it. Output: a section of `<docs>/<slug>/plan.md` per slice.
 
-**Refuses** an increment that is not specified (no `inc-<n>.md` means no approved ACs) and never
+**Refuses** a slice that is not specified (no `slice-<n>.md` means no approved ACs) and never
 re-plans a built one.
 
 ### How it works
 
-1. **Read** the Inc's file and index lines, the Feature's trace, the pitch's rabbit holes and
-   no-gos, the constitution, `AGENTS.md`, the glossary, relevant ADRs and the code the slice
+1. **Read** the Slice's file and index lines, the Feature's trace, the pitch's rabbit holes and
+   no-gos, the constitution, `AGENTS.md`, the glossary, relevant ADRs and the code the appetite
    touches (using parallel read-only explore agents if available). It never assumes an API
    exists: it finds it.
 2. **Plan.**
-   - **Step 1 is the increment's acceptance test**: its scenario as one test, at the highest
+   - **Step 1 is the slice's acceptance test**: its scenario as one test, at the highest
      seam the project's unit runner reaches cheaply. Naming the seam is a design decision, so
      it is made here.
    - Every other step is **one small, tested change that ends in a commit**, roughly one test
@@ -386,33 +398,33 @@ re-plans a built one.
    - Steps follow the project's build order (domain → use case → view model → component → copy,
      for example); must-have scenarios first.
    - An option that says "hardcoded" is built hardcoded.
-   - When more than one increment is unbuilt, each is marked `Parallel-safe: yes` only if its
-     steps touch no file another unbuilt increment touches.
+   - When more than one slice is unbuilt, each is marked `Parallel-safe: yes` only if its
+     steps touch no file another unbuilt slice touches.
    - What it cannot settle from the code goes into `Unknowns`; decisions only you can make
      (two readings, a new pattern, a new dependency) are asked **once, in a round**, and recorded
      as `Owner decision:`.
-3. **Write** the plan, set the Inc's `State: planned` and refresh the story map.
+3. **Write** the plan, set the Slice's `State: planned` and refresh the story map.
 4. **Hand off** with an exact line the executor can be given.
 
-It never writes code and never edits the ACs: a wrong scenario goes back to `bokata-inc`.
+It never writes code and never edits the ACs: a wrong scenario goes back to `bokata-spec`.
 
 ### Why it works this way
 
 The executor is often another tool running another model, possibly in another worktree. The
 plan fixes **where** the work lands and **in what shape**, so that executor and `bokata-status`
-can read it. It is **temporary**, deleted when the increment is done, because the tests and the
+can read it. It is **temporary**, deleted when the slice is done, because the tests and the
 code are the record.
 
 ---
 
 ## bokata-tdd and code-executor
 
-`code-executor` builds a planned increment; `bokata-tdd` is the default method it loads
+`code-executor` builds a planned slice; `bokata-tdd` is the default method it loads
 (`methods.code`). Together they produce **commits**.
 
 ### The two loops
 
-**Outer loop: the acceptance test (once per increment).** Before the first step the increment's
+**Outer loop: the acceptance test (once per slice).** Before the first step the slice's
 scenario is written as one test and run, to check it fails for the right reason. It is committed
 on its own as an **expected failure** that turns red the moment it passes (`it.fails`,
 `test.failing`, pytest `xfail(strict=True)`). The step that makes the scenario pass removes the
@@ -434,9 +446,10 @@ merge.
 
 - Prove RED in the commit body; never commit red; never claim "already implemented" without the
   test and commit that prove it; record real gate output.
-- The executor checks off the plan step **in the same commit**, fills the increment's `Tests:`
-  and keeps `Unknowns` honest. When the increment is done it sets `State: done`, moves what is
-  not in the code to `Pending` and deletes its plan section.
+- The executor checks off the plan step **in the same commit**, fills the slice's `Tests:`
+  and keeps `Unknowns` honest. When the slice is done it sets `State: done`, moves what is
+  not in the code to `Pending`, optionally records what it learned under `## Learned`, and deletes
+  its plan section.
 - **Stop and ask** when a scenario, an ADR, an owner decision and the plan disagree; when a
   requirement has two readings; when a step needs an uncovered dependency or pattern; when
   behaviour changes outside the scenario; or when a failure is unexplained after an honest try.
@@ -445,8 +458,8 @@ merge.
 
 ### Why it works this way
 
-Small proven steps keep the code the source of truth and make an increment reviewable commit by
-commit. An acceptance test per increment means "done" is a passing scenario, not a last commit.
+Small proven steps keep the code the source of truth and make a slice reviewable commit by
+commit. An acceptance test per slice means "done" is a passing scenario, not a last commit.
 
 ---
 
@@ -469,10 +482,10 @@ subagent applies it to **one step's diff** while everything is green.
 
 ## bokata-status
 
-**Read-only.** Reports the initiative's phase, open slices, each increment's state
+**Read-only.** Reports the initiative's phase, open appetites, each slice's state
 (proposed, specified, planned, building, done) and next step, open unknowns, pending checks, each
-slice's backlog of bites and the Features not yet sliced. It reads the indexes, the files of
-increments that are not done and `plan.md`; it never opens traces, context or Gherkin. The only
+appetite's backlog of bites and the Features not yet sliced. It reads the indexes, the files of
+slices that are not done and `plan.md`; it never opens traces, context or Gherkin. The only
 thing it may run is the render script, to redraw the story map if it lags.
 
 ---
@@ -494,17 +507,22 @@ every change without spending a model call.
 
 ## Sources
 
-Bokata packages other people's ideas; these are the ones it leans on.
+Bokata packages other people's ideas. The [README](../README.md#sources) has the full table: for
+each source, what bokata takes and whether it does so faithfully, with an adaptation, or on its
+own. The short list:
 
-- **Teresa Torres**, the Product Trio (continuous discovery).
-- **Ryan Singer**, *Shape Up*: pitches, breadboards, fat-marker sketches, rabbit holes, no-gos,
-  appetite.
+- **Teresa Torres**, the Product Trio lenses (*Continuous Discovery Habits*).
+- **Ryan Singer**, *Shape Up*: pitches, breadboards, fat-marker sketches, rabbit holes, no-gos;
+  and appetite, adapted to scope with no clock.
 - **Jeff Patton**, *User Story Mapping*: backbone, release slices.
 - **Alistair Cockburn**, walking skeleton; incremental and iterative development.
-- **Richard Lawrence**, *Patterns for Splitting User Stories*; **Gojko Adzic**, the hamburger
-  method and *Fifty Quick Ideas to Improve Your User Stories*; **Mike Cohn**, SPIDR.
+- **Gojko Adzic**, the hamburger method; **Gojko Adzic and David Evans**, *Fifty Quick Ideas to
+  Improve Your User Stories*; **Richard Lawrence**, *Patterns for Splitting User Stories*; **Mike
+  Cohn**, SPIDR.
 - **Bill Wake**, INVEST.
 - **Matt Wynne**, Example Mapping; **Dan North**, Given/When/Then, for the acceptance criteria.
+- **Steve Freeman and Nat Pryce**, *Growing Object-Oriented Software, Guided by Tests*: the
+  acceptance test first.
 - **Kent Beck**, TDD, the four rules of simple design and *Tidy First?*; **Martin Fowler**,
   *Refactoring* and code smells.
 - **Matt Pocock**, `grill-with-docs` and `domain-modeling`, the default grill and domain methods.

@@ -1,4 +1,4 @@
-# Inc 1 — Walking skeleton
+# Slice 1 — Walking skeleton
 
 - State: done
 - Unknowns: none
@@ -16,9 +16,16 @@ Scenario: Pin a note
   Then the note shows at 00:12
 ```
 
-## Decisions and notes of this Inc
+## Decisions and notes of this Slice
 
 - Owner decision: the skeleton pins a single note.
+
+## Learned
+
+- user: the coach pins two notes in a row before saying anything else
+  Affects: F1-b, F1-2.2
+- uncertainty: can the player seek to any second?
+  Affects: none
 
 ## Pending
 

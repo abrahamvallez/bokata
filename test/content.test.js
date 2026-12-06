@@ -97,7 +97,7 @@ test('every skill has a name and a description in its frontmatter', () => {
 test('the retired story-map-renderer agent is not mentioned by any skill or agent', () => {
   const found = markdown
     .filter((file) => !file.endsWith('README.md'))
-    .filter((file) => /story-map-renderer|state-sync|slice-added/.test(fs.readFileSync(file, 'utf8')))
+    .filter((file) => /story-map-renderer|state-sync|appetite-added/.test(fs.readFileSync(file, 'utf8')))
     .map(rel);
   assert.deepStrictEqual(found, []);
 });
@@ -112,11 +112,17 @@ test('no leftovers of the 2.x flow or of renamed terms', () => {
     /## Context Analysis/,
     /single-agent/,
     /--close\b/,
-    /Current increment:/, // the state of an Inc lives in its own inc-<n>.md now
+    /Current increment:/, // the state of a Slice lives in its own slice-<n>.md now
     /Plan: → \.\.\/plan\.md/,
     /\bpackages?\b.*\bbites?\b|\bbites?\b.*\bpackages?\b/i,
-    /bokata-slice(?: <nn>)? --next/, // the next increment is `bokata-inc` now
-    /State: sliced|sliced \| planned|\bsliced\b.*\bplanned\b.*\bdone\b/ // an Inc is proposed → specified → planned → done
+    /bokata-slice(?: <nn>)? --next/, // the next slice is `bokata-spec` now
+    /State: sliced|sliced \| planned|\bsliced\b.*\bplanned\b.*\bdone\b/, // a Slice is proposed → specified → planned → done
+    // the vocabulary before Appetite / Slice / Bite: the container was "slice", the band was "increment"
+    /bokata-inc\b/,
+    /\binc-(?:<n>|\d)/,
+    /Proposed increments/,
+    /\bslices\/(?:<nn>|\d)/,
+    /\bInc [0-9n<]/
   ];
   const found = [];
   for (const file of markdown) {
@@ -137,8 +143,8 @@ test('subagent prompts pass paths, never pasted traces, reports or Discovery Con
   assert.match(slicer, /Reply in at most 8 lines/);
 });
 
-// One canonical bite line, copied unchanged by the slicer, the slice file and the story map.
-const BITE_LINE = /^\s*- ~?\*\*F\d+-(?:[a-z]+|[dw]\d+) · .+\*\* \((?:skeleton|must-have|nice-to-have|deferred(?:: [^)]+)?)\)(?: → Inc \d+)? — /;
+// One canonical bite line, copied unchanged by the slicer, the appetite file and the story map.
+const BITE_LINE = /^\s*- ~?\*\*F\d+-(?:[a-z]+|[dw]\d+) · .+\*\* \((?:skeleton|must-have|nice-to-have|deferred(?:: [^)]+)?)\)(?: → Slice \d+)? — /;
 
 test('every example bite line has the canonical shape', () => {
   const bad = [];
@@ -233,34 +239,89 @@ test('"bokata render" draws the board and ships with the package', () => {
 const skillText = (name) => fs.readFileSync(path.join(ROOT, '.agents', 'skills', name, 'SKILL.md'), 'utf8');
 const agentText = (name) => fs.readFileSync(path.join(ROOT, 'agents', `${name}.md`), 'utf8');
 
-test('bokata-slice only proposes: the specs, the review gate and the Inc file belong to bokata-inc', () => {
-  const slice = skillText('bokata-slice');
-  assert.doesNotMatch(slice, /bokata-acceptance-criteria --concrete/, 'bokata-slice writes no concrete ACs');
-  assert.doesNotMatch(slice, /subagent_type: bokata-product-(manager|designer|engineer)\nprompt: "Contribute/, 'no trio Rules contribution in bokata-slice');
-  assert.match(slice, /no `inc-<n>\.md`/i);
-  assert.match(slice, /### Proposed increments/);
-  assert.match(slice, /`bokata-inc`/);
-  assert.match(slice, /--done/);
-  assert.match(slice, /--check/);
+test('bokata-slice only proposes: the specs, the review gate and the Slice file belong to bokata-spec', () => {
+  const appetite = skillText('bokata-slice');
+  assert.doesNotMatch(appetite, /bokata-acceptance-criteria --concrete/, 'bokata-slice writes no concrete ACs');
+  assert.doesNotMatch(appetite, /subagent_type: bokata-product-(manager|designer|engineer)\nprompt: "Contribute/, 'no trio Rules contribution in bokata-slice');
+  assert.match(appetite, /no `slice-<n>\.md`/i);
+  assert.match(appetite, /### Proposed slices/);
+  assert.match(appetite, /`bokata-spec`/);
+  assert.match(appetite, /--done/);
+  assert.match(appetite, /--check/);
 
-  const inc = skillText('bokata-inc');
-  assert.match(inc, /bokata-acceptance-criteria --concrete/);
-  assert.match(inc, /State: draft/);
-  assert.match(inc, /Contribute business-rule Rules/);
-  for (const call of ['`bokata-inc`', '`bokata-inc <n>`', '`bokata-inc F1-b F2-c`', '--slice <nn>']) assert.ok(inc.includes(call), call);
-  assert.ok(fs.existsSync(path.join(ROOT, '.agents', 'skills', 'bokata-inc', 'resources', 'inc-template.md')));
-  assert.ok(!fs.existsSync(path.join(ROOT, '.agents', 'skills', 'bokata-slice', 'resources', 'inc-template.md')), 'one inc-template, in bokata-inc');
+  const slice = skillText('bokata-spec');
+  assert.match(slice, /bokata-acceptance-criteria --concrete/);
+  assert.match(slice, /State: draft/);
+  assert.match(slice, /Contribute business-rule Rules/);
+  for (const call of ['`bokata-spec`', '`bokata-spec <n>`', '`bokata-spec F1-b F2-c`', '--appetite <nn>']) assert.ok(slice.includes(call), call);
+  assert.ok(fs.existsSync(path.join(ROOT, '.agents', 'skills', 'bokata-spec', 'resources', 'slice-template.md')));
+  assert.ok(!fs.existsSync(path.join(ROOT, '.agents', 'skills', 'bokata-slice', 'resources', 'slice-template.md')), 'one slice-template, in bokata-spec');
 });
 
-test('the downstream skills and agents name bokata-inc where they used to name the old --next', () => {
-  assert.match(skillText('bokata-plan'), /bokata-inc/);
+test('the downstream skills and agents name bokata-spec where they used to name the old --next', () => {
+  assert.match(skillText('bokata-plan'), /bokata-spec/);
   assert.match(skillText('bokata-plan'), /State: specified/);
-  assert.match(skillText('bokata-status'), /bokata-inc/);
+  assert.match(skillText('bokata-status'), /bokata-spec/);
   assert.match(skillText('bokata-status'), /proposed/);
-  assert.match(agentText('code-executor'), /bokata-inc/);
+  assert.match(agentText('code-executor'), /bokata-spec/);
   for (const trio of ['bokata-product-manager', 'bokata-product-designer', 'bokata-product-engineer']) {
     const text = agentText(trio);
     assert.match(text, /### In `bokata-slice` \(Slicing review\)/, trio);
-    assert.match(text, /### In `bokata-inc` \(Concrete ACs for one increment\)/, trio);
+    assert.match(text, /### In `bokata-spec` \(Concrete ACs for one slice\)/, trio);
   }
+});
+
+test('an appetite is a sentence; 1–4 Features and full Slice 1 coverage are suggestions; seams and uncertainty are declared', () => {
+  const slice = skillText('bokata-slice');
+  assert.match(slice, /"<appetite>"/, 'the appetite is an argument of bokata-slice');
+  assert.match(slice, /2–3 example appetites/, 'with no argument it proposes some');
+  assert.match(slice, /cut line/i);
+  assert.match(slice, /suggestion, not a limit/);
+  assert.doesNotMatch(slice, /pick \*\*1–4 free Features/, '1–4 is no longer an order');
+  assert.match(slice, /compare what is built with the `Appetite:` sentence/);
+  assert.match(slice, /Left out of the skeleton:/);
+  assert.match(slice, /conditioning factor, not\s+a rule/);
+
+  const template = fs.readFileSync(path.join(ROOT, '.agents', 'skills', 'bokata-slice', 'resources', 'appetite-template.md'), 'utf8');
+  assert.match(template, /^- Appetite: /m);
+  const proposed = fs.readFileSync(path.join(ROOT, '.agents', 'skills', 'bokata-slice', 'resources', 'proposed-slices.md'), 'utf8');
+  assert.match(proposed, /leaves open/);
+  assert.match(proposed, /real: .*faked:/);
+
+  assert.match(skillText('bokata-spec'), /strong suggestion/);
+  const slicer = fs.readFileSync(path.join(ROOT, '.agents', 'skills', 'bokata-feature-slicer', 'resources', 'phase-3-skeleton.md'), 'utf8');
+  assert.match(slicer, /strong suggestion/);
+  assert.match(slicer, /Seams:/);
+  const bites = fs.readFileSync(path.join(ROOT, '.agents', 'skills', 'bokata-feature-slicer', 'resources', 'phase-4-bites.md'), 'utf8');
+  assert.match(bites, /not satisfied without it/);
+});
+
+test('a done appetite is not reopened: a new appetite adopts its leftover (--from), and a Feature has at most one open appetite', () => {
+  const slice = skillText('bokata-slice');
+  assert.match(slice, /--from <nn>/);
+  assert.match(slice, /## Adopt/);
+  assert.match(slice, /Move, do not copy/);
+  assert.match(slice, /at most one open appetite/);
+  assert.doesNotMatch(slice, /exactly one appetite/);
+  assert.doesNotMatch(slice, /never a new appetite for the same Feature/);
+  for (const f of ['README.md', 'docs/skills.md']) {
+    const text = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    assert.doesNotMatch(text, /Never open a second appetite for the same Feature|belongs to exactly one appetite/, f);
+    assert.match(text, /--from <nn>/, f);
+  }
+  assert.match(skillText('bokata-spec'), /`Adopts:` line/);
+  const template = fs.readFileSync(path.join(ROOT, '.agents', 'skills', 'bokata-slice', 'resources', 'appetite-template.md'), 'utf8');
+  assert.match(template, /Adopts:/);
+});
+
+test('a slice may carry a ## Learned note; the executor writes it, bokata-spec reads it and never changes a bite silently', () => {
+  const template = fs.readFileSync(path.join(ROOT, '.agents', 'skills', 'bokata-spec', 'resources', 'slice-template.md'), 'utf8');
+  assert.match(template, /## Learned/);
+  assert.match(template, /technical \| user \| business \| uncertainty/);
+  assert.match(template, /Affects:/);
+  const spec = skillText('bokata-spec');
+  assert.match(spec, /## Learned/);
+  assert.match(spec, /never change a bite because of a note without asking/);
+  assert.match(agentText('code-executor'), /## Learned/);
+  assert.doesNotMatch(template + spec, /\bQA lens\b/i, 'the QA lens is postponed');
 });
