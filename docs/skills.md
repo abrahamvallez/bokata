@@ -190,14 +190,14 @@ Output: `features.md` (and the story map). Only for **L** initiatives.
 
 ## bokata-slice
 
-**Takes an appetite — the 1–4 Features you want now — cuts it into the smallest end-to-end pieces
+**Takes an appetite — a sentence about what you want for now, and the Features (usually 1–4) that deliver it — cuts it into the smallest end-to-end pieces
 and proposes the order to build them.** It **specifies nothing**. Output: the appetite index and its folder.
 
-**Calls:** `bokata-slice [<features…>]` creates an appetite · `bokata-slice <nn> --check` validates
+**Calls:** `bokata-slice ["<appetite>"] [<features…>]` creates an appetite (with no argument it proposes two or three example appetites to pick from) · `bokata-slice <nn> --check` validates
 your hand edits · `bokata-slice <nn> --done` closes the appetite.
 
 **One run, one appetite.** `bokata-slice` never creates several appetites at once and you never create
-one by hand. Each run takes the 1–4 Features you pick (or accept from its recommendation), numbers
+one by hand. Each run takes the appetite you state or pick, and the Features that deliver it (1–4 is a suggestion, not a limit), numbers
 the appetite after the existing ones (`01`, `02`…) and refuses a Feature that already has an appetite. To
 slice the rest of the initiative you run it again with other Features. In single mode (one pitch,
 one Feature) there is exactly one appetite, and it grows through slices.
@@ -209,8 +209,10 @@ lenses run as separate passes in the main thread. A Feature belongs to exactly o
 
 ### How it works
 
-1. **Pick the Features**, 1–4 that together make a usable flow (the first appetite: the group that
-   makes the journey usable end to end).
+1. **State the appetite and pick the Features.** The appetite is one sentence: what you want to have
+   when this is enough. Without one, bokata proposes two or three (only the skeleton · plus the
+   must-haves · everything), each with its cut line. The Features are usually 1–4, because that is
+   often what a flow that already gives value takes; some Feature's thinnest path is not to do it.
 2. **Discovery.** Rounds of questions on technical clarity, layer ambiguity, appetite scope,
    dependencies and constraints, only where the answer changes a Step or an option.
 3. **Wave 1: one `feature-slicer` per Feature, in parallel.** Each runs the

@@ -270,3 +270,28 @@ test('the downstream skills and agents name bokata-spec where they used to name 
     assert.match(text, /### In `bokata-spec` \(Concrete ACs for one slice\)/, trio);
   }
 });
+
+test('an appetite is a sentence; 1–4 Features and full Slice 1 coverage are suggestions; seams and uncertainty are declared', () => {
+  const slice = skillText('bokata-slice');
+  assert.match(slice, /"<appetite>"/, 'the appetite is an argument of bokata-slice');
+  assert.match(slice, /2–3 example appetites/, 'with no argument it proposes some');
+  assert.match(slice, /cut line/i);
+  assert.match(slice, /suggestion, not a limit/);
+  assert.doesNotMatch(slice, /pick \*\*1–4 free Features/, '1–4 is no longer an order');
+  assert.match(slice, /compare what is built with the `Appetite:` sentence/);
+  assert.match(slice, /Left out of the skeleton:/);
+  assert.match(slice, /conditioning factor, not\s+a rule/);
+
+  const template = fs.readFileSync(path.join(ROOT, '.agents', 'skills', 'bokata-slice', 'resources', 'appetite-template.md'), 'utf8');
+  assert.match(template, /^- Appetite: /m);
+  const proposed = fs.readFileSync(path.join(ROOT, '.agents', 'skills', 'bokata-slice', 'resources', 'proposed-slices.md'), 'utf8');
+  assert.match(proposed, /leaves open/);
+  assert.match(proposed, /real: .*faked:/);
+
+  assert.match(skillText('bokata-spec'), /strong suggestion/);
+  const slicer = fs.readFileSync(path.join(ROOT, '.agents', 'skills', 'bokata-feature-slicer', 'resources', 'phase-3-skeleton.md'), 'utf8');
+  assert.match(slicer, /strong suggestion/);
+  assert.match(slicer, /Seams:/);
+  const bites = fs.readFileSync(path.join(ROOT, '.agents', 'skills', 'bokata-feature-slicer', 'resources', 'phase-4-bites.md'), 'utf8');
+  assert.match(bites, /not satisfied without it/);
+});

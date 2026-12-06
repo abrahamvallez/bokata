@@ -93,7 +93,7 @@ bites, so you read a handful of bites instead of a hundred option IDs.
 ```
 Initiative ─ pitch.md
  └ Feature ─ User Tasks · functional ACs (the rule, before any slicing)
-    └ Appetite ─ 1–4 Features, taken on now; open until you say it is enough
+    └ Appetite ─ what you want for now, and its Features (usually 1–4); open until you say it is enough
        ├ Steps → options → prune → Bites   (the backlog)
        └ Slices                            (a roadmap of bites, edited by you)
             └ concrete ACs (Given/When/Then) — written only when the slice is picked
@@ -113,7 +113,7 @@ bands, bites are the cards.
 ```
 
 A feature belongs to one appetite only, and `bokata-slice` creates **one appetite per run**: you
-pick the 1–4 Features that make sense together, and run it again for the next group. What grows
+say what you want for now (or let it propose some) and pick the Features that deliver it — usually 1–4 — and run it again for the next one. What grows
 inside an appetite are its *slices*, not more appetites. Nothing is built, and no detailed AC
 written, until you pick a slice.
 
@@ -245,7 +245,7 @@ Software, Guided by Tests*.
 |---|---|
 | **S** — a fix or tweak | plan mode → `bokata-tdd` (no documents) |
 | **M** — one clear feature | `bokata-shape` → `bokata-slice` → `bokata-spec` → `bokata-plan` → `code-executor` |
-| **L** — several features | `bokata-shape` → `bokata-feature-map` → `bokata-slice` (1–4 features) → `bokata-spec` → `bokata-plan` → `code-executor` |
+| **L** — several features | `bokata-shape` → `bokata-feature-map` → `bokata-slice` (an appetite) → `bokata-spec` → `bokata-plan` → `code-executor` |
 
 Each skill is described under [What happens at each step](#what-happens-at-each-step).
 
@@ -320,7 +320,7 @@ built that way. (Each skill has an exhaustive page in [docs/skills.md](docs/skil
 
 ### 3. `bokata-slice` — cut an appetite thin, end to end → a proposal
 
-- **What.** Takes 1–4 Features, your appetite for this round, and produces the *backlog of bites*
+- **What.** Takes your appetite for this round — one sentence, or none and it proposes two or three with their cut lines — and the Features that deliver it (usually 1–4, a suggestion rather than a limit), and produces the *backlog of bites*
   plus a *proposed roadmap* of slices, the walking skeleton first. It writes **no specs**: you
   review the roadmap and edit it by hand.
 - **How.** One `feature-slicer` subagent per Feature, in parallel, works in four phases. It cuts
@@ -337,7 +337,7 @@ built that way. (Each skill has an exhaustive page in [docs/skills.md](docs/skil
   ten bites, not a hundred option IDs. The whole trace is written out, so every drop can be
   audited and challenged.
 - **Configurable.** The `appetite` template and the trio's model (the slicers use it too).
-  **One run creates one appetite**: you pick the 1–4 Features still free, and run `bokata-slice`
+  **One run creates one appetite**: you state the appetite and pick the Features still free, and run `bokata-slice`
   again for the next appetite (`01`, `02`, `03`…). You never create an appetite by hand; what you
   edit by hand is its roadmap of slices.
 

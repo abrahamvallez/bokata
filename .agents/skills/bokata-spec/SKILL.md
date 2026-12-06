@@ -75,8 +75,9 @@ the constitution. **Do not read the Gherkin of the Slices already built.**
    - a `deferred` bite cannot be taken as it is: ask whether its reason still holds; if not,
      reclassify it (and split it if it is big) before taking it.
 2. **Slice 1 is the Walking Skeleton.** Its bites are the skeleton bites (`F<n>-w<k>`, `(skeleton)`).
-   It must cover **every User Task of the appetite's Features**: if the table or your edits left one
-   out, say so. Every part must be functional on its own: an option with no visible effect alone
+   It should cover **every User Task of the appetite's Features** (a strong suggestion): if the table
+   or your edits left one out, say so and check it is listed under `Left out of the skeleton:` with a
+   reason; if it is not, ask for one. Every part must be functional on its own: an option with no visible effect alone
    travels with the option that makes it visible.
 3. **Ask once, with a recommendation** (worded so "yes" accepts it): "Take these bites as Slice <n> —
    <name>?" The user can swap, add or drop bites, rename the slice or write their own. **The
@@ -204,7 +205,8 @@ Once approved:
      bites of Slice 1 included: `(skeleton) → Slice 1`);
    - **redo `### Proposed slices`** with [proposed-slices.md](../bokata-slice/resources/proposed-slices.md):
      drop the row of this Slice, take its bites out of any other row, and reorder what is left if the
-     pruning or what was built changed it.
+     pruning or what was built changed it. Keep each row's reasons (what is real or faked, what it
+     leaves open) and the `Left out of the skeleton:` line.
 3. **`slicing/F<k>.md`**: append `→ Slice <n>` to every option the Slice took (replacing the slicer's
    `skeleton` marker). A `skeleton` marker on an option no Slice took stays: it is only the slicer's
    proposal.
@@ -221,7 +223,7 @@ Once approved:
 ## Step 7: Verify & Summarize
 
 - [ ] The bites exist, are not taken by another Slice, and their dependencies are met or flagged
-- [ ] Slice 1 covers every User Task of the appetite's Features, as skeleton bites
+- [ ] Slice 1 covers every User Task of the appetite's Features as skeleton bites, or each one left out has its reason
 - [ ] The re-prune deleted only options no Slice took, each listed in `pruned.md` with its reason
 - [ ] Concrete ACs exist only for this slice, in full Gherkin with concrete data, and the owner approved them
 - [ ] `slice-<n>.md` says `State: specified`; the index lists the Slice, its bites say `→ Slice <n>`, and no

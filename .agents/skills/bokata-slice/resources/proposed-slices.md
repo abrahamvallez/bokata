@@ -12,8 +12,8 @@ Nothing is specified until the owner runs `bokata-spec`.
 ```markdown
 | Slice | Bites | What the user gains | Why this order |
 |---|---|---|---|
-| Slice 1 — Walking skeleton | F1-w1 · F2-w1 | <one line, in user language> | the thinnest path that runs end to end |
-| Slice 2 — <name> | F1-a · F2-b | <one line, in user language> | <value or dependency: "unlocks F1-c", "needs Slice 1 only"> |
+| Slice 1 — Walking skeleton | F1-w1 · F2-w1 | <one line, in user language> | the thinnest path that runs end to end · real: <seams that are real> · faked: <seams that are crutches> |
+| Slice 2 — <name> | F1-a · F2-b | <one line, in user language> | <value or dependency: "unlocks F1-c", "needs Slice 1 only"> · leaves open: <uncertainty> |
 | Slice 3 — <name> | F1-c | <…> | <…> |
 | Later | ~F1-d · ~F1-e · deferred F1-d1 | <nice-to-have and deferred, no order promised> | — |
 ```
@@ -32,6 +32,14 @@ Engineer's dependencies). You add no new opinion on value.
 - **Every must-have bite, and every skeleton bite, appears in exactly one row.** The
   `~nice-to-have` and `deferred` bites go in a final `Later` row, with no order promised; they can
   still be taken by naming them: `bokata-spec F1-d F1-e`.
+- **Declare the seams and the uncertainty in "Why this order".** Slice 1's reason says which seams are
+  real and which are faked (that is what its crutches are). A row says what it **leaves open** when
+  that matters: "leaves open: can the clip decoder keep up on a phone?" — an uncertainty or rabbit
+  hole the row does not touch. No new column, and not every row needs it.
+- **Uncertainty is a conditioning factor, not a rule.** Order by value and dependency; let the biggest
+  open uncertainty move a row earlier only when learning it early changes what you would build next.
+  A slice can give value (to the business, to the user) before it enters a rabbit hole. The Engineer
+  flags the uncertainties; the PM weighs them against value.
 - **Each row is a candidate for INVEST**: small, independent of the rows after it, valuable, testable.
 - **The numbers are labels.** The number of a specified Slice never changes. A row keeps its number
   while it is in the table; a row written fresh takes the highest number in use (specified or

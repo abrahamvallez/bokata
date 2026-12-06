@@ -251,7 +251,7 @@ Print to user:
 
 ---
 
-**Next step:** Run `bokata-slice {{INITIATIVE_SLUG}}` and pick 1–4 Features that make sense together. Suggested first appetite: [the thinnest group of Features that makes the journey usable end to end].
+**Next step:** Run `bokata-slice {{INITIATIVE_SLUG}}` and say what you want for now, or pick the Features (usually 1–4) that make sense together. Suggested first appetite: [the thinnest group of Features that makes the journey usable end to end].
 ```
 
 ---

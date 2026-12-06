@@ -273,7 +273,7 @@ test('the CLI writes story-map.html, exits 1 on a contract error, honours story_
 const PROPOSAL = `# Appetite 01 — Skeleton
 
 - Initiative: [Clip Coach](../pitch.md) · Features: F1 Coach reviews a clip
-- When it is done, the user can: pick a clip and review it with notes
+- Appetite: pick a clip and review it with notes
 - Status: open
 
 ## Slices

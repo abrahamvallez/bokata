@@ -74,7 +74,7 @@ Each bite carries:
 |---|---|
 | ID | Stable, per Feature: `F1-a`, `F1-b`, … (letters, then `aa`, `ab`, … after `z`); deferred bites use `F1-d1`, `F1-d2`, …. They never change once written |
 | Title | **A sentence in user language, with a subject**, readable with no context: "Ana sees which defender cuts her pass", not "F5-6.3 Mark the cut cell" |
-| Priority | `must-have` or `~nice-to-have`. Must-have = the appetite is not finished without it |
+| Priority | `must-have` or `~nice-to-have`. Must-have = the appetite is not satisfied without it (measured against its `Appetite:` sentence) |
 | Options | The option IDs, with the Steps they come from |
 | Depends on | Another bite ID, `Slice 1`, or `none`. Bite dependencies must not form a cycle |
 | Value | One line: what the user gets that they did not have |

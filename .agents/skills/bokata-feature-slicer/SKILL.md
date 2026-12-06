@@ -24,7 +24,7 @@ Feature
 Bite   F1-a … (Phase 4 — options of one or several Steps that make sense together; INVEST)
 
 Slice = one or several bites (or the Walking Skeleton) that the user can see or use.
-Appetite = the 1–4 Features taken on now; the container of the slices (bokata-slice creates it).
+Appetite = what you want for now (a sentence) and its Features, usually 1–4; the container of the slices (bokata-slice creates it).
 Slices are proposed by bokata-slice and specified later, one at a time, by bokata-spec; this
 skill proposes the first one, the Walking Skeleton, and the bites the later ones are picked from.
 ```
@@ -111,8 +111,10 @@ prunes what turns out to be filler, with a reason.
 2. **Walking Skeleton proposal.** For each User Task, choose the option per Step that makes the
    whole flow work end to end with the least: "if we had to ship tomorrow, which one?" It should
    feel uncomfortably minimal. Compare every option, not just `.1`; prefer reversible ones,
-   especially in the Data layer. Every User Task must be covered; System Tasks that User Tasks
-   depend on come first. Write it as option IDs per User Task plus what the user can do.
+   especially in the Data layer. **Cover every User Task** (a strong suggestion: skip one only with
+   a reason, on a `Left out of the skeleton:` line); System Tasks that User Tasks depend on come
+   first. Write it as option IDs per User Task plus what the user can do, and say which seams are
+   **real** and which **faked**.
 
 ## Phase 4 — Bite-sizing
 
@@ -164,6 +166,8 @@ Write exactly this to the file the coordinator gave you (`bokata-slice` later sp
 - **[<User Task name>]** F1-1.1 + F1-2.1 + F1-3.2 — <what the user can do end to end>
 - **[<User Task name>]** F1-4.1 + F1-5.1 — <…>
 - Why: <one line per non-obvious pick, e.g. "F1-3.2 over F1-3.1: reversible, no migration">
+- Seams: real <what runs for real, e.g. the DB write> · faked <the crutches, e.g. hardcoded clip list>
+- Left out of the skeleton: <User Task — reason>   <!-- only if one is skipped -->
 
 ### Pruned
 - F1-1.5 <Action Object> — `obsolete` | `dominated` | `filler` | `contradicts`: <one line why>
@@ -193,7 +197,7 @@ Steps with a target <n>/<n> · Bites <n> (must-have <n> · nice-to-have <n> · d
 - [ ] Every option says what changes for the user and names its shortcut; no endpoints/fields/functions
 - [ ] Options were generated before reading the functional ACs; every Requirement appears in Coverage (or Coverage says `none — no functional ACs`)
 - [ ] Discovery scope cuts appear as `deferred` options, not as missing ones
-- [ ] The Walking Skeleton covers every User Task, uses option IDs, and no duration is written anywhere
+- [ ] The Walking Skeleton covers every User Task (or lists each one left out, with a reason), names its real and faked seams, uses option IDs, and no duration is written anywhere
 - [ ] Every pruned option has a reason from the four, is gone from the trace, and none was a skeleton or `deferred` option
 - [ ] Every Step has exactly one `→ target`
 - [ ] Every live option is in exactly one bite; every bite has all its fields, a title with a subject that reads without its Step, and no more than ~5 options
