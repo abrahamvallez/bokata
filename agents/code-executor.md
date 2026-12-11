@@ -21,6 +21,14 @@ contract below, whatever the method.
    section in `plan.md`, and the `slicing/F<k>.md` entries of the options your slice uses (they
    say which shortcuts are intended). Do not read the other Slices' files. Build only the slice you
    were given (by default the one with unchecked plan steps); never pick options from the backlog.
+{{#methods.design}}
+4. When a step creates or changes user-facing UI (and only then), also load the skill
+   `{{methods.design}}` and follow it for that step's craft: states, hierarchy, accessibility.
+   Read `memory.design` and `memory.product` if they exist (`DESIGN.md`, `PRODUCT.md`); they win
+   over the skill. Its optional tooling (launchers, hooks, screenshots) may run if it works; if it
+   does not, continue without it. Your plan and the Slice's scenarios define the scope: the skill
+   never widens it.
+{{/methods.design}}
 
 ## The contract (every slice)
 

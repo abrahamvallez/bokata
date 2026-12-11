@@ -24,8 +24,8 @@ One line each here; [skills.md](skills.md) explains every skill in depth.
 
 | Agent | Role | Access |
 |---|---|---|
-| `bokata-product-manager` / `-designer` / `-engineer` | Product Trio lens reviewers (`bokata-slice`) and rule contributors (`bokata-spec`) | read |
-| `code-executor` | Builds an appetite's planned slice with `methods.code`; checks off `plan.md` as it goes and, when the Slice is done, sets `State: done`, moves what is not in the code to `Pending`, can record what it learned under `## Learned`, and deletes its plan section; never pushes | write |
+| `bokata-product-manager` / `-designer` / `-engineer` | Product Trio lens reviewers (`bokata-slice`) and rule contributors (`bokata-spec`); the designer also loads `methods.design` when set and reads `memory.design` and `memory.product` if they exist | read |
+| `code-executor` | Builds an appetite's planned slice with `methods.code` (and `methods.design` on UI steps, when set); checks off `plan.md` as it goes and, when the Slice is done, sets `State: done`, moves what is not in the code to `Pending`, can record what it learned under `## Learned`, and deletes its plan section; never pushes | write |
 | `design-reviewer` | Reviews one step's diff with `methods.refactor` and the coding standards | read |
 | `feature-slicer` | Loads `bokata-feature-slicer` and slices one feature into Steps and options, writing its output to the one file it is given; `bokata-slice` dispatches one per feature, in parallel | write-own |
 

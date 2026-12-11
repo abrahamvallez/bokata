@@ -11,7 +11,10 @@
 //                                Edit); its instructions say to touch nothing else — no harness can scope a path
 //                                write = the executor: full editing, git history commands forbidden
 //   skills  JSON array (optional, default [])
-// Anywhere in the file, "{{methods.<slot>}}" is replaced with config.methods.<slot>.
+// Anywhere in the file, "{{methods.<slot>}}" is replaced with config.methods.<slot> (an error if the
+// slot is null). For a slot that may be null: "{{methods.<slot>?}}" becomes '' when unset (an empty
+// entry in `skills` is dropped), and "{{#methods.<slot>}}…{{/methods.<slot>}}" keeps its content only
+// when the slot is set.
 
 const READ_TOOLS = 'Read, Grep, Glob, Bash';
 const WRITE_OWN_TOOLS = 'Read, Grep, Glob, Bash, Write';
@@ -49,12 +52,21 @@ function parseAgent(source, file = 'agent file') {
 }
 
 function resolveAgent(source, config, file) {
-  const filled = source.replace(/\{\{methods\.(\w+)\}\}/g, (_, slot) => {
+  // Optional slots (null in .bokata.json): a block {{#methods.x}}…{{/methods.x}} is dropped when
+  // the slot is unset, and {{methods.x?}} becomes '' (an empty skill name is filtered out below).
+  const withBlocks = source.replace(
+    /\{\{#methods\.(\w+)\}\}\n?([\s\S]*?)\{\{\/methods\.\1\}\}\n?/g,
+    (_, slot, inner) => (config.methods[slot] ? inner : '')
+  );
+  const filled = withBlocks.replace(/\{\{methods\.(\w+)(\?)?\}\}/g, (_, slot, optional) => {
     const skill = config.methods[slot];
-    if (!skill) throw new Error(`methods.${slot} is not set in .bokata.json`);
-    return skill;
+    if (skill) return skill;
+    if (optional) return '';
+    throw new Error(`methods.${slot} is not set in .bokata.json`);
   });
-  return parseAgent(filled, file);
+  const agent = parseAgent(filled, file);
+  agent.meta.skills = agent.meta.skills.filter(Boolean);
+  return agent;
 }
 
 function modelFor(config, harness, role) {

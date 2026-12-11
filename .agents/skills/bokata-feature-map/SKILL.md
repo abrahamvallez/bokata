@@ -79,7 +79,7 @@ You receive the draft backbone.
 
 ### 3b. Trio Review via Parallel Subagents
 
-**Execution constraint (critical):** Issue all three subagent calls together in a **single assistant message** (three tool-use blocks in one turn) — never separately. Use your harness's subagent tool (Task/Agent in Claude Code, `task` in OpenCode, `spawn_agents` in Codex, subagents in Cursor). Set **all three to foreground/blocking execution** (not background/async) so the turn does NOT end until all three results are in hand. Do not proceed, consolidate, or stop until every subagent has returned its result in this same exchange. If your harness has no subagents, run the three lenses yourself one after another, each as a separate pass, and say so.
+**Execution constraint (critical):** Issue all three subagent calls together in a **single assistant message** (three tool-use blocks in one turn) — never separately. Use your harness's subagent tool (Task/Agent in Claude Code, `task` in OpenCode, `spawn_agents` in Codex, subagents in Cursor). Set **all three to foreground/blocking execution** (not background/async) so the turn does NOT end until all three results are in hand. Do not proceed, consolidate, or stop until every subagent has returned its result in this same exchange. If your harness has no subagents, run the three lenses yourself one after another, each as a separate pass, and say so. For the designer's pass, also load the skill named in `methods.design` if it is set, and read `memory.design` and `memory.product` if they exist; you only review.
 
 Spawn three subagents in parallel to review the backbone:
 

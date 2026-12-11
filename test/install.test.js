@@ -97,6 +97,43 @@ test('the design reviewer loads the configured refactor method', () => {
   assert.ok(!read(dir, '.claude', 'agents', 'design-reviewer.md').includes('{{'));
 });
 
+test('with no design method the designer and the executor carry no design text', () => {
+  const dir = project();
+  bokata(dir, 'install', '--claude', '--opencode', '--yes');
+
+  for (const agent of ['bokata-product-designer', 'code-executor']) {
+    const claude = read(dir, '.claude', 'agents', `${agent}.md`);
+    assert.ok(!claude.includes('{{'), `${agent} has no placeholder left`);
+    assert.doesNotMatch(claude, /## Design method/);
+    assert.doesNotMatch(claude, /UI skill|user-facing UI/);
+    assert.ok(!/\n\n\n/.test(claude), `${agent} has no double blank line`);
+  }
+  // the designer still reads the optional design context, and its skills list is empty
+  assert.doesNotMatch(read(dir, '.claude', 'agents', 'bokata-product-designer.md'), /^skills:/m);
+  assert.match(read(dir, '.claude', 'agents', 'bokata-product-designer.md'), /memory\.design/);
+  assert.doesNotMatch(read(dir, '.opencode', 'agents', 'bokata-product-designer.md'), /First, load the skill/);
+});
+
+test('a configured design method is loaded by the designer and by the executor on UI steps', () => {
+  const dir = project((d) => {
+    fs.writeFileSync(path.join(d, '.bokata.json'), JSON.stringify({ methods: { design: 'my-design' } }));
+  });
+  const output = bokata(dir, 'install', '--claude', '--opencode', '--yes');
+
+  const designer = read(dir, '.claude', 'agents', 'bokata-product-designer.md');
+  assert.match(designer, /^skills:\n {2}- my-design$/m);
+  assert.match(designer, /## Design method/);
+  assert.match(designer, /Load the skill `my-design`/);
+  assert.match(read(dir, '.opencode', 'agents', 'bokata-product-designer.md'), /First, load the skill `my-design`/);
+
+  const executor = read(dir, '.claude', 'agents', 'code-executor.md');
+  assert.match(executor, /^skills:\n {2}- bokata-tdd$/m, 'the design skill is not preloaded for every step');
+  assert.match(executor, /also load the skill\s+`my-design`/);
+
+  for (const text of [designer, executor]) assert.ok(!text.includes('{{'));
+  assert.match(output, /methods\.design is "my-design" but no skill with that name is installed/);
+});
+
 test('warns about a method slot whose skill is not installed', () => {
   const dir = project();
   const output = bokata(dir, 'install', '--claude', '--yes');

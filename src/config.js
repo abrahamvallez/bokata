@@ -11,15 +11,20 @@ const DEFAULTS = {
     glossary: 'GLOSSARY.md',
     standards: 'CODING_STANDARDS.md',
     adrs: 'docs/adrs',
-    adr_template: null
+    adr_template: null,
+    // Optional design context for the product designer and the executor's UI steps.
+    design: 'DESIGN.md',
+    product: 'PRODUCT.md'
   },
   templates: { pitch: null, features: null, appetite: null },
   // Method slots: each names the skill that does that job. Swap one by naming another skill.
+  // `design` is off (null) until you name a skill for it.
   methods: {
     grill: 'grill-with-docs',
     domain: 'domain-modeling',
     code: 'bokata-tdd',
-    refactor: 'bokata-refactor'
+    refactor: 'bokata-refactor',
+    design: null
   },
   harnesses: [],
   // Model per harness and role. trio and reviewer analyse and plan; executor writes code.

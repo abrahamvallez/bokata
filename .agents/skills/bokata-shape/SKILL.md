@@ -75,7 +75,9 @@ Run the Product Trio **once** over the approaches — not during the grill.
 **Execution constraint (critical):** issue the three subagent calls together in a single
 message and wait for all three (Task/Agent in Claude Code, `task` in OpenCode, `spawn_agents`
 in Codex, subagents in Cursor). If your harness has no subagents, run the three lenses
-yourself one after another, each as a separate pass, and say so.
+yourself one after another, each as a separate pass, and say so. For the designer's pass, also
+load the skill named in `methods.design` if it is set, and read `memory.design` and
+`memory.product` if they exist; you only review.
 
 Give each subagent the narrowed problem, the 2–3 approaches with their breadboards, the
 ambition, and the constitution path, plus: *"Do NOT ask the user questions. State

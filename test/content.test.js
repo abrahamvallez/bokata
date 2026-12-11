@@ -78,7 +78,7 @@ test('every agent file has valid frontmatter and its name matches the file', () 
     assert.ok(['subagent', 'all'].includes(meta.mode), `${agent} mode`);
     assert.ok(Array.isArray(meta.skills), `${agent} skills`);
     for (const skill of meta.skills) {
-      const name = skill.replace(/^\{\{methods\.\w+\}\}$/, 'bokata-tdd');
+      const name = skill.replace(/^\{\{methods\.\w+\??\}\}$/, 'bokata-tdd');
       assert.ok(SKILLS.includes(name), `${agent} loads unknown skill ${skill}`);
     }
   }

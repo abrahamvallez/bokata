@@ -451,8 +451,8 @@ you edit it.
 
 | You can change | Key | Example |
 |---|---|---|
-| **The method behind a job** | `methods.grill`, `domain`, `code`, `refactor` | Your own interview style in `bokata-shape`, your own TDD flavour in the executor |
-| **Where your project memory lives** | `memory.constitution`, `glossary`, `standards`, `adrs`, `adr_template` | `docs/adr/` instead of `docs/adrs`; your own ADR template |
+| **The method behind a job** | `methods.grill`, `domain`, `code`, `refactor`, `design` | Your own interview style in `bokata-shape`, your own TDD flavour in the executor, a design skill for the designer (off by default) |
+| **Where your project memory lives** | `memory.constitution`, `glossary`, `standards`, `adrs`, `adr_template`, `design`, `product` | `docs/adr/` instead of `docs/adrs`; your own ADR template; an optional `DESIGN.md` and `PRODUCT.md` |
 | **The shape of the documents** | `templates.pitch`, `features`, `appetite` | Point to your own pitch template |
 | **Where initiatives are written** | `docs` | `specs/` instead of `docs/initiatives/` |
 | **The story map** | `story_map`, `--lang en` or `es` | Turn the HTML board off; render it in Spanish |
